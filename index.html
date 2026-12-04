@@ -80,6 +80,8 @@ header.top .lede{color:var(--muted);max-width:60ch}
 .tile.hard .cb{display:block;font:500 .72rem var(--f-mono);font-style:normal;color:var(--miss);margin-top:4px}
 .crux{display:flex;gap:14px;align-items:center;font:500 .76rem var(--f-mono);color:var(--muted)}
 .crux b{color:var(--miss)}
+.crux .toggle{min-height:36px}
+.pausecard{text-align:center;justify-items:center;padding:40px 20px}
 /* domain rows */
 .drow{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .drow .top2{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
@@ -2692,6 +2694,112 @@ const HARD=[
  w:["","A right-to-audit clause lets you inspect the vendor itself, and the vendor was already well audited. The risk sat one layer deeper.","A questionnaire about the vendor's own controls would come back clean. The subcontractor is the blind spot.","Testing your own network can't reveal a subcontractor of your vendor."],
  c:"your vendor's vendor = supply chain"}
 ];
+// Inferno tier — extra-hard multi-step / "two look right, one is BEST" questions. lv:2 = Inferno (also included in the Crucible).
+HARD.push(
+{id:"x_spread",lv:2,d:4,o:"4.8",g:"x_ir",t:"Active spread: contain or collect first?",
+ f:"When malware is ACTIVELY spreading, containment comes first. Isolate the host from the network without powering it off, which stops the spread AND keeps RAM evidence intact. If nothing is spreading, you'd capture volatile evidence before anything that could destroy it.",
+ q:"EDR shows ransomware on one file server is actively encrypting shares and reaching out to other hosts right now. The forensics lead wants a full RAM capture first. What should happen FIRST?",
+ a:["Isolate the server from the network but leave it powered on","Capture a full RAM image before touching anything","Power the server off immediately to stop the encryption","Restore the shares from last night's backup"],
+ w:["","RAM evidence matters, but every minute spent imaging lets the ransomware hit more hosts. Isolating while powered on stops the spread AND keeps the RAM for later.","Powering off stops it, but wipes all volatile evidence: keys in memory, processes, connections. Network isolation gets the same containment without the loss.","Restoring while the threat is still active just gives it fresh files to encrypt. Recovery comes after containment and eradication."],
+ c:"actively spreading → isolate (stay powered on)"},
+{id:"x_alecost",lv:2,d:5,o:"5.2",g:"x_quant",t:"Is the control worth it? (ALE before vs after)",
+ f:"A control is justified when (ALE before − ALE after) is greater than or equal to the control's yearly cost. ALE = SLE × ARO, and SLE = asset value × exposure factor.",
+ q:"A $200,000 asset has an exposure factor of 25% and an ARO of 0.5. A control costing $30,000 a year would cut the ARO to 0.1. Is the control financially justified?",
+ a:["No. It saves $20,000 a year but costs $30,000","Yes. It cuts the ALE by 80%, so it's always worth it","Yes. It saves $40,000 a year against a $30,000 cost","No. The ALE is $100,000, so no control could ever pay off"],
+ w:["","An 80% reduction sounds great, but justification is about dollars: saving $20,000 while spending $30,000 is a net loss.","$40,000 comes from using the full asset value somewhere. SLE = $200,000 × 0.25 = $50,000. ALE before = $25,000, after = $5,000, so the saving is $20,000.","$100,000 skips the exposure factor. And controls can pay off when the yearly saving beats the cost; this one just doesn't."],
+ c:"(ALE before − ALE after) vs control cost"},
+{id:"x_cakey",lv:2,d:1,o:"1.4",g:"x_pki",t:"Issuing CA private key compromised",
+ f:"If a CA's private key is stolen, attackers can mint 'valid' certificates for anything. Every certificate it signed becomes untrustworthy. You must revoke the CA's OWN certificate (at the CA above it) and reissue every certificate under a new key.",
+ q:"An internal issuing CA's private key was stolen. What is the BEST response?",
+ a:["Revoke the issuing CA's certificate and reissue every certificate it signed under a new CA key","Add every certificate the CA issued to that same CA's CRL","Revoke only the certificates for servers known to be breached","Rotate the web servers' private keys but keep their current certificates"],
+ w:["","A CRL signed by the compromised CA can't be trusted. The attacker holds the same key and can sign whatever they like.","The attacker can mint brand-new certificates for ANY name. Revoking a few known ones leaves that door open.","The problem is the CA's signing key, not the servers' keys. Certificates chained to a compromised CA are untrustworthy no matter which server key they hold."],
+ c:"CA key stolen → kill the CA, reissue all"},
+{id:"x_sovereign",lv:2,d:5,o:"5.4",g:"x_priv",t:"DR replication vs data sovereignty",
+ f:"Data sovereignty means data is subject to the laws of where it's stored. Backups and DR replicas count too: copying regulated EU data to another jurisdiction can violate sovereignty rules even if production stays in the EU.",
+ q:"A German company keeps production data in an EU cloud region to satisfy a regulator requiring EU-only storage. An audit finds the nightly disaster recovery replication sends full copies to a US region. What is the MAIN compliance issue?",
+ a:["Data sovereignty","Right to be forgotten","Data retention","Data masking"],
+ w:["","Erasure requests could get harder with extra copies, but the core violation is regulated data sitting in another jurisdiction.","Retention is about how LONG data is kept, not where.","Masking hides parts of data on display; it has nothing to do with where replicas live."],
+ c:"copies in another country count"},
+{id:"x_exception",lv:2,d:5,o:"5.2",g:"x_risk",t:"Unpatchable system the business still needs",
+ f:"When a system can't meet policy but the business needs it, the mature answer is a formal, time-limited exception or exemption, documented and approved, with compensating controls and a review or expiry date. Not indefinite acceptance, and not ripping it out mid-quarter.",
+ q:"A legacy manufacturing controller can't be patched and the vendor is gone, but production depends on it for another 6 months until a replacement arrives. What is the BEST approach?",
+ a:["Approve a time-limited exception with compensating controls such as segmentation and monitoring","Accept the risk indefinitely, since it can't be patched","Decommission it immediately to comply with patch policy","Buy cyber insurance so the risk is transferred"],
+ w:["","Indefinite acceptance with no controls or end date ignores a known, growing risk. Acceptance should be documented, bounded and reviewed.","Pulling it now halts production, which is a business impact far larger than the risk being managed.","Insurance covers some of the financial loss after an incident; it does nothing to reduce the chance of one."],
+ c:"exception + compensating controls + end date"},
+{id:"x_sod",lv:2,d:5,o:"5.1",g:"x_risk",t:"Separation of duties vs least privilege",
+ f:"Separation of duties splits a critical process so no one person can complete it alone (for example, one person creates vendors, another approves payments). Least privilege limits each person to the minimum access their job needs. Both matter, but fraud from one person controlling a whole process is an SoD problem.",
+ q:"An audit finds one accounts payable clerk can create new vendors AND approve payments to them, and used this to pay a fake vendor. Which control MOST directly prevents this?",
+ a:["Separation of duties","Least privilege","Job rotation","Mandatory vacation"],
+ w:["","Least privilege trims excess access, but both tasks are arguably part of AP work. The fix is splitting the process between two people.","Job rotation can DETECT fraud when the next person notices something, but it doesn't stop one person controlling the whole process.","Mandatory vacation is also a detective control. It surfaces fraud; it doesn't prevent it."],
+ c:"one person controls the whole process"},
+{id:"x_pcitoken",lv:2,d:3,o:"3.3",g:"x_data",t:"Shrinking PCI scope: tokenization vs encryption",
+ f:"Tokenized systems never hold real card numbers, so they can fall out of compliance scope. Encrypted card data is still card data, recoverable with the key, so those systems usually stay in scope.",
+ q:"A retailer wants its order, loyalty and analytics systems to fall OUT of PCI DSS scope while still supporting refunds and repeat purchases. Which approach BEST achieves this?",
+ a:["Tokenization through a payment provider's vault","Encrypting card numbers in each system's database","Masking card numbers on screen","Hashing card numbers with SHA-256"],
+ w:["","Encrypted card numbers are still card numbers. Anyone with the key gets them back, so those systems typically stay in scope.","Masking only hides digits on screen; the full number is still stored behind it.","Hashing is one-way, so you can't recover the number for refunds. Card numbers also have so few possible values that the hashes can be brute-forced."],
+ c:"systems never hold the real number"},
+{id:"x_dnstunnel",lv:2,d:2,o:"2.4",g:"x_net",t:"DNS tunneling (exfiltration over DNS)",
+ f:"Attackers encode stolen data into long, random-looking subdomain lookups to a domain they control, because DNS is almost always allowed outbound. Signs: huge numbers of unique, long subdomain queries to one domain; unusual TXT record traffic.",
+ q:"DNS logs show one workstation making thousands of lookups like 'a9f3kq0zl2...x7.update-cdn-sync.net', each with a different long random subdomain, all to the same domain. What is MOST likely happening?",
+ a:["Data exfiltration through DNS tunneling","DNS cache poisoning","A DNS amplification attack","Typosquatting"],
+ w:["","Poisoning plants false records in a resolver's cache to redirect users. It doesn't create thousands of unique outbound lookups from one host.","Amplification floods a VICTIM with large responses using spoofed requests. This is one internal host sending many small, unique queries.","Typosquatting relies on users mistyping a domain. Nobody types thousands of random subdomains."],
+ c:"thousands of unique random subdomains, one domain"},
+{id:"x_phishfirst",lv:2,d:4,o:"4.8",g:"x_ir",t:"User entered credentials on a phishing page",
+ f:"Once credentials are typed into a phishing page, assume the attacker has them. Containment comes first: reset the password and revoke active sessions and tokens, then investigate what the account did.",
+ q:"A user reports they entered their email password on a fake login page 10 minutes ago. MFA is enabled on their account. What should the security team do FIRST?",
+ a:["Reset the password and revoke the account's active sessions","Run a full antivirus scan on the user's laptop","Block the phishing domain at the email gateway","Wait, since MFA will stop any login attempt"],
+ w:["","A scan checks the laptop, but the stolen asset is the CREDENTIAL. The attacker may already be logging in from somewhere else.","Blocking the domain protects other users, but this user's credentials are already gone. Contain the account first.","Phishing kits can capture MFA codes or session cookies in real time. Never assume MFA alone has it covered."],
+ c:"stolen creds → reset + kill sessions"},
+{id:"x_usbdlp",lv:2,d:4,o:"4.5",g:"x_dlp",t:"Endpoint DLP vs network DLP",
+ f:"Network DLP inspects data crossing the network (email, web uploads). It can't see a file copied straight to a USB drive. Endpoint DLP runs on the device and can block or log copies to removable media, printing and clipboard use.",
+ q:"A company already has network DLP inspecting email and web uploads, yet an employee copied a customer database to a personal USB drive undetected. What should it add?",
+ a:["Endpoint DLP agents that control removable media","A stricter network DLP policy on the email gateway","A next-generation firewall with application control","File integrity monitoring on the database server"],
+ w:["","The data never crossed the network, so no network DLP policy could see it.","An NGFW controls network applications. A USB copy never touches the firewall.","FIM alerts when files are CHANGED. Copying a file doesn't change it."],
+ c:"USB copy never touches the network"},
+{id:"x_hashproof",lv:2,d:4,o:"4.8",g:"x_ir",t:"Proving a forensic image wasn't altered",
+ f:"Hash the original evidence at acquisition and hash the forensic copy. Matching hashes (recorded in the chain of custody) prove the image is an exact, unaltered copy. A write blocker PREVENTS changes; the hash PROVES none happened.",
+ q:"In court, the defense claims the drive image examined by investigators was altered. What BEST proves it is an exact copy of the original drive?",
+ a:["Matching hashes of the original and the image, recorded at acquisition","Testimony that a write blocker was used","A legal hold notice issued before collection","E-discovery logs showing which files were produced"],
+ w:["","A write blocker helps PREVENT changes, but it doesn't prove the image matches. The recorded hash comparison does.","A legal hold orders data preserved. It says nothing about whether this image is unaltered.","E-discovery logs show what was produced, not that the image is bit-for-bit identical."],
+ c:"prove unchanged = hashes match"},
+{id:"x_iaasmisc",lv:2,d:3,o:"3.1",g:"x_cloud",t:"IaaS breach: whose fault?",
+ f:"In IaaS, the provider secures the physical hosts, network and hypervisor. The customer secures everything they configure: OS, apps, data, identities and network rules such as security groups and firewall settings.",
+ q:"A company's IaaS virtual machines were breached because the company left a security group allowing RDP from 0.0.0.0/0. Under the shared responsibility model, who was responsible for this control?",
+ a:["The customer","The cloud provider","Both equally, by default","The cloud provider's hypervisor team"],
+ w:["","Providers secure the hardware, facility and hypervisor. Security group rules are customer configuration.","Shared responsibility splits duties by layer; it doesn't share each control 50/50. This setting is the customer's.","The hypervisor wasn't involved. The breach came through an exposed RDP port the customer opened."],
+ c:"you configured it → it's yours"},
+{id:"x_airgapusb",lv:2,d:3,o:"3.1",g:"x_seg",t:"Air-gapped network: biggest remaining risk",
+ f:"An air gap removes network paths, so the main way in becomes PHYSICAL: removable media and portable devices carried across the gap (how Stuxnet reached air-gapped centrifuges). Controls: media scanning stations, strict USB policy, device control.",
+ q:"A plant's control network is fully air-gapped. Which threat vector remains the MOST significant?",
+ a:["Removable media carried across the gap","Remote exploitation of open internet-facing ports","DNS poisoning of the corporate resolver","Phishing emails sent to the control network"],
+ w:["","There's no network path, so internet-facing ports aren't reachable.","An air-gapped network doesn't use the corporate DNS resolver.","With no network connection, email can't be delivered to it directly."],
+ c:"no network → the threat walks in on a USB"},
+{id:"x_keycount",lv:2,d:1,o:"1.4",g:"x_crypt",t:"How many keys? Symmetric vs asymmetric",
+ f:"Symmetric: every pair needs its own shared key, so n(n−1)/2 keys. Asymmetric: each person needs just one key pair, so 2n keys. That's why symmetric doesn't scale and asymmetric handles key exchange.",
+ q:"Ten employees must each be able to communicate privately with every other employee using ONLY symmetric encryption. How many unique keys are needed?",
+ a:["45","10","20","90"],
+ w:["","10 would be one key per person, but symmetric keys are shared per PAIR.","20 is the asymmetric answer: 10 people × 1 key pair (2 keys) each.","90 counts each pair twice. Alice-Bob and Bob-Alice share the same key: 10 × 9 ÷ 2 = 45."],
+ c:"n(n−1)/2 pairs"},
+{id:"x_wildleak",lv:2,d:1,o:"1.4",g:"x_pki",t:"Wildcard certificate key stolen",
+ f:"A wildcard certificate (*.example.com) is often installed on many servers. If its private key leaks from ANY one of them, every subdomain it covers is exposed. You must revoke it and replace it everywhere. That big blast radius is the wildcard's trade-off.",
+ q:"One wildcard certificate (*.example.com) is installed on 40 web servers. One server is breached and its private key stolen. What is the BEST response?",
+ a:["Revoke the wildcard certificate and deploy a new one to all 40 servers","Revoke the certificate only on the breached server","Generate a new key on the breached server and keep the existing certificate elsewhere","No action is needed on the other 39 servers since they weren't breached"],
+ w:["","It's the SAME certificate and key on all 40 servers. You can't revoke it for just one machine.","The stolen key belongs to the certificate the other 39 still use. An attacker can impersonate any subdomain with it.","The attacker holds a key that's valid for every *.example.com name. All 40 are exposed."],
+ c:"one key, many servers → replace it everywhere"},
+{id:"x_cookie",lv:2,d:4,o:"4.1",g:"x_app",t:"Secure cookie attribute",
+ f:"A cookie marked Secure is only sent over HTTPS, so it can't be sniffed from plain HTTP traffic. (HttpOnly is different: it stops JavaScript from reading the cookie, which helps against XSS.) Either way, sensitive data shouldn't be stored in cookies.",
+ q:"Attackers on café Wi-Fi are capturing session cookies from a web app because some pages still load over plain HTTP. Which change MOST directly stops the cookie from being sent over those connections?",
+ a:["Set the Secure attribute on the session cookie","Set the HttpOnly attribute on the session cookie","Store the session ID in a hidden form field","Increase the session ID length"],
+ w:["","HttpOnly blocks JavaScript from reading the cookie (an XSS defense). The browser would still send it over plain HTTP.","A hidden form field still travels over the same unencrypted connection.","A longer ID is harder to guess, but this attacker isn't guessing: they're copying it straight off the network."],
+ c:"cookie only over HTTPS = Secure"},
+{id:"x_failopen",lv:2,d:3,o:"3.2",g:"x_place",t:"When the business picks fail-open",
+ f:"Fail-closed favors security; fail-open favors availability. The 'right' answer depends on the business priority stated in the question. If the scenario says downtime costs more than the risk of briefly uninspected traffic, fail-open fits.",
+ q:"An inline IPS protects a high-volume e-commerce site. Leadership states that ANY checkout outage costs far more than a short window of uninspected traffic, which is covered by other layers. How should the IPS be set to behave if it fails?",
+ a:["Fail-open","Fail-closed","Move it to passive monitoring permanently","Remove the IPS entirely"],
+ w:["","Fail-closed blocks all traffic when the IPS dies, which is exactly the checkout outage leadership said is unacceptable.","A permanent passive mode gives up blocking all the time, not just during a failure.","Removing it throws away protection for a problem that only exists when it fails."],
+ c:"business says availability wins → fail-open"}
+);
+
 
 (function(){
 "use strict";
@@ -2701,7 +2809,7 @@ const INT=[0,10*60e3,60*60e3,8*36e5,24*36e5,3*24*36e5,7*24*36e5]; // box 0..6
 const KEY="cobalt.v1";
 const BYID={}; DECK.concat(HARD).forEach(c=>BYID[c.id]=c);
 const GROUPS={}; DECK.concat(HARD).forEach(c=>{(GROUPS[c.g]=GROUPS[c.g]||[]).push(c.id)});
-let hardOn=false, ctick=null; const CT=75;
+let hardOn=false, heat=1, ctick=null; const isHot=m=>m==="crucible"||m==="inferno"; const ct=()=>heat===2?60:75;
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2723,7 +2831,7 @@ function domainStats(){
     out[d]={n:ids.length,seen:ids.filter(id=>cs(id).seen>0).length,m,risk:WT[d]*(1-m)}}
   return out;
 }
-function pool(){if(hardOn){const ds=S.settings.domains;return HARD.filter(c=>!ds.length||ds.includes(c.d))}
+function pool(){if(hardOn){const ds=S.settings.domains;return HARD.filter(c=>(!ds.length||ds.includes(c.d))&&(heat<2||c.lv===2))}
   if(focus)return DECK.filter(c=>c.o===focus.o);const ds=S.settings.domains;return DECK.filter(c=>!ds.length||ds.includes(c.d))}
 function isWeak(id){const s=cs(id);return s.seen>0&&(s.last!=="r"||s.b<=1)}
 
@@ -2737,8 +2845,8 @@ function grade(id,r){
   else {s.b=s.b<=2?1:s.b-1;s.idk++;sess&&sess.requeue.push({id,n:6})}
   s.due=Date.now()+INT[s.b]; s.last=r; S.cards[id]=s; save();
   if(sess){sess.answered++; if(r==="r")sess.right++;
-    if(sess.mode==="crucible"){sess.streak=r==="r"?sess.streak+1:0;sess.best=Math.max(sess.best,sess.streak);
-      if(sess.best>(S.settings.cbest||0)){S.settings.cbest=sess.best;save()}}}
+    if(isHot(sess.mode)){sess.streak=r==="r"?sess.streak+1:0;sess.best=Math.max(sess.best,sess.streak);
+      const bk=heat===2?"ibest":"cbest"; if(sess.best>(S.settings[bk]||0)){S.settings[bk]=sess.best;save()}}}
 }
 function nextCard(){
   let P=pool(); if(sess.mode==="weak") P=P.filter(c=>isWeak(c.id));
@@ -2771,15 +2879,21 @@ function advance(){
   const id=nextCard(); sess.cur=id; sess.picked=null; sess.done=false; sess.flipped=false;
   if(!id){render();return}
   sess.recent.push(id); if(sess.recent.length>20)sess.recent.shift(); sess.last=id;
-  const m=sess.mode; sess.fmt=m==="flip"?"flip":(m==="drill"||m==="crucible")?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
+  const m=sess.mode; sess.fmt=m==="flip"?"flip":(m==="drill"||isHot(m))?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
   const c=BYID[id]; sess.order=shuffle([0,1,2,3]);
-  if(m==="crucible") startClock();
+  if(isHot(m)) startClock();
   render();
 }
 
 function stopClock(){if(ctick){clearInterval(ctick);ctick=null}}
-function startClock(){stopClock(); sess.deadline=Date.now()+CT*1000;
-  ctick=setInterval(()=>{if(!sess||sess.mode!=="crucible"||sess.done||view!=="study"){stopClock();return}
+function startClock(){stopClock(); sess.paused=false; sess.deadline=Date.now()+ct()*1000; runClock()}
+function pauseClock(){if(!sess||!isHot(sess.mode)||sess.done||sess.paused||view!=="study"||!sess.cur)return;
+  sess.remain=Math.max(0,sess.deadline-Date.now()); sess.paused=true; stopClock(); render()}
+function resumeClock(){if(!sess||!sess.paused)return; sess.paused=false; sess.deadline=Date.now()+sess.remain; runClock(); render()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseClock()});
+window.addEventListener("blur",()=>pauseClock());
+function runClock(){stopClock();
+  ctick=setInterval(()=>{if(!sess||!isHot(sess.mode)||sess.done||sess.paused||view!=="study"){stopClock();return}
     const s=Math.max(0,Math.round((sess.deadline-Date.now())/1000)); const t=document.getElementById("qtimer");
     if(t){t.textContent=fmtT(s);t.classList.toggle("low",s<=15)}
     if(s<=0){stopClock();sess.picked=-2;sess.done=true;grade(sess.cur,"w");render()}},250)}
@@ -2795,7 +2909,8 @@ const MODES={
   pbq:{n:"PBQ Lab",d:"Hands-on: firewall rules, log analysis, ordering, matching. Partial credit, every item explained."},
   exam:{n:"Mini Exam",d:"30 timed MC, no feedback until the end. Domain breakdown."},
   audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."},
-  crucible:{n:"🔥 The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong."}
+  crucible:{n:"🔥 The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong. ⏸ Pause anytime: switching apps pauses it for you."},
+  inferno:{n:"☄️ The Inferno",d:"Extra hard. Multi-step scenarios where two answers look right and only one is BEST. 60 seconds each. Also mixed into the Crucible."}
 };
 function header(){
   return `<header class="top">
@@ -2804,7 +2919,7 @@ function header(){
     <div class="brand"><svg class="mark" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg><h1>COBALT</h1></div>
     <div class="lbl">Cram Or Bomb, All Last-minute Training</div>
     <p class="lede">Flashcards and exam drills that learn where you're weak and push those cards harder.</p>
-    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · ${HARD.length} Crucible · Wave 5</span><span>Progress saves on this device</span></div>
+    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · ${HARD.length} Crucible · Wave 6</span><span>Progress saves on this device</span></div>
   </header>`;
 }
 function homeView(){
@@ -2816,7 +2931,7 @@ function homeView(){
   const lastEx=S.exams[S.exams.length-1];
   const chips=`<button class="chip ${S.settings.domains.length?"":"on"}" data-act="dom" data-d="0">All domains</button>`+
     [1,2,3,4,5].map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
-  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${k==="crucible"?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings.cbest||0}</em>`:""}</span></button>`).join("");
+  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings.cbest||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings.ibest||0}</em>`:""}</span></button>`).join("");
   const rows=[5,4,2,3,1].map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
     <div class="bar"><i style="width:${Math.round(x.m*100)}%"></i></div>
     <small>${Math.round(WT[d]*100)}% of exam · ${x.seen}/${x.n} cards seen</small><button class="linkbtn gl" data-act="guide" data-d="${d}">📖 Study guide</button></div>`}).join("");
@@ -2857,7 +2972,7 @@ function studyTop(){
   const m=MODES[sess.mode]; const pct=sess.answered?Math.round(sess.right/sess.answered*100):0;
   const flipFmt=sess.fmt==="flip";
   return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${m.n}${focus?` · ${focus.o} ${esc(OBJ[focus.o])}`:""}</div></div>
-   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}${sess.mode==="crucible"?`<span class="crux"><span>🔥 <b>${sess.streak}</b> streak</span><span>${rankOf()}</span><span class="timer ${sess.done?"":"live"}" id="qtimer">${sess.done?"—":fmtT(Math.max(0,Math.round((sess.deadline-Date.now())/1000)))}</span></span>`:""}<span class="sess">${sess.answered} done · ${pct}%</span></div></div>`;
+   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}${isHot(sess.mode)?`<span class="crux"><span>${heat===2?"☄️":"🔥"} <b>${sess.streak}</b> streak</span><span>${rankOf()}</span><span class="timer ${sess.done||sess.paused?"":"live"}" id="qtimer">${sess.done?"—":fmtT(Math.max(0,Math.round((sess.paused?sess.remain:sess.deadline-Date.now())/1000)))}</span>${!sess.done&&sess.cur?(sess.paused?`<button class="toggle on" data-act="cresume">▶ Resume</button>`:`<button class="toggle" data-act="cpause" aria-label="Pause timer">⏸ Pause</button>`):""}</span>`:""}<span class="sess">${sess.answered} done · ${pct}%</span></div></div>`;
 }
 function tagHtml(c){return `<div class="tag"><span class="d">D${c.d} · ${c.o}</span><span>${esc(DOM[c.d])}</span></div>`}
 function studyView(){
@@ -2877,6 +2992,7 @@ function studyView(){
       :`<div class="row2"><button class="btn warn" data-act="g" data-r="i">No idea <span class="kbd">N</span></button><button class="btn primary" data-act="flip">Flip <span class="kbd">Space</span></button></div>`;
     return studyTop()+`<div class="card">${tagHtml(c)}<div class="flip" data-act="flip">${face}</div>${btns}${sess.flipped?guideLink(c):""}</div>`;
   }
+  if(isHot(sess.mode)&&sess.paused&&!sess.done) return studyTop()+`<div class="card pausecard"><div class="eyebrow">Paused</div><h2>⏸ Clock frozen at ${fmtT(Math.round(sess.remain/1000))}</h2><p class="note">The question is hidden while paused, so the timer stays honest. Pick up right where you left off.</p><button class="btn primary" data-act="cresume">▶ Resume <span class="kbd">P</span></button></div>`;
   // MC
   const L="ABCD"; const done=sess.done;
   const opts=sess.order.map((oi,pos)=>{
@@ -2885,7 +3001,7 @@ function studyView(){
   let fb="";
   if(done){
     const p=sess.picked;
-    const cr=sess.mode==="crucible";
+    const cr=isHot(sess.mode);
     const v=p===0?["good",cr?"Survived the forge.":"Correct."]:p===-1?["idk","No idea? Here's every option."]:p===-2?["bad","Time's up. The forge doesn't wait."]:["bad",cr?"Melted. Read every trap below.":"Not quite."];
     fb=`<div class="fb ${v[0]}"><div class="verdict">${v[1]}</div>${breakdownHtml(c,sess.order,p)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`;
     fb+=`<button class="btn primary" data-act="next">Next <span class="kbd">Enter</span></button>`;
@@ -3141,7 +3257,7 @@ function render(){
 }
 function go(v){ if(v!=="study")stopClock(); if(view==="audio"&&v!=="audio") stopAudio(); if(view==="exam"&&ex&&!ex.done&&v!=="exam"){clearInterval(ex.tick)} view=v; render(); window.scrollTo(0,0) }
 function start(m){
-  hardOn=m==="crucible"; stopClock();
+  hardOn=isHot(m); heat=m==="inferno"?2:1; stopClock();
   if(m==="exam") return startExam();
   if(m==="pbq") return startPbq();
   if(m==="audio"){au.q=audioQueue();au.i=0;au.phase="";return go("audio")}
@@ -3176,6 +3292,8 @@ app.addEventListener("click",e=>{
   else if(a==="pq-next"){pq.i++;if(pq.i<pq.ids.length)loadPbq();render();window.scrollTo(0,0)}
   else if(a==="pq-retry"){loadPbq();render();window.scrollTo(0,0)}
   else if(a==="pq-again") startPbq();
+  else if(a==="cpause") pauseClock();
+  else if(a==="cresume") resumeClock();
   else if(a==="aplay") startAudio();
   else if(a==="astop") stopAudio();
   else if(a==="askip") skipAudio();
@@ -3194,6 +3312,8 @@ app.addEventListener("change",e=>{
 document.addEventListener("keydown",e=>{
   if(document.querySelector(".modal")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
+  if(view==="study"&&sess&&sess.paused){if(k==="p"||k===" "||k==="enter"){e.preventDefault();resumeClock()}return}
+  if(view==="study"&&sess&&sess.cur&&isHot(sess.mode)&&!sess.done&&k==="p"){pauseClock();return}
   if(view==="study"&&sess&&sess.cur){
     if(sess.fmt==="flip"){
       if(k===" "&&!sess.flipped){e.preventDefault();sess.flipped=true;render()}
