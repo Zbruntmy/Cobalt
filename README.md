@@ -25,3 +25,6 @@ When Claude sends a new build, upload the new `index.html` and `sw.js` to the re
 ## Notes
 - A public repo means anyone with the link can open your deck. Your progress is NOT in the repo; it only lives on your devices.
 - Progress is per device. Use Export / Import to move it between phone and PC.
+
+## For maintainers
+Edit `src/cobalt.html`, run `python3 tools/build.py`, then commit `src/cobalt.html`, `index.html` and `sw.js`. Details in `CLAUDE.md`.

@@ -1,0 +1,32 @@
+# COBALT: notes for Claude
+
+COBALT is Zac's cert-study app (Security+ SY0-701 today; ITIL and AWS decks planned).
+It ships two ways from ONE source file:
+
+| What | Where |
+|---|---|
+| **Source of truth** | `src/cobalt.html`: single self-contained page (all data + engine) |
+| Installable phone/PC app (PWA) | repo root: `index.html` + `sw.js` (BUILT, don't hand-edit), served by GitHub Pages at https://zbruntmy.github.io/Cobalt/ |
+| Claude artifact copy | slug `14a6d7a1-6e1e-421e-baa2-ef933f8b6e3b`, publish `src/cobalt.html` as `index.html` |
+
+## Workflow for ANY change
+1. Edit `src/cobalt.html` only.
+2. `python3 tools/build.py` → regenerates root `index.html` + `sw.js` (the cache name is a content hash, so installed apps update automatically).
+3. Test (see below). Then commit `src/cobalt.html`, `index.html` and `sw.js` together and push to `main`.
+4. If the artifact tools are available, republish `src/cobalt.html` to the artifact slug above so both copies match.
+
+**Never update only the artifact.** Wave 5 (the Crucible) once landed in the artifact but not here, so the phone app missed it.
+
+## Data formats (in `src/cobalt.html`)
+- `DECK.push({...})` cards: `id` (unique), `d` domain 1–5, `o` objective "1.4", `g` confusion-pair group, `t` term, `f` definition, `q` MC question, `a[4]` options (`a[0]` is ALWAYS correct; shuffled at render), `w[4]` why each option is wrong (`w[0]` is `""`), `c` key clue.
+- `HARD` (Crucible): same shape. `lv:2` marks Inferno questions (60 s); everything in HARD is in the Crucible (75 s).
+- `PBQ` entries: `type` is `"table"` (rows with `fx` fixed cells + dropdown answers `a[]`), `"order"` (`items[]` in correct order + `why[]`), or `"select"` (`lines[]` with `hit:true`).
+- `OBJ` maps objective codes to names for the study guide.
+- Card text is written in Claude's own words. Never paste text from copyrighted study material.
+- Inside data strings, write `<\/script>`, never a raw closing script tag (it ends the page's script block).
+
+## Testing
+Validate data (unique ids, 4 options, `w[0]===""`, PBQ answers present in their option lists), then smoke-test modes headlessly (jsdom, or Chrome at 390×844). Check: home renders, an MC answer shows 4 breakdown rows, PBQ scoring, study guide, Crucible pause/resume, no console errors.
+
+## Progress
+User progress lives in each device's localStorage (`cobalt.v1`); Export/Import moves it. Don't change existing card `id`s, since progress is keyed to them.
