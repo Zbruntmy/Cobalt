@@ -75,6 +75,11 @@ header.top .lede{color:var(--muted);max-width:60ch}
 .tile b{font-family:var(--f-display);font-size:1.18rem;color:var(--accent)}
 .tile span{font-size:.88rem;color:var(--muted)}
 .tile.main{background:var(--accent-soft);border-color:var(--accent)}
+.tile.hard{grid-column:1/-1;background:var(--miss-soft);border-color:var(--miss)}
+.tile.hard b{color:var(--miss)}
+.tile.hard .cb{display:block;font:500 .72rem var(--f-mono);font-style:normal;color:var(--miss);margin-top:4px}
+.crux{display:flex;gap:14px;align-items:center;font:500 .76rem var(--f-mono);color:var(--muted)}
+.crux b{color:var(--miss)}
 /* domain rows */
 .drow{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .drow .top2{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
@@ -2401,14 +2406,302 @@ PBQ.push(
 
 </script>
 <script>
+// ================= THE CRUCIBLE — Hard Mode deck =================
+// Harder than the exam on purpose: scenario stems, one decisive detail, every distractor plausible.
+// Same schema as DECK. Kept OUT of DECK so normal modes, mastery and mini exams are untouched.
+const HARD=[
+// ---------- D1 ----------
+{id:"h_signenc",d:1,o:"1.4",g:"h_pki",t:"Sign + encrypt: which keys?",
+ f:"To prove it's from Alice (non-repudiation), Alice signs with HER private key. To make sure only Bob can read it (confidentiality), she encrypts with BOB's public key. Rule: sign with your private key, encrypt with their public key.",
+ q:"Alice must send Bob a contract so that Bob can prove it came from Alice AND nobody but Bob can read it in transit. Which key usage achieves BOTH?",
+ a:["Sign with Alice's private key, then encrypt with Bob's public key","Sign with Alice's public key, then encrypt with Bob's private key","Sign with Bob's public key, then encrypt with Alice's private key","Encrypt with Alice's private key only, since that proves origin and hides the content"],
+ w:["","Nobody signs with a public key: anyone has it, so it proves nothing. And Bob's private key is never in Alice's hands.","Backwards on both counts. Bob's public key can't prove Alice's identity, and anything encrypted with Alice's private key can be decrypted by anyone holding her PUBLIC key.","Encrypting with Alice's private key does prove origin, but anyone with her public key (everyone) can decrypt it. No confidentiality."],
+ c:"sign = MY private · encrypt = THEIR public"},
+{id:"h_salt",d:1,o:"1.4",g:"h_hash",t:"Salting vs key stretching",
+ f:"A salt is a unique random value added to each password before hashing, so two users with the same password get DIFFERENT hashes and precomputed rainbow tables are useless. Key stretching (PBKDF2, bcrypt) repeats hashing to make each guess slow.",
+ q:"An attacker dumps a password database and instantly sees that 312 accounts share an identical hash value, revealing they all use the same password. Which control would have MOST directly prevented the attacker from spotting this?",
+ a:["Salting each password before hashing","Key stretching with a higher iteration count","Switching from MD5 to SHA-256","Encrypting the hash column with AES-256"],
+ w:["","Stretching makes each guess slower, but with no unique salt, identical passwords still produce identical outputs. The pattern would still be visible.","A stronger algorithm still turns the same input into the same output. 312 identical passwords still give 312 identical hashes.","If the attacker dumped the data along with the key, or the app decrypts it, identical values are still identical. And it doesn't address the root issue: deterministic hashing of identical inputs."],
+ c:"same password, same hash = missing SALT"},
+{id:"h_signs",d:1,o:"1.1",g:"h_ctrl",t:"Deterrent vs directive vs preventive (signs)",
+ f:"A sign warning of consequences ('Guard dogs', 'Violators prosecuted') is a PHYSICAL DETERRENT. It discourages and doesn't physically stop anyone. A sign that instructs ('Authorized personnel only', 'Badge required') is DIRECTIVE.",
+ q:"A warehouse posts large signs on its fence reading 'WARNING: Guard dogs patrol these premises.' The company does not actually own any dogs. Which control category and type BEST describes the signs?",
+ a:["Physical, deterrent","Physical, preventive","Physical, directive","Operational, compensating"],
+ w:["","Preventive would physically stop entry, like the fence itself. A sign can't stop anyone.","Directive tells people what to do, like 'Authorized personnel only'. This one threatens a consequence to discourage, which is deterrent.","Compensating substitutes for a missing control, and operational controls are carried out by people. The trap: 'no dogs' tempts you into compensating, but the sign's function is still to discourage."],
+ c:"warns of consequences = deterrent (real dogs or not)"},
+{id:"h_deps",d:1,o:"1.3",g:"h_chg",t:"Change management: dependencies",
+ f:"Dependencies are the technical relationships where changing one component affects others, such as an app that fails if a service restarts. Impact analysis is the broader assessment of the change's risk to the business.",
+ q:"A change request to restart the database service is sent back because it doesn't list that the payroll app and the nightly reporting job both fail whenever that service restarts. Which change management element is missing?",
+ a:["Dependencies","Impact analysis","Backout plan","Allow list / deny list"],
+ w:["","Close, and the impact analysis would USE this information. But the specific technical fact that other services rely on this one is documented as dependencies.","A backout plan is how to undo the change. The issue here is what breaks while it's happening.","Allow and deny lists control what can run or connect. They aren't part of documenting what relies on a service."],
+ c:"what else BREAKS when this restarts = dependencies"},
+{id:"h_ztpa",d:1,o:"1.2",g:"h_zt",t:"Zero trust: Policy Administrator",
+ f:"The Policy Engine DECIDES whether access is granted. The Policy Administrator EXECUTES that decision: it establishes or tears down the session and issues the token or credential to the enforcement point. Both sit in the control plane. The PEP enforces in the data plane.",
+ q:"In a zero trust architecture, the decision to grant access has just been made. Which component now establishes the communication path and generates the session-specific token for the connection?",
+ a:["Policy Administrator","Policy Engine","Policy Enforcement Point","Implicit trust zone"],
+ w:["","The Policy Engine made the decision a moment ago. Executing it and issuing the token is the administrator's job.","The PEP sits in the data plane and lets the traffic through based on what the administrator tells it. It doesn't generate the token.","An implicit trust zone is the area behind the PEP where traffic is trusted. It isn't an active component."],
+ c:"engine DECIDES · administrator EXECUTES · PEP ENFORCES"},
+{id:"h_hsm",d:1,o:"1.4",g:"h_hw",t:"HSM vs TPM vs KMS vs secure enclave",
+ f:"HSM = dedicated, tamper-resistant hardware appliance (or card) for generating and storing high-value keys, often shared across many servers. TPM = chip on ONE device's motherboard. Secure enclave = isolated area inside a processor. KMS = a key management service, which may be backed by HSMs.",
+ q:"A company is building an internal root certificate authority. Its private key must be generated and kept in tamper-resistant hardware, and several issuing servers in the data center need to use it over the network. Which solution BEST fits?",
+ a:["Hardware security module (HSM)","Trusted Platform Module (TPM)","Secure enclave","Key management service (KMS)"],
+ w:["","A TPM is soldered to one machine's motherboard. It can't be a shared, network-reachable key store for several servers.","A secure enclave is an isolated region inside a single processor. It isn't a shared appliance.","A KMS manages keys and may sit on top of HSMs, but 'tamper-resistant hardware' for a root CA key points straight at the HSM itself. That makes it the BEST answer."],
+ c:"tamper-resistant + shared + root CA key = HSM"},
+{id:"h_ocsp",d:1,o:"1.4",g:"h_pki",t:"OCSP stapling",
+ f:"With OCSP stapling, the web server periodically fetches its own signed OCSP status from the CA and 'staples' it to the TLS handshake. Clients don't have to contact the CA, which cuts CA load, speeds up the connection, and keeps browsing private from the CA.",
+ q:"A CA's OCSP responder is overloaded, and privacy advocates complain that the CA can see every site users visit because browsers query it on each connection. Which approach solves BOTH problems?",
+ a:["OCSP stapling","Publishing a CRL more frequently","Certificate pinning","Switching to wildcard certificates"],
+ w:["","CRLs move the load to large list downloads and are slower to show a revocation. They don't really fix freshness.","Pinning ties an app to a specific certificate or key to stop impostors. It does nothing about revocation checks.","Wildcards cover many subdomains with one cert. Clients would still query the CA."],
+ c:"server fetches status and staples it = no client→CA query"},
+// ---------- D2 ----------
+{id:"h_watering",d:2,o:"2.2",g:"h_vector",t:"Watering hole attack",
+ f:"The attacker compromises a website the target group already trusts and visits, then waits for victims to come to it. No direct contact with the targets.",
+ q:"Engineers at an aerospace firm are infected after visiting a niche industry forum they use daily. No suspicious emails, texts or calls were received, and the forum is the only common link. Which attack is MOST likely?",
+ a:["Watering hole","Spear phishing","Supply chain attack","Typosquatting"],
+ w:["","Spear phishing needs a targeted message, and the stem rules out emails, texts and calls.","A supply chain attack compromises a vendor's product or update that you install. A forum you browse isn't part of your supply chain.","Typosquatting depends on mistyping a domain. These engineers went to the real forum they use every day."],
+ c:"trusted site they already visit, compromised = watering hole"},
+{id:"h_csrf",d:2,o:"2.4",g:"h_web",t:"CSRF vs XSS vs session hijacking",
+ f:"CSRF (cross-site request forgery) tricks the victim's browser into sending an unwanted request to a site where the victim is ALREADY logged in, riding their valid session. The attacker never sees or steals the session.",
+ q:"While logged in to their bank, a user opens a malicious page in another tab. A hidden form on that page silently submits a funds transfer to the bank, and it succeeds because the browser automatically includes the user's session cookie. The attacker never obtained the cookie. Which attack is this?",
+ a:["Cross-site request forgery","Stored cross-site scripting","Session hijacking","Replay attack"],
+ w:["","XSS injects script into the TRUSTED site itself. Here the malicious code lives on a separate site and makes the browser send a request.","Hijacking means the attacker steals and reuses the session token. The stem explicitly says they never got it.","A replay captures and resends a legitimate transmission. This request was forged fresh."],
+ c:"rides the victim's existing session, never steals it = CSRF"},
+{id:"h_ssrf",d:2,o:"2.4",g:"h_web",t:"Server-side request forgery (SSRF)",
+ f:"SSRF tricks the SERVER into making requests on the attacker's behalf, often to internal-only resources such as the cloud metadata service at 169.254.169.254, which can hand out credentials.",
+ q:"A web app has a 'preview link' feature that fetches any URL a user submits. An attacker submits http://169.254.169.254/latest/meta-data/iam/ and receives the cloud instance's temporary credentials. Which attack is this?",
+ a:["Server-side request forgery","Cross-site request forgery","Directory traversal","Command injection"],
+ w:["","CSRF abuses the victim USER's browser. Here the server itself is tricked into fetching an internal resource.","Directory traversal uses ../ sequences to read files on the server's file system. This is a network request to an internal IP.","Command injection runs OS commands. The attacker only supplied a URL the app fetched as designed."],
+ c:"SERVER fetches an internal URL for the attacker = SSRF"},
+{id:"h_toctou",d:2,o:"2.3",g:"h_vuln",t:"Race condition (TOCTOU)",
+ f:"A time-of-check to time-of-use flaw: a program checks a condition (like file permissions), then uses the resource a moment later. An attacker swaps the resource in that tiny gap.",
+ q:"A privileged utility verifies that a temp file belongs to the calling user, then opens and writes to it a few milliseconds later. An attacker replaces the file with a symbolic link to /etc/shadow between those two steps. Which vulnerability is being exploited?",
+ a:["Race condition (time-of-check to time-of-use)","Buffer overflow","Memory injection","Privilege escalation"],
+ w:["","Nothing overflows a memory buffer. The attack is about timing between two operations.","Memory injection inserts malicious code into a running process's memory. This swaps a file.","Privilege escalation is the RESULT the attacker gets, not the flaw that allowed it. The question asks for the vulnerability."],
+ c:"gap between CHECK and USE = race condition"},
+{id:"h_travel",d:2,o:"2.4",g:"h_ioc",t:"Impossible travel vs concurrent sessions",
+ f:"Impossible travel = sequential logins from places too far apart to physically travel between in the time elapsed. Concurrent session usage = the same account active in more than one place AT THE SAME TIME.",
+ q:"A user logs in from Chicago at 9:00, logs out at 9:05, and the same account logs in from Singapore at 9:25. At no point were two sessions open at once. Which indicator does this BEST represent?",
+ a:["Impossible travel","Concurrent session usage","Account lockout","Resource inaccessibility"],
+ w:["","The stem goes out of its way to say no two sessions overlapped. Concurrent usage requires simultaneous sessions.","No failed logins or lockout are described.","Resource inaccessibility is legitimate users being unable to reach something, often from ransomware or DoS. Nothing here is inaccessible."],
+ c:"sequential + too far, too fast = impossible travel"},
+{id:"h_war",d:2,o:"2.1",g:"h_actor",t:"Threat actor motivation: war",
+ f:"Nation-state actors pre-positioning inside critical infrastructure (power, water) without stealing much data are typically preparing for disruption in a future conflict. CompTIA lists this motivation as war.",
+ q:"A highly sophisticated, well-funded group maintains hidden access inside a regional power grid's control network for 18 months. It takes almost no data and makes no demands, but maps how to shut down substations. Which motivation is MOST likely?",
+ a:["War","Espionage","Financial gain","Disruption/chaos"],
+ w:["","Espionage is about collecting secrets. The stem says they took almost nothing. They're preparing an attack, not gathering intelligence.","No ransom, theft or demands, so there's no financial angle.","Disruption/chaos fits actors causing damage NOW, often unpredictably. Patiently mapping a shutdown for 18 months points to a planned, state-level operation."],
+ c:"pre-positioned in critical infrastructure, no theft = war"},
+{id:"h_shadowit",d:2,o:"2.1",g:"h_actor",t:"Shadow IT as a threat actor",
+ f:"Shadow IT is internal staff using technology that IT never approved, usually to get work done faster rather than to cause harm. CompTIA treats it as its own threat actor category, separate from insider threats.",
+ q:"To move faster, the marketing team signs up for an unapproved file-sharing SaaS on a corporate card and starts uploading customer lists. There's no malicious intent. Which threat actor category BEST describes this?",
+ a:["Shadow IT","Insider threat","Unskilled attacker","Hacktivist"],
+ w:["","Insider threat is the tempting answer, but CompTIA reserves it for someone misusing their authorized access (malicious or negligent). Unapproved technology adopted by a business unit is specifically shadow IT.","An unskilled attacker is an outsider using ready-made tools to attack you.","Hacktivists attack for a political or social cause."],
+ c:"unapproved tech, good intentions = shadow IT"},
+{id:"h_segment",d:2,o:"2.5",g:"h_mit",t:"Mitigating unpatchable legacy systems",
+ f:"When a system can't be patched or have agents installed but must stay in service, the go-to mitigation is segmentation or isolation: restrict what can talk to it and what it can reach.",
+ q:"A factory's 15-year-old HMI can't be patched, can't run an endpoint agent, and must stay online to communicate with PLCs on the production floor. Which mitigation is MOST appropriate?",
+ a:["Segment it onto an isolated network with only the required PLC traffic allowed","Install EDR on the HMI","Decommission the HMI","Apply the vendor's latest patch during a maintenance window"],
+ w:["","The stem says it can't run an agent.","It has to stay online for production. Decommissioning isn't an option.","The stem says it can't be patched."],
+ c:"can't patch, can't agent, can't remove = segment it"},
+{id:"h_downgrade",d:2,o:"2.4",g:"h_crypto",t:"Downgrade attack",
+ f:"An on-path attacker interferes with protocol negotiation so the client and server settle on an older, weaker version or cipher suite that the attacker can then break. POODLE (forcing SSL 3.0) is the classic example.",
+ q:"An attacker on the same Wi-Fi interferes with the TLS handshake so that both client and server end up using SSL 3.0 with a weak cipher, which the attacker can then decrypt. Which attack is this?",
+ a:["Downgrade","Collision","Birthday","Replay"],
+ w:["","A collision is two different inputs producing the same hash. No hashing weakness is being exploited here.","A birthday attack is the probability math used to find hash collisions.","A replay resends captured traffic. This attacker manipulated the version negotiation itself."],
+ c:"forced to an older protocol/cipher = downgrade"},
+{id:"h_spray",d:2,o:"2.4",g:"h_pw",t:"Password spraying vs credential stuffing",
+ f:"Spraying = ONE common password tried against MANY accounts (slow and low, avoids lockouts). Credential stuffing = username:password pairs leaked from OTHER breaches, replayed against your site. Brute force = many passwords against one account.",
+ q:"In 10 minutes, 500 different accounts each see exactly one failed login using the password 'Winter2026!', all from the same IP. No accounts lock out. Which attack is this?",
+ a:["Password spraying","Credential stuffing","Brute force","Dictionary attack"],
+ w:["","Credential stuffing uses a DIFFERENT leaked password for each username. Here every account got the same password.","Brute force hammers one account with many guesses, which would trigger lockouts.","A dictionary attack runs a word list against an account. One password across many accounts is spraying."],
+ c:"ONE password, MANY accounts, no lockouts = spraying"},
+// ---------- D3 ----------
+{id:"h_sdwan",d:3,o:"3.1",g:"h_net",t:"SD-WAN vs SDN",
+ f:"SDN separates the control plane from the data plane so the network is managed centrally through software. SD-WAN applies that idea specifically to WAN links: it routes traffic between branches, data centers and the cloud over mixed links (broadband, LTE, MPLS), with central policy.",
+ q:"A retailer with 140 branch stores wants to route traffic between branches and cloud apps over a mix of broadband and LTE links, choosing the best link per application, with policies pushed from a central console. Which solution BEST fits?",
+ a:["SD-WAN","SDN","VPN concentrator","MPLS"],
+ w:["","SDN is the underlying concept and is 'software-defined' and central too, which makes it the trap. But branch-to-cloud traffic over mixed WAN links is exactly what SD-WAN is built for. That makes it the BEST answer.","A VPN concentrator terminates many VPN tunnels. It doesn't do per-application path selection across mixed links.","MPLS is a carrier transport, often one of the links SD-WAN manages. It's expensive and doesn't use broadband or LTE."],
+ c:"branches + cloud + mixed WAN links = SD-WAN"},
+{id:"h_failopen",d:3,o:"3.2",g:"h_place",t:"Fail-open vs fail-closed",
+ f:"Fail-open = if the device fails, traffic keeps flowing (uninspected), which favors availability. Fail-closed = if it fails, traffic stops, which favors security.",
+ q:"An inline IPS protects an e-commerce site. Leadership states that losing sales during an outage is worse than briefly letting traffic through uninspected. How should the IPS be configured to behave if it fails?",
+ a:["Fail-open","Fail-closed","Active/passive","Tap/monitor mode"],
+ w:["","Fail-closed blocks all traffic when the IPS dies, which kills sales. Leadership said availability wins.","Active/passive is a high-availability pairing, not the failure behavior they asked about.","Tap/monitor mode takes the IPS out of the traffic path entirely, so it could never block. They want inline protection that fails gracefully."],
+ c:"availability wins = fail-OPEN"},
+{id:"h_jump",d:3,o:"3.2",g:"h_place",t:"Jump server",
+ f:"A jump server is a hardened, closely monitored host that admins connect to first, and from which they reach systems in a secure zone. It's the single controlled entry point for administration.",
+ q:"Administrators must manage servers in a high-security zone. Policy says no admin workstation may connect to those servers directly. Instead, there must be one hardened, heavily logged host that admins log in to first. What is this host?",
+ a:["Jump server","Forward proxy","Reverse proxy","NAC appliance"],
+ w:["","A forward proxy relays users' outbound web requests to the internet. It isn't an admin entry point.","A reverse proxy sits in front of servers and handles inbound client requests to them. It isn't an interactive admin host.","NAC checks devices before they join the network. It isn't a host you log in to and work from."],
+ c:"admins hop THROUGH one hardened host = jump server"},
+{id:"h_token",d:3,o:"3.3",g:"h_data",t:"Tokenization vs encryption vs masking",
+ f:"Tokenization replaces sensitive data with a random token that has no mathematical relationship to the original. The real value is kept in a separate secured token vault. Encryption can be reversed by anyone with the key. Masking hides part of a value for display.",
+ q:"A payment system swaps each card number for a random value before passing it to analytics. The real numbers sit in a separate, tightly controlled vault, and nobody in analytics can mathematically recover a card number from what they receive. Which technique is this?",
+ a:["Tokenization","Encryption","Masking","Hashing"],
+ w:["","Encrypted data CAN be mathematically reversed by anyone holding the key. The stem says the values can't be reversed.","Masking just hides digits for display (****1234). It doesn't replace the value with a random substitute backed by a vault.","Hashing is one-way, but it's deterministic and there's no vault to look up the real value. Card numbers are also short enough that their hashes can be brute-forced."],
+ c:"random substitute + separate vault = tokenization"},
+{id:"h_inuse",d:3,o:"3.3",g:"h_data",t:"Data in use",
+ f:"Data in use is data actively being processed in memory (RAM, CPU). Encryption at rest and in transit doesn't protect it. Protections include secure enclaves and memory protections.",
+ q:"A company encrypts its database on disk and uses TLS between the app and database servers. An attacker who compromises the app server dumps its RAM and reads customer records in plaintext. Which data state was left unprotected?",
+ a:["Data in use","Data at rest","Data in transit","Data sovereignty"],
+ w:["","Data at rest is covered: the disk is encrypted.","Data in transit is covered: TLS protects it.","Data sovereignty is about which jurisdiction's laws apply to data, not a data state."],
+ c:"plaintext in RAM = in use"},
+{id:"h_8021x",d:3,o:"3.2",g:"h_netctl",t:"802.1X vs port security",
+ f:"802.1X is port-based network access control: the switch (authenticator) blocks the port until the user or device authenticates against a RADIUS server. Port security only checks MAC addresses, which are easy to spoof.",
+ q:"A company wants each switch port to stay blocked until the connecting user proves their identity against the central RADIUS server with their corporate credentials. MAC-based checks were rejected because MACs are easy to spoof. Which technology fits?",
+ a:["802.1X","Port security","MAC filtering","VLAN tagging (802.1Q)"],
+ w:["","Port security limits or learns MAC addresses. That's exactly the spoofable approach they rejected.","MAC filtering is the same weakness: it trusts an easily spoofed address.","802.1Q tags frames with VLAN IDs. It doesn't authenticate anyone."],
+ c:"authenticate against RADIUS before the port opens = 802.1X"},
+{id:"h_rpo5",d:3,o:"3.4",g:"h_backup",t:"Meeting a tight RPO",
+ f:"RPO limits how much data you can lose, measured in time. A 5-minute RPO needs something that captures changes continuously or near-continuously, like replication or journaling. Backup schedules are far too coarse.",
+ q:"A trading database has an RPO of 5 minutes. The current setup is nightly full backups to tape. Which change BEST meets the RPO?",
+ a:["Continuous replication to a secondary site","Hourly snapshots","Nightly incremental backups instead of fulls","Moving to a hot site"],
+ w:["","Hourly snapshots could still lose up to 60 minutes of data. That's twelve times over the RPO.","Incrementals speed up backups but still run nightly. You could lose up to 24 hours.","A hot site addresses RTO (how fast you're back up), not how much data you lose. Without replication, a hot site just has stale data."],
+ c:"minutes of data loss = continuous replication (RPO, not RTO)"},
+{id:"h_waf",d:3,o:"3.2",g:"h_appl",t:"WAF vs IDS vs packet filter",
+ f:"A WAF inspects HTTP/HTTPS application traffic (headers, parameters, payloads) and can BLOCK attacks like SQL injection and XSS before they reach the app. It's a fast virtual patch while the code gets fixed.",
+ q:"A pen test finds SQL injection in a public web app. Developers need three weeks to fix the code. Security must BLOCK exploitation of this flaw starting today, without changing the app. Which solution is BEST?",
+ a:["Web application firewall","IDS sensor on a SPAN port","Stateful packet-filtering firewall","Load balancer"],
+ w:["","An IDS on a SPAN port only sees a copy of the traffic. It can alert, but it can't block anything.","A stateful firewall tracks connections and ports. It doesn't inspect HTTP parameters for SQL injection.","A load balancer spreads traffic across servers. On its own it doesn't inspect payloads for attacks."],
+ c:"block app-layer attacks now, no code change = WAF"},
+// ---------- D4 ----------
+{id:"h_volatile",d:4,o:"4.8",g:"h_forensic",t:"Order of volatility",
+ f:"Collect the most volatile evidence first, because it disappears soonest: CPU registers and cache → RAM → swap/page file → disk → remote logs → archival media.",
+ q:"A responder is at a running, compromised server and can only grab evidence one source at a time. Which should be collected FIRST?",
+ a:["Contents of RAM","Swap/page file","Temporary files on disk","Remote syslog entries"],
+ w:["","The swap file is on disk, so it outlives RAM. It's less volatile.","Disk contents survive a reboot. RAM doesn't.","Remote logs live on another system and are among the LEAST volatile sources."],
+ c:"most volatile first: RAM beats anything on disk"},
+{id:"h_legalhold",d:4,o:"4.8",g:"h_forensic",t:"Legal hold vs e-discovery",
+ f:"A legal hold is an order to PRESERVE relevant data, suspending normal deletion or retention schedules, when litigation is reasonably expected. E-discovery is the later process of finding, collecting and producing electronic information for the case.",
+ q:"Legal counsel expects a lawsuit from a former vendor and tells IT to immediately suspend the automatic 90-day deletion of all mailboxes involved in that vendor relationship. What has counsel issued?",
+ a:["Legal hold","E-discovery request","Chain of custody","Data retention policy"],
+ w:["","E-discovery is finding and producing the data later. Stopping deletion now, before anything is collected, is the hold.","Chain of custody documents who handled evidence and when. Nothing is being handed off here.","The 90-day deletion IS the retention policy. The hold overrides it."],
+ c:"STOP deleting because litigation is coming = legal hold"},
+{id:"h_falseneg",d:4,o:"4.3",g:"h_vulnmgmt",t:"False negative",
+ f:"A false negative is when the tool says 'clean' but a real problem exists. That's the dangerous one, because nobody goes looking. A false positive is the tool flagging a problem that isn't real.",
+ q:"A credentialed vulnerability scan reports a web server as having no critical findings. A week later, a pen tester fully exploits a known critical flaw in its CMS plugin. What did the scanner produce?",
+ a:["A false negative","A false positive","A true negative","A true positive"],
+ w:["","A false positive flags a problem that isn't real. Here the scanner missed one that WAS real.","A true negative means 'clean' and actually clean. It wasn't.","A true positive would mean the scanner correctly flagged the flaw. It didn't flag it at all."],
+ c:"said clean, wasn't = false NEGATIVE"},
+{id:"h_cvssctx",d:4,o:"4.3",g:"h_vulnmgmt",t:"Prioritizing beyond raw CVSS",
+ f:"CVSS base scores measure severity in a vacuum. Real prioritization also weighs exposure (internet-facing?), asset value and data sensitivity, and whether the flaw is being actively exploited (such as being on the CISA KEV list).",
+ q:"Two findings: CVSS 9.8 on an isolated lab VM with no sensitive data and no network path in, and CVSS 7.5 on an internet-facing payment server, with that CVE actively exploited in the wild. Which should be remediated FIRST?",
+ a:["The 7.5, because exposure, asset value and active exploitation outweigh the base score","The 9.8, because the highest CVSS score always goes first","Both at once, since anything above 7.0 is critical","Neither until the risk register is updated"],
+ w:["","CVSS base scores ignore your environment. An unreachable lab box with nothing on it is low real-world risk.","7.5 is 'high', not 'critical'. More importantly, treating them the same ignores the very context that should drive priority.","Paperwork doesn't come before fixing an actively exploited, internet-facing payment system."],
+ c:"exposed + valuable + exploited in the wild > a bigger number"},
+{id:"h_soar",d:4,o:"4.7",g:"h_auto",t:"SOAR vs SIEM",
+ f:"A SIEM collects, correlates and alerts. SOAR takes ACTION: it runs playbooks that automatically respond across multiple tools (disable an account, isolate a host, open a ticket).",
+ q:"When an impossible-travel alert fires, the company wants the account disabled automatically, the user's active sessions revoked, and a ticket opened in the ITSM tool, with no analyst involved. Which capability does this?",
+ a:["SOAR playbook","SIEM correlation rule","UEBA","EDR"],
+ w:["","A correlation rule is what DETECTS the impossible travel and raises the alert. Taking action across several tools is SOAR.","UEBA spots abnormal user behavior. It's detection, not cross-tool automated response.","EDR acts on endpoints. Disabling a directory account and opening tickets in other systems is beyond it."],
+ c:"automated ACTION across several tools = SOAR"},
+{id:"h_saml",d:4,o:"4.6",g:"h_fed",t:"SAML vs OAuth vs OIDC",
+ f:"SAML = XML-based assertions for web SSO and federated AUTHENTICATION between an identity provider and a service provider. OAuth = AUTHORIZATION (delegated access to resources). OpenID Connect = authentication layer on top of OAuth, using JSON/JWT.",
+ q:"A company wants employees to log in once to the corporate identity provider and then reach a partner's web portal without a second login. The partner requires XML-based assertions. Which standard fits?",
+ a:["SAML","OAuth 2.0","OpenID Connect","Kerberos"],
+ w:["","OAuth handles delegated authorization (letting an app access your stuff). It isn't an XML-based authentication assertion.","OIDC does federated authentication, but it uses JSON and JWTs, not XML. The XML detail decides it.","Kerberos is ticket-based SSO inside a domain (Active Directory). It isn't built for web federation with an outside partner."],
+ c:"federated web SSO + XML = SAML"},
+{id:"h_oauth",d:4,o:"4.6",g:"h_fed",t:"OAuth: delegated authorization",
+ f:"OAuth lets a user grant a third-party app limited access to their resources on another service without ever giving that app their password. The app gets a scoped access token.",
+ q:"A scheduling app asks a user for permission to read and create events in their work calendar. The user approves, and the app gets a token limited to calendar access. It never sees the user's password. Which standard is in use?",
+ a:["OAuth","SAML","LDAP","RADIUS"],
+ w:["","SAML is about logging users in (authentication). This app is being granted access to a resource, and the scoped token is the giveaway.","LDAP is a directory query protocol, and binding to it involves credentials.","RADIUS authenticates network access (VPN, Wi-Fi). It doesn't grant apps scoped API access."],
+ c:"app gets scoped access, never the password = OAuth"},
+{id:"h_mfa",d:4,o:"4.6",g:"h_mfa",t:"What actually counts as MFA",
+ f:"MFA requires factors from DIFFERENT categories: something you know, something you have, something you are (plus somewhere you are). Two items from the same category, like password plus PIN, is still single-factor.",
+ q:"Which of the following login methods is actually MULTIFACTOR authentication?",
+ a:["Password plus a one-time code from an authenticator app","Password plus a PIN","Password plus a security question","Fingerprint plus a face scan"],
+ w:["","Both are something you know. That's two steps but one factor.","Also two things you know. A security question is knowledge, just like the password.","Both are something you are (biometrics). Same category, so it's still single-factor, which makes it the sneakiest trap of the four."],
+ c:"different CATEGORIES, not just two steps"},
+{id:"h_jit",d:4,o:"4.6",g:"h_pam",t:"PAM: just-in-time / ephemeral credentials",
+ f:"Privileged access management controls admin access: credentials are vaulted, checked out only when needed (just-in-time) for a limited time, often ephemeral, and automatically rotated afterward.",
+ q:"Domain admin passwords are kept in a vault. An engineer must request one, gets access for 60 minutes, and the password is automatically changed when the time is up. Which capability is this?",
+ a:["Privileged access management with just-in-time access","Single sign-on","Federation","Role-based access control"],
+ w:["","SSO lets users log in once to many apps. It doesn't vault or rotate admin passwords.","Federation is trust between organizations' identity systems.","RBAC assigns permissions by role. It doesn't hand out and rotate time-limited privileged credentials."],
+ c:"checked out, time-boxed, auto-rotated = PAM / JIT"},
+{id:"h_abac",d:4,o:"4.6",g:"h_access",t:"ABAC vs RBAC vs rule-based",
+ f:"ABAC decides access from a COMBINATION of attributes about the user, resource and environment (department, location, device, time). RBAC uses job role alone. Rule-based applies the same global rules to everyone (like an ACL or a blanket time window).",
+ q:"Access to the payroll app is granted only when the user's department is Finance, the request comes from a company-managed device, AND it's during business hours at headquarters. Which access control model is this?",
+ a:["Attribute-based access control","Role-based access control","Rule-based access control","Mandatory access control"],
+ w:["","RBAC would grant access based on the job role alone. Device, time and location attributes mean ABAC.","Rule-based applies uniform rules to everyone (all traffic or all users). This combines attributes specific to the user, device and environment.","MAC uses classification labels and clearances that the system enforces."],
+ c:"user + device + time + location combined = ABAC"},
+{id:"h_recovery",d:4,o:"4.8",g:"h_ir",t:"Eradication vs recovery",
+ f:"Eradication removes the threat (malware, attacker accounts) and closes the hole (patching). Recovery returns systems to normal operation: restoring from clean backups or images and monitoring closely to confirm the threat is gone.",
+ q:"The malware has been removed, attacker accounts are disabled, and the exploited vulnerability is patched. The team is now restoring systems from known-good images and watching them closely before going back into production. Which IR phase is this?",
+ a:["Recovery","Eradication","Containment","Lessons learned"],
+ w:["","Eradication is the removing and patching, which the stem says is DONE. What's left is getting back to normal operations.","Containment limits the spread. That happened well before this.","Lessons learned comes after everything is back to normal."],
+ c:"threat gone, now restore + monitor = recovery"},
+{id:"h_dmarc",d:4,o:"4.5",g:"h_email",t:"DMARC alignment",
+ f:"SPF checks the hidden envelope sender. DKIM checks a signature's domain. Neither one, on its own, ties the check to the visible From: domain. DMARC requires alignment with the From: domain, tells receivers what to do on failure (none, quarantine or reject), and sends reports.",
+ q:"Spoofed emails showing 'From: ceo@company.com' still reach inboxes. Investigation shows they pass SPF, because the attacker uses their OWN domain in the hidden envelope sender. What stops this?",
+ a:["Publish a DMARC policy requiring alignment, set to reject","Add DKIM signing to company mail","Change the SPF record to -all","Deploy S/MIME for all executives"],
+ w:["","DKIM helps, but without DMARC nothing forces the signing domain to match the visible From:. The attacker's mail simply isn't signed by company.com, and nothing tells receivers to act on that.","A hard-fail SPF only protects company.com when it's in the envelope. The attacker passes SPF using THEIR domain, so the record is never checked against company.com.","S/MIME signs messages the CEO actually sends. It doesn't stop others from forging her address to every recipient."],
+ c:"visible From: doesn't match what was checked = DMARC alignment"},
+{id:"h_hunt",d:4,o:"4.8",g:"h_ir",t:"Threat hunting",
+ f:"Threat hunting proactively searches the environment for attackers that have already slipped past automated defenses, usually driven by new threat intel or a hypothesis. No alert has fired.",
+ q:"After a threat intel report describes a new technique used by a group targeting its industry, the SOC searches its own logs and endpoints for signs of that technique. No alert has fired. Which activity is this?",
+ a:["Threat hunting","Vulnerability scanning","Penetration testing","Digital forensics"],
+ w:["","Vulnerability scanning looks for weaknesses, not for attackers who are already inside.","A pen test simulates an attack. It doesn't search for real intruders.","Forensics investigates a known incident after the fact. Here nothing has been detected yet."],
+ c:"proactive, intel-driven, no alert = threat hunting"},
+// ---------- D5 ----------
+{id:"h_ctrlvalue",d:5,o:"5.2",g:"h_quant",t:"Value of a control (cost/benefit)",
+ f:"Value of a control = (ALE before − ALE after) − annual cost of the control. If it's positive, the control pays for itself.",
+ q:"A risk has an ALE of $40,000. A control costing $15,000 per year would reduce the ALE to $10,000. What is the control's annual net value?",
+ a:["$15,000","$30,000","$25,000","$10,000"],
+ w:["","$30,000 is the reduction in loss, but it forgets to subtract the $15,000 the control costs.","$25,000 subtracts the cost from the original ALE but ignores the $10,000 of loss that remains.","$10,000 is the residual ALE after the control, not its value."],
+ c:"(ALE before − ALE after) − control cost"},
+{id:"h_alechain",d:5,o:"5.2",g:"h_quant",t:"Full ALE chain",
+ f:"SLE = Asset Value × Exposure Factor. ARO = 1 ÷ years between events. ALE = SLE × ARO.",
+ q:"A $200,000 asset would lose 25% of its value in a flood. Floods are expected once every 4 years. What is the ALE?",
+ a:["$12,500","$50,000","$800,000","$3,125"],
+ w:["","$50,000 is the SLE (200,000 × 0.25). It still needs to be multiplied by the ARO of 0.25.","$800,000 multiplies by 4 instead of 0.25. Once every 4 years means an ARO of 0.25, not 4.","$3,125 applies 25% one extra time. EF and ARO are each used once."],
+ c:"AV × EF = SLE → SLE × ARO (1/4 = 0.25)"},
+{id:"h_inherent",d:5,o:"5.2",g:"h_rterm",t:"Inherent vs residual vs threshold",
+ f:"Inherent risk = before any controls. Residual risk = what remains after controls. Risk threshold = the specific level that triggers action or escalation. Risk appetite = leadership's broad, overall willingness to take risk.",
+ q:"A risk scores 20 before any controls and 6 after MFA and monitoring are added. Policy says any risk scored at 8 or above must be escalated. What do 20, 6 and 8 represent, in that order?",
+ a:["Inherent risk, residual risk, risk threshold","Residual risk, inherent risk, risk appetite","Inherent risk, residual risk, risk appetite","Exposure factor, ALE, ARO"],
+ w:["","Backwards: 'before controls' is inherent, 'after controls' is residual.","So close. But appetite is the broad organizational stance. A specific number that triggers escalation is a threshold.","Those are quantitative calculation inputs, not scores from a risk matrix."],
+ c:"before · after · trigger number"},
+{id:"h_controller",d:5,o:"5.4",g:"h_priv",t:"Controller accountability",
+ f:"Under GDPR the data CONTROLLER decides why and how personal data is processed and stays primarily accountable, including for breach notification, even when a processor (like a cloud provider) suffers the breach.",
+ q:"A hospital stores patient records with a cloud provider and decides how that data is used. The provider suffers a breach that exposes the records. Under GDPR, who holds primary accountability for notifying regulators?",
+ a:["The hospital, as data controller","The cloud provider, as data owner","The cloud provider, as data custodian","The patients, as data subjects"],
+ w:["","The provider is a processor, not the owner. And under GDPR, primary accountability stays with whoever controls the data's purpose.","'Custodian' is an internal handling role, and it doesn't shift legal accountability away from the controller.","Data subjects are the people the data is about. They're the ones being protected, not the ones accountable."],
+ c:"decides why/how = controller = on the hook"},
+{id:"h_outscope",d:5,o:"5.5",g:"h_pt",t:"Pen test: out-of-scope discovery",
+ f:"The rules of engagement define scope. If testers find something outside it, they stop and notify the client contact. Exploiting or scanning out-of-scope systems can be unauthorized access, even if the goal is to help.",
+ q:"During an authorized pen test, a tester finds an exposed server with a critical vulnerability, but its IP is NOT in the agreed scope. What should the tester do FIRST?",
+ a:["Stop and notify the client's designated contact, per the rules of engagement","Exploit it to prove the impact, since it's critical","Run a full vulnerability scan on it to document everything","Quietly add it to the final report without telling anyone now"],
+ w:["","Exploiting a system outside the authorized scope is unauthorized access, no matter how critical it is.","Scanning it is still testing an unauthorized target.","Waiting until the report leaves a critical exposure unreported for days or weeks. The RoE contact exists for exactly this."],
+ c:"out of scope = hands off + notify now"},
+{id:"h_notpassive",d:5,o:"5.5",g:"h_pt",t:"Which is NOT passive recon?",
+ f:"Passive reconnaissance never sends traffic to the target's systems: OSINT, WHOIS, job postings, certificate transparency logs, social media. Active reconnaissance touches the target directly: port scans, banner grabbing, ping sweeps.",
+ q:"Which of the following is NOT passive reconnaissance?",
+ a:["Banner grabbing the target's mail server","Reviewing certificate transparency logs for the target's subdomains","Reading the target's job postings to identify its tech stack","Querying public WHOIS records for the target's domains"],
+ w:["","CT logs are public third-party records, so the target's servers are never touched. That's passive.","Job postings are public OSINT. Passive.","WHOIS is queried from registries, not the target. Passive."],
+ c:"connecting to the target's server = active"},
+{id:"h_mttrrto",d:5,o:"5.2",g:"h_bia",t:"MTTR vs MTBF against an RTO",
+ f:"RTO is the maximum acceptable downtime. Whether a component can meet it depends on how fast it's REPAIRED (MTTR), not how rarely it breaks (MTBF).",
+ q:"The RTO for a storage system is 2 hours. Vendor A: MTBF 50,000 hours, MTTR 8 hours. Vendor B: MTBF 30,000 hours, MTTR 1 hour. Which vendor can meet the RTO?",
+ a:["Vendor B, because its MTTR fits inside the 2-hour RTO","Vendor A, because its higher MTBF makes it more reliable","Both, since both MTBFs far exceed 2 hours","Neither, since MTBF must be lower than RTO"],
+ w:["","Vendor A fails less often, but each failure takes 8 hours to fix, which blows through the 2-hour RTO every time.","MTBF has nothing to do with the RTO. Downtime per failure is what matters.","That compares the wrong metrics. MTBF and RTO measure completely different things."],
+ c:"RTO is about repair time = compare MTTR"},
+{id:"h_fourth",d:5,o:"5.3",g:"h_vend",t:"Supply chain analysis (fourth parties)",
+ f:"Supply chain analysis examines your vendors' OWN suppliers and subcontractors (fourth parties). A vendor can be well secured while its hosting provider or component supplier is the weak link.",
+ q:"A company's well-audited SaaS vendor is breached through the vendor's own hosting subcontractor, which the company never knew existed. Which assessment would MOST likely have surfaced this risk beforehand?",
+ a:["Supply chain analysis","Right-to-audit clause","Vendor questionnaire focused on the vendor's own controls","Penetration test of the company's network"],
+ w:["","A right-to-audit clause lets you inspect the vendor itself, and the vendor was already well audited. The risk sat one layer deeper.","A questionnaire about the vendor's own controls would come back clean. The subcontractor is the blind spot.","Testing your own network can't reveal a subcontractor of your vendor."],
+ c:"your vendor's vendor = supply chain"}
+];
+
 (function(){
 "use strict";
 const DOM={1:"General Security Concepts",2:"Threats, Vulnerabilities & Mitigations",3:"Security Architecture",4:"Security Operations",5:"Security Program Management & Oversight"};
 const WT={1:.12,2:.22,3:.18,4:.28,5:.20};
 const INT=[0,10*60e3,60*60e3,8*36e5,24*36e5,3*24*36e5,7*24*36e5]; // box 0..6
 const KEY="cobalt.v1";
-const BYID={}; DECK.forEach(c=>BYID[c.id]=c);
-const GROUPS={}; DECK.forEach(c=>{(GROUPS[c.g]=GROUPS[c.g]||[]).push(c.id)});
+const BYID={}; DECK.concat(HARD).forEach(c=>BYID[c.id]=c);
+const GROUPS={}; DECK.concat(HARD).forEach(c=>{(GROUPS[c.g]=GROUPS[c.g]||[]).push(c.id)});
+let hardOn=false, ctick=null; const CT=75;
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2430,19 +2723,22 @@ function domainStats(){
     out[d]={n:ids.length,seen:ids.filter(id=>cs(id).seen>0).length,m,risk:WT[d]*(1-m)}}
   return out;
 }
-function pool(){if(focus)return DECK.filter(c=>c.o===focus.o);const ds=S.settings.domains;return DECK.filter(c=>!ds.length||ds.includes(c.d))}
+function pool(){if(hardOn){const ds=S.settings.domains;return HARD.filter(c=>!ds.length||ds.includes(c.d))}
+  if(focus)return DECK.filter(c=>c.o===focus.o);const ds=S.settings.domains;return DECK.filter(c=>!ds.length||ds.includes(c.d))}
 function isWeak(id){const s=cs(id);return s.seen>0&&(s.last!=="r"||s.b<=1)}
 
 // ---------- session / selector ----------
 let sess=null;
-function newSession(mode){return {mode,answered:0,right:0,requeue:[],recent:[],last:null,cur:null,fmt:null,picked:null,done:false,flipped:false}}
+function newSession(mode){return {mode,streak:0,best:0,answered:0,right:0,requeue:[],recent:[],last:null,cur:null,fmt:null,picked:null,done:false,flipped:false}}
 function grade(id,r){
   const s=Object.assign({},cs(id)); s.seen++;
   if(r==="r"){s.b=s.b===0?2:Math.min(6,s.b+1);s.right++}
   else if(r==="w"){s.b=1;s.wrong++;sess&&sess.requeue.push({id,n:3})}
   else {s.b=s.b<=2?1:s.b-1;s.idk++;sess&&sess.requeue.push({id,n:6})}
   s.due=Date.now()+INT[s.b]; s.last=r; S.cards[id]=s; save();
-  if(sess){sess.answered++; if(r==="r")sess.right++;}
+  if(sess){sess.answered++; if(r==="r")sess.right++;
+    if(sess.mode==="crucible"){sess.streak=r==="r"?sess.streak+1:0;sess.best=Math.max(sess.best,sess.streak);
+      if(sess.best>(S.settings.cbest||0)){S.settings.cbest=sess.best;save()}}}
 }
 function nextCard(){
   let P=pool(); if(sess.mode==="weak") P=P.filter(c=>isWeak(c.id));
@@ -2475,11 +2771,20 @@ function advance(){
   const id=nextCard(); sess.cur=id; sess.picked=null; sess.done=false; sess.flipped=false;
   if(!id){render();return}
   sess.recent.push(id); if(sess.recent.length>20)sess.recent.shift(); sess.last=id;
-  const m=sess.mode; sess.fmt=m==="flip"?"flip":m==="drill"?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
+  const m=sess.mode; sess.fmt=m==="flip"?"flip":(m==="drill"||m==="crucible")?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
   const c=BYID[id]; sess.order=shuffle([0,1,2,3]);
+  if(m==="crucible") startClock();
   render();
 }
 
+function stopClock(){if(ctick){clearInterval(ctick);ctick=null}}
+function startClock(){stopClock(); sess.deadline=Date.now()+CT*1000;
+  ctick=setInterval(()=>{if(!sess||sess.mode!=="crucible"||sess.done||view!=="study"){stopClock();return}
+    const s=Math.max(0,Math.round((sess.deadline-Date.now())/1000)); const t=document.getElementById("qtimer");
+    if(t){t.textContent=fmtT(s);t.classList.toggle("low",s<=15)}
+    if(s<=0){stopClock();sess.picked=-2;sess.done=true;grade(sess.cur,"w");render()}},250)}
+function rankOf(){if(sess.answered<5)return "Heating up…";const p=sess.right/sess.answered;
+  return p<.6?"Slag":p<.75?"Pig Iron":p<.85?"Tempered Steel":p<.95?"Cobalt":"Forge-Blessed"}
 // ---------- views ----------
 let view="home";
 const MODES={
@@ -2489,7 +2794,8 @@ const MODES={
   weak:{n:"Weak Spots",d:"Only cards you've missed or hit 'No idea' on."},
   pbq:{n:"PBQ Lab",d:"Hands-on: firewall rules, log analysis, ordering, matching. Partial credit, every item explained."},
   exam:{n:"Mini Exam",d:"30 timed MC, no feedback until the end. Domain breakdown."},
-  audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."}
+  audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."},
+  crucible:{n:"🔥 The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong."}
 };
 function header(){
   return `<header class="top">
@@ -2498,7 +2804,7 @@ function header(){
     <div class="brand"><svg class="mark" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg><h1>COBALT</h1></div>
     <div class="lbl">Cram Or Bomb, All Last-minute Training</div>
     <p class="lede">Flashcards and exam drills that learn where you're weak and push those cards harder.</p>
-    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · Wave 4</span><span>Progress saves on this device</span></div>
+    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · ${HARD.length} Crucible · Wave 5</span><span>Progress saves on this device</span></div>
   </header>`;
 }
 function homeView(){
@@ -2510,7 +2816,7 @@ function homeView(){
   const lastEx=S.exams[S.exams.length-1];
   const chips=`<button class="chip ${S.settings.domains.length?"":"on"}" data-act="dom" data-d="0">All domains</button>`+
     [1,2,3,4,5].map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
-  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}</span></button>`).join("");
+  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${k==="crucible"?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings.cbest||0}</em>`:""}</span></button>`).join("");
   const rows=[5,4,2,3,1].map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
     <div class="bar"><i style="width:${Math.round(x.m*100)}%"></i></div>
     <small>${Math.round(WT[d]*100)}% of exam · ${x.seen}/${x.n} cards seen</small><button class="linkbtn gl" data-act="guide" data-d="${d}">📖 Study guide</button></div>`}).join("");
@@ -2551,7 +2857,7 @@ function studyTop(){
   const m=MODES[sess.mode]; const pct=sess.answered?Math.round(sess.right/sess.answered*100):0;
   const flipFmt=sess.fmt==="flip";
   return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${m.n}${focus?` · ${focus.o} ${esc(OBJ[focus.o])}`:""}</div></div>
-   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}<span class="sess">${sess.answered} done · ${pct}%</span></div></div>`;
+   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}${sess.mode==="crucible"?`<span class="crux"><span>🔥 <b>${sess.streak}</b> streak</span><span>${rankOf()}</span><span class="timer ${sess.done?"":"live"}" id="qtimer">${sess.done?"—":fmtT(Math.max(0,Math.round((sess.deadline-Date.now())/1000)))}</span></span>`:""}<span class="sess">${sess.answered} done · ${pct}%</span></div></div>`;
 }
 function tagHtml(c){return `<div class="tag"><span class="d">D${c.d} · ${c.o}</span><span>${esc(DOM[c.d])}</span></div>`}
 function studyView(){
@@ -2579,7 +2885,8 @@ function studyView(){
   let fb="";
   if(done){
     const p=sess.picked;
-    const v=p===0?["good","Correct."]:p===-1?["idk","No idea? Here's every option."]:["bad","Not quite."];
+    const cr=sess.mode==="crucible";
+    const v=p===0?["good",cr?"Survived the forge.":"Correct."]:p===-1?["idk","No idea? Here's every option."]:p===-2?["bad","Time's up. The forge doesn't wait."]:["bad",cr?"Melted. Read every trap below.":"Not quite."];
     fb=`<div class="fb ${v[0]}"><div class="verdict">${v[1]}</div>${breakdownHtml(c,sess.order,p)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`;
     fb+=`<button class="btn primary" data-act="next">Next <span class="kbd">Enter</span></button>`;
   } else fb=`<button class="linkbtn" data-act="pick" data-o="-1">I have no idea <span class="kbd">N</span></button>`;
@@ -2832,8 +3139,9 @@ function render(){
   else if(view==="pbq") app.innerHTML=pbqView();
   else if(view==="guide") app.innerHTML=guideView();
 }
-function go(v){ if(view==="audio"&&v!=="audio") stopAudio(); if(view==="exam"&&ex&&!ex.done&&v!=="exam"){clearInterval(ex.tick)} view=v; render(); window.scrollTo(0,0) }
+function go(v){ if(v!=="study")stopClock(); if(view==="audio"&&v!=="audio") stopAudio(); if(view==="exam"&&ex&&!ex.done&&v!=="exam"){clearInterval(ex.tick)} view=v; render(); window.scrollTo(0,0) }
 function start(m){
+  hardOn=m==="crucible"; stopClock();
   if(m==="exam") return startExam();
   if(m==="pbq") return startPbq();
   if(m==="audio"){au.q=audioQueue();au.i=0;au.phase="";return go("audio")}
@@ -2855,7 +3163,7 @@ app.addEventListener("click",e=>{
   else if(a==="flip"){if(!sess.flipped){sess.flipped=true;render()}}
   else if(a==="rev"){S.settings.rev=!S.settings.rev;save();render()}
   else if(a==="g"){grade(sess.cur,t.dataset.r);advance()}
-  else if(a==="pick"){if(sess.done)return;const o=+t.dataset.o;sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":o===-1?"i":"w");render()}
+  else if(a==="pick"){if(sess.done)return;stopClock();const o=+t.dataset.o;sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":o===-1?"i":"w");render()}
   else if(a==="next") advance();
   else if(a==="xpick"){ex.ans[ex.i]=+t.dataset.o;render()}
   else if(a==="xnext"){ex.i++;render();window.scrollTo(0,0)}
@@ -2893,8 +3201,8 @@ document.addEventListener("keydown",e=>{
       else if(sess.flipped&&["1","2","3"].includes(k)){grade(sess.cur,{1:"w",2:"i",3:"r"}[k]);advance()}
     } else {
       if(!sess.done){const idx="1234".indexOf(k)>-1?"1234".indexOf(k):"abcd".indexOf(k);
-        if(idx>-1){const o=sess.order[idx];sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":"w");render()}
-        else if(k==="n"){sess.picked=-1;sess.done=true;grade(sess.cur,"i");render()}}
+        if(idx>-1){stopClock();const o=sess.order[idx];sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":"w");render()}
+        else if(k==="n"){stopClock();sess.picked=-1;sess.done=true;grade(sess.cur,"i");render()}}
       else if(k==="enter"||k===" "){e.preventDefault();advance()}
     }
   } else if(view==="exam"&&ex&&!ex.done){
