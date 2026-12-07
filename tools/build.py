@@ -16,7 +16,7 @@ def rep(a, b):
 # --- head: app metadata ---
 rep('<title>COBALT · Security+ Study</title>', '''<title>COBALT · Security+ Study</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a0f1d" id="themecolor">
+<meta name="theme-color" content="#0B1220" id="themecolor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="COBALT">
@@ -34,7 +34,7 @@ rep('<div class="meta"><span>${DECK.length} cards',
 rep('  if(a==="theme"){', '''  if(a==="install"){const p=window.__cobaltInstall;if(p){p.prompt();p.userChoice.finally(()=>{window.__cobaltInstall=null;render()})}return}
   if(a==="theme"){''')
 rep('render();\n})();', '''render();
-function syncThemeColor(){const m=document.getElementById("themecolor");if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#0a0f1d"}
+function syncThemeColor(){const m=document.getElementById("themecolor");if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#0B1220"}
 syncThemeColor(); new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__cobaltInstall=e;if(view==="home")render()});
 window.addEventListener("appinstalled",()=>{window.__cobaltInstall=null;if(view==="home")render()});
