@@ -1,6 +1,6 @@
 # COBALT: notes for Claude
 
-COBALT is Zac's cert-study app (Security+ SY0-701 today; ITIL and AWS decks planned).
+COBALT is Zac's cert-study app. Decks: Security+ SY0-701 (passed) and AWS Cloud Practitioner CLF-C02 (current focus). ITIL is planned.
 It ships two ways from ONE source file:
 
 | What | Where |
@@ -18,9 +18,10 @@ It ships two ways from ONE source file:
 **Never update only the artifact.** Wave 5 (the Crucible) once landed in the artifact but not here, so the phone app missed it.
 
 ## Data formats (in `src/cobalt.html`)
+- Decks: Security+ data is the global `DECK` / `PBQ` / `HARD`. AWS data lives in its own `<script>` block as `AWS.DECK` / `AWS.PBQ` / `AWS.HARD` (ids start `aws_`, `awp-`, `awh_`/`awx_`). `DECKSETS` lists the decks; `META` inside the engine holds each deck's name, exam, domains `DOM`, weights `WT` and objectives `OBJ`. To add a deck (e.g. ITIL): add a data block, add it to `DECKSETS`, and add its `META` entry. Card ids must be unique across ALL decks.
 - `DECK.push({...})` cards: `id` (unique), `d` domain 1–5, `o` objective "1.4", `g` confusion-pair group, `t` term, `f` definition, `q` MC question, `a[4]` options (`a[0]` is ALWAYS correct; shuffled at render), `w[4]` why each option is wrong (`w[0]` is `""`), `c` key clue.
 - `HARD` (Crucible): same shape. `lv:2` marks Inferno questions (60 s); everything in HARD is in the Crucible (75 s).
-- `PBQ` entries: `type` is `"table"` (rows with `fx` fixed cells + dropdown answers `a[]`), `"order"` (`items[]` in correct order + `why[]`), or `"select"` (`lines[]` with `hit:true`).
+- `PBQ` entries: `type` is `"table"` (rows with `fx` fixed cells + dropdown answers `a[]`), `"order"` (`items[]` in correct order + `why[]`), or `"select"` (`lines[]` with `hit:true`; optional `hl` names what a hit is, default "Attack line").
 - `OBJ` maps objective codes to names for the study guide.
 - Card text is written in Claude's own words. Never paste text from copyrighted study material.
 - Inside data strings, write `<\/script>`, never a raw closing script tag (it ends the page's script block).
