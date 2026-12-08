@@ -77,6 +77,7 @@ section{display:grid;gap:14px}
 header.top{display:grid;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:22px;position:relative}
 header.top .lede{color:var(--muted);max-width:60ch}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 .76rem var(--f-mono);color:var(--muted)}
+.deckpick{margin-top:2px} .deckpick .chip{font-size:.8rem;padding:7px 14px}
 .iconbtn{position:absolute;top:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:500 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* buttons */
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;font-weight:600;min-height:48px}
@@ -2437,6 +2438,1093 @@ PBQ.push(
 
 </script>
 <script>
+// ================= AWS CLOUD PRACTITIONER (CLF-C02) deck =================
+// Same schema as the Security+ deck. ids start with "aws_" so progress never collides.
+// Domains: 1 Cloud Concepts 24% · 2 Security & Compliance 30% · 3 Cloud Technology & Services 34% · 4 Billing, Pricing & Support 12%
+const AWS={DECK:[],PBQ:[],HARD:[]};
+AWS.DECK.push(
+// ---------- 1.1 Benefits of the AWS Cloud ----------
+{id:"aws_capex",d:1,o:"1.1",g:"aws_adv",t:"Trade fixed expense for variable expense",
+ f:"Instead of buying servers and data centers up front (capital expense), you pay only for the IT you consume, when you consume it (variable, operating expense).",
+ q:"A startup does not want to spend $400,000 on servers before it knows whether its product will sell. Which benefit of the AWS Cloud addresses this MOST directly?",
+ a:["Trade fixed expense for variable expense","Benefit from massive economies of scale","Go global in minutes","Increase speed and agility"],
+ w:["","Economies of scale explain why AWS prices keep dropping, but the startup's problem is the big up-front purchase.","Going global is about deploying in many Regions quickly, not avoiding up-front spend.","Speed and agility are about how fast you can try things, not how you pay for them."],
+ c:"no big up-front purchase = variable expense"},
+{id:"aws_scale",d:1,o:"1.1",g:"aws_adv",t:"Benefit from massive economies of scale",
+ f:"Because AWS aggregates usage from hundreds of thousands of customers, it gets lower costs than any single company could, and passes savings on as lower pay-as-you-go prices.",
+ q:"Which benefit explains why AWS can offer lower variable costs than a company could get running its own data center?",
+ a:["Massive economies of scale","Stop guessing capacity","Trade fixed expense for variable expense","High availability"],
+ w:["","Not guessing capacity is about matching resources to demand, not about AWS's unit costs.","This is about how you pay (as you go), not why the price per unit is low.","High availability is about staying up during failures, not cost."],
+ c:"huge aggregate usage = lower prices"},
+{id:"aws_guess",d:1,o:"1.1",g:"aws_adv",t:"Stop guessing capacity",
+ f:"You no longer have to predict peak demand and buy for it. Scale up or down in minutes, so you avoid both idle, overbought servers and outages from too little capacity.",
+ q:"An online ticket seller used to buy enough servers for its single busiest day of the year, and they sat idle the rest of the time. Which cloud benefit fixes this?",
+ a:["Stop guessing capacity","Go global in minutes","Stop spending money running and maintaining data centers","Benefit from massive economies of scale"],
+ w:["","Global reach is about Regions worldwide. The problem here is sizing for a peak.","That benefit is about racking, cooling and powering hardware. The issue here is idle capacity.","Economies of scale lower unit prices but don't fix overbuying."],
+ c:"idle servers bought for the peak"},
+{id:"aws_agility",d:1,o:"1.1",g:"aws_adv",t:"Increase speed and agility",
+ f:"New resources are a click or API call away, so the time to get resources to developers drops from weeks to minutes. Cheap, fast experiments let teams innovate more.",
+ q:"Developers used to wait six weeks for a test server. Now they launch one in two minutes, try an idea, and delete it. Which benefit does this show?",
+ a:["Increased speed and agility","Economies of scale","High availability","Elasticity"],
+ w:["","Economies of scale are about AWS's unit costs, not how fast developers get resources.","High availability means staying online during failures.","Elasticity is automatically growing and shrinking with load. This is about how quickly a team can start experiments."],
+ c:"weeks to minutes · experiment cheaply"},
+{id:"aws_global",d:1,o:"1.1",g:"aws_adv",t:"Go global in minutes",
+ f:"Deploy your application in multiple AWS Regions around the world with a few clicks, giving users lower latency at minimal cost.",
+ q:"A US retailer wants its site to load quickly for new customers in Japan and Germany without building data centers there. Which benefit applies?",
+ a:["Go global in minutes","Stop guessing capacity","Trade fixed expense for variable expense","Increase speed and agility"],
+ w:["","Capacity planning is about how much, not where.","Variable expense is about how you pay, not where you deploy.","Agility is about speed of experimentation in general. Reaching users worldwide is its own benefit."],
+ c:"other countries, low latency, no new data centers"},
+{id:"aws_elastic",d:1,o:"1.1",g:"aws_scalepair",t:"Elasticity vs scalability",
+ f:"Elasticity is automatically adding AND removing resources as demand rises and falls (short-term, both directions). Scalability is the ability to grow to handle more load over time.",
+ q:"An app adds servers automatically during a lunchtime spike and removes them an hour later so the company stops paying for them. Which term describes this BEST?",
+ a:["Elasticity","Scalability","High availability","Fault tolerance"],
+ w:["","Scalability is the ability to grow. The key detail here is shrinking back automatically after the spike.","High availability is about staying up when parts fail.","Fault tolerance means continuing with no interruption when a component fails."],
+ c:"grows AND shrinks automatically"},
+{id:"aws_ha",d:1,o:"1.1",g:"aws_scalepair",t:"High availability vs fault tolerance",
+ f:"High availability keeps downtime minimal, often by running in multiple Availability Zones so another can take over. Fault tolerance goes further: the system keeps working with no interruption even when a component fails.",
+ q:"A company runs its web servers in two Availability Zones behind a load balancer so the site stays up if one AZ has a problem. Which benefit is this MOST directly?",
+ a:["High availability","Elasticity","Economies of scale","Agility"],
+ w:["","Elasticity is matching capacity to demand, not surviving an AZ failure.","Economies of scale are about price.","Agility is about speed of delivery."],
+ c:"multiple AZs keep it up"},
+// ---------- 1.2 Design principles (Well-Architected) ----------
+{id:"aws_wa",d:1,o:"1.2",g:"aws_wa",t:"AWS Well-Architected Framework: six pillars",
+ f:"Operational excellence, Security, Reliability, Performance efficiency, Cost optimization, Sustainability. The free Well-Architected Tool reviews a workload against them.",
+ q:"Which of these is NOT one of the six pillars of the AWS Well-Architected Framework?",
+ a:["Scalability","Sustainability","Operational excellence","Performance efficiency"],
+ w:["","Sustainability IS a pillar (added in 2021): reduce the environmental impact of workloads.","Operational excellence IS a pillar: run and monitor systems, and keep improving.","Performance efficiency IS a pillar: use resources efficiently as needs change."],
+ c:"Ops · Security · Reliability · Performance · Cost · Sustainability"},
+{id:"aws_opex",d:1,o:"1.2",g:"aws_wa",t:"Operational excellence pillar",
+ f:"Run and monitor systems to deliver business value and keep improving processes. Design principles: perform operations as code, make frequent small reversible changes, refine procedures often, anticipate failure, learn from failures.",
+ q:"A team scripts every operational task, ships small changes that are easy to roll back, and holds a review after each incident. Which pillar does this reflect?",
+ a:["Operational excellence","Reliability","Security","Performance efficiency"],
+ w:["","Reliability is about recovering from failure and meeting demand. Ops-as-code and small reversible changes are operational excellence.","Security covers identity, data protection and detection.","Performance efficiency is about choosing the right resource types and sizes."],
+ c:"operations as code · small reversible changes"},
+{id:"aws_rel",d:1,o:"1.2",g:"aws_wa",t:"Reliability pillar",
+ f:"A workload performs its function correctly and consistently and recovers from failure. Principles: automatically recover from failure, test recovery procedures, scale horizontally, stop guessing capacity, manage change through automation.",
+ q:"An architect designs a workload to detect a failed component and replace it automatically, and regularly tests the recovery steps. Which pillar is this?",
+ a:["Reliability","Operational excellence","Cost optimization","Sustainability"],
+ w:["","Close, but automatic recovery from failure and testing recovery are the core of Reliability.","Cost optimization is about avoiding unneeded spend.","Sustainability is about reducing environmental impact."],
+ c:"recover from failure · test recovery"},
+{id:"aws_perf",d:1,o:"1.2",g:"aws_wa",t:"Performance efficiency pillar",
+ f:"Use computing resources efficiently to meet requirements as demand and technology change. Principles: use advanced technologies as managed services, go global in minutes, use serverless, experiment more often.",
+ q:"A team switches from a self-managed database to a managed service and uses serverless functions so it can focus on its app and pick the best resource types for the job. Which pillar does this show BEST?",
+ a:["Performance efficiency","Reliability","Security","Cost optimization"],
+ w:["","Managed services can help reliability, but choosing the right resource types and using serverless are performance-efficiency principles.","Security is about protecting data and systems.","Cost might drop, but the stated goal is picking the best resource types."],
+ c:"right resource type · serverless · managed tech"},
+{id:"aws_costp",d:1,o:"1.2",g:"aws_wa",t:"Cost optimization pillar",
+ f:"Deliver business value at the lowest price. Principles: adopt a consumption model, measure overall efficiency, stop spending on data center operations, analyze and attribute spending, use managed services.",
+ q:"A company turns off development servers at night, tags every resource by team to see who spends what, and pays only for what it uses. Which pillar is this?",
+ a:["Cost optimization","Operational excellence","Sustainability","Performance efficiency"],
+ w:["","Ops excellence is about running and improving operations. Tagging spend and switching off idle resources is cost optimization.","Turning servers off also helps sustainability, but tagging to attribute spending points to cost.","Performance efficiency is about meeting requirements efficiently, not attributing spend."],
+ c:"attribute spending · consumption model"},
+{id:"aws_sustain",d:1,o:"1.2",g:"aws_wa",t:"Sustainability pillar",
+ f:"Minimize the environmental impact of running workloads. Principles: understand your impact, maximize utilization, use managed services, use the most efficient hardware and software, reduce downstream impact.",
+ q:"A company's goal is to reduce the energy its workloads consume by maximizing utilization and choosing the most efficient instance types. Which pillar is this?",
+ a:["Sustainability","Cost optimization","Performance efficiency","Reliability"],
+ w:["","Lower cost may follow, but the stated goal is reducing environmental impact.","Efficient hardware helps performance too, but the goal named is energy use.","Reliability is about recovering from failure."],
+ c:"environmental impact · energy"},
+{id:"aws_loose",d:1,o:"1.2",g:"aws_design",t:"Design for failure and loose coupling",
+ f:"Assume anything can fail, so build with redundancy and no single points of failure. Loose coupling (for example, putting a queue such as Amazon SQS between components) means one part failing or slowing down doesn't break the others.",
+ q:"An order system breaks whenever the slow payment component falls behind. The architect puts a message queue between the web tier and the payment component. Which design principle is this?",
+ a:["Decouple components (loose coupling)","Vertical scaling","Use a single Availability Zone to cut latency","Tightly integrate components for speed"],
+ w:["","Vertical scaling means a bigger server; it doesn't stop one component's problems from spreading.","One AZ is a single point of failure, the opposite of designing for failure.","Tight integration is the problem here: a slow part drags down everything else."],
+ c:"queue between components = loose coupling"},
+// ---------- 1.3 Migration: CAF and strategies ----------
+{id:"aws_caf",d:1,o:"1.3",g:"aws_caf",t:"AWS Cloud Adoption Framework (AWS CAF)",
+ f:"Guidance for planning a cloud transformation, organized into six perspectives. Business-side: Business, People, Governance. Technical-side: Platform, Security, Operations.",
+ q:"A company's leadership wants a structured way to identify the gaps in skills, processes and governance before it moves to AWS. Which AWS resource is designed for this?",
+ a:["AWS Cloud Adoption Framework (AWS CAF)","AWS Well-Architected Framework","AWS Pricing Calculator","AWS Trusted Advisor"],
+ w:["","Well-Architected reviews the design of individual workloads, not organizational readiness.","The Pricing Calculator estimates costs. It doesn't assess skills or governance.","Trusted Advisor checks existing AWS resources against best practices."],
+ c:"organization-wide readiness, six perspectives"},
+{id:"aws_cafbiz",d:1,o:"1.3",g:"aws_caf",t:"CAF business-side perspectives",
+ f:"Business (cloud investments drive business outcomes), People (culture, skills, training, change management: the bridge between technology and business), Governance (manage and measure cloud programs, control risk and cost).",
+ q:"Which AWS CAF perspective focuses on training staff, building cloud skills, and managing organizational change?",
+ a:["People","Business","Governance","Operations"],
+ w:["","The Business perspective ties cloud investment to business results like revenue and strategy.","Governance is about program and project management, risk and cost control.","Operations is about running and monitoring cloud services day to day."],
+ c:"skills, culture, training = People"},
+{id:"aws_caftech",d:1,o:"1.3",g:"aws_caf",t:"CAF technical-side perspectives",
+ f:"Platform (build an enterprise-grade, scalable hybrid cloud platform and modernize workloads), Security (confidentiality, integrity and availability of data and workloads), Operations (deliver cloud services at agreed service levels).",
+ q:"Which AWS CAF perspective helps an organization deliver cloud services at the level the business needs, covering monitoring, incident handling and day-to-day running?",
+ a:["Operations","Platform","Security","Governance"],
+ w:["","Platform is about designing and building the cloud environment itself.","Security covers protecting data and workloads.","Governance is a business-side perspective about managing risk and the cloud program."],
+ c:"run it at agreed service levels = Operations"},
+{id:"aws_rehost",d:1,o:"1.3",g:"aws_7r",t:"Rehost (lift and shift)",
+ f:"Move an application to the cloud as-is, without changing it, usually onto EC2. Fastest way to migrate at scale. AWS Application Migration Service automates it.",
+ q:"A company must leave its data center within 90 days and wants to move 200 servers to AWS with no code changes. Which migration strategy fits?",
+ a:["Rehost","Refactor","Repurchase","Replatform"],
+ w:["","Refactoring re-architects the app (for example, into serverless). Far too slow for a 90-day deadline with no code changes.","Repurchasing means switching to a different product, usually SaaS.","Replatforming makes a few cloud optimizations, such as moving to a managed database. The scenario says no changes."],
+ c:"as-is, no changes = lift and shift"},
+{id:"aws_replat",d:1,o:"1.3",g:"aws_7r",t:"Replatform (lift, tinker and shift)",
+ f:"Move the app with a few cloud optimizations but no change to its core architecture, for example moving a self-managed database to Amazon RDS.",
+ q:"A team migrates its application to EC2 mostly unchanged, but moves its self-managed MySQL database to Amazon RDS to stop patching it. Which strategy is this?",
+ a:["Replatform","Rehost","Refactor","Relocate"],
+ w:["","Pure rehosting changes nothing. Swapping to a managed database is an optimization.","Refactoring changes the core architecture. Here the app code stays the same.","Relocate moves VMware-based workloads to VMware Cloud on AWS at the hypervisor level."],
+ c:"small optimization, same architecture"},
+{id:"aws_refactor",d:1,o:"1.3",g:"aws_7r",t:"Refactor / re-architect",
+ f:"Rebuild the application using cloud-native features (for example, microservices or serverless) to gain scalability, agility or performance. The most effort, the most benefit.",
+ q:"A company rewrites its monolithic app as serverless functions and managed services to scale faster and add features more easily. Which strategy is this?",
+ a:["Refactor","Replatform","Rehost","Retain"],
+ w:["","Replatforming keeps the core architecture. A rewrite to serverless changes it.","Rehosting moves the app without changing it.","Retain means leaving the app where it is for now."],
+ c:"rewrite to cloud-native"},
+{id:"aws_repurch",d:1,o:"1.3",g:"aws_7r",t:"Repurchase, retire, retain, relocate",
+ f:"Repurchase: replace with a different product, often SaaS (drop-and-shop). Retire: turn off apps nobody needs. Retain: keep on-premises for now (revisit later). Relocate: move VMware workloads to VMware Cloud on AWS without changes.",
+ q:"During discovery, a company finds an old reporting app that nobody has used in a year. What should it do with it in the migration plan?",
+ a:["Retire it","Retain it","Repurchase it","Rehost it"],
+ w:["","Retain means keeping something you still need on-premises for now. Nobody needs this one.","Repurchasing replaces an app you still need with a new product.","Rehosting migrates it and keeps paying to run something nobody uses."],
+ c:"unused = turn it off"},
+{id:"aws_mgn",d:1,o:"1.3",g:"aws_migtools",t:"AWS Application Migration Service vs AWS DMS",
+ f:"AWS Application Migration Service (MGN) replicates whole servers to AWS for rehosting. AWS Database Migration Service (DMS) migrates databases with minimal downtime, between the same or different engines (with the Schema Conversion Tool for different engines).",
+ q:"A company wants to move its on-premises Oracle database to Amazon Aurora PostgreSQL while the source stays online. Which service should it use?",
+ a:["AWS Database Migration Service (AWS DMS)","AWS Application Migration Service","AWS DataSync","AWS Storage Gateway"],
+ w:["","Application Migration Service copies whole servers as-is. It doesn't convert one database engine to another.","DataSync moves files and objects, not live databases.","Storage Gateway connects on-premises apps to cloud storage. It isn't a database migration tool."],
+ c:"database, minimal downtime, even engine change = DMS"},
+{id:"aws_migbenefit",d:1,o:"1.3",g:"aws_caf",t:"Benefits of cloud adoption (CAF outcomes)",
+ f:"AWS CAF names four business outcomes: reduced business risk, improved ESG (environmental, social, governance) performance, increased revenue, and increased operational efficiency.",
+ q:"According to the AWS Cloud Adoption Framework, which is one of the business outcomes of cloud adoption?",
+ a:["Reduced business risk","Eliminated need for security controls","Guaranteed 100% uptime","Removal of all licensing costs"],
+ w:["","Security controls are still needed. Under the shared responsibility model, you secure what you put in the cloud.","No provider guarantees 100% uptime.","Many workloads still need software licenses, in the cloud or not."],
+ c:"less risk · ESG · revenue · efficiency"},
+// ---------- 1.4 Cloud economics ----------
+{id:"aws_fixedvar",d:1,o:"1.4",g:"aws_econ",t:"Fixed costs vs variable costs",
+ f:"On-premises costs are largely fixed: hardware, facilities, power and staff, whether you use the capacity or not. Cloud costs are mostly variable: they rise and fall with actual usage.",
+ q:"Which is an example of a cost that typically goes AWAY when a company moves its workloads to AWS?",
+ a:["Buying and refreshing physical server hardware","Paying for the data it transfers out to the internet","Paying for the compute hours it uses","Training staff on new tools"],
+ w:["","Data transfer out is still charged in AWS.","Compute is still paid, just per use instead of up front.","Training is a migration cost, and usually goes UP at first."],
+ c:"hardware refresh goes away"},
+{id:"aws_byol",d:1,o:"1.4",g:"aws_econ",t:"Licensing: BYOL vs license included",
+ f:"Bring Your Own License (BYOL) reuses licenses you already own, often needing Dedicated Hosts for per-socket or per-core rules. License included means the software cost is built into the hourly AWS price.",
+ q:"A company already owns Windows Server licenses that are tied to physical cores and wants to reuse them on AWS. Which option fits BEST?",
+ a:["BYOL on EC2 Dedicated Hosts","License-included EC2 instances","Spot Instances","AWS Marketplace SaaS subscription"],
+ w:["","License-included means paying for licenses again inside the hourly price.","Spot is a pricing model for spare capacity and does nothing about core-based licensing.","A SaaS subscription replaces the software instead of reusing the licenses."],
+ c:"own licenses tied to cores = BYOL + Dedicated Host"},
+{id:"aws_rightsize",d:1,o:"1.4",g:"aws_econ",t:"Rightsizing",
+ f:"Match instance type and size to the workload's actual needs. Tools like AWS Compute Optimizer and Cost Explorer recommend smaller or different instances for underused resources.",
+ q:"CloudWatch shows a fleet of EC2 instances averaging 6% CPU use all month. What is the FIRST cost-optimization step?",
+ a:["Rightsize to smaller instance types","Buy a 3-year Reserved Instance for the current size","Move them to Dedicated Hosts","Add Auto Scaling to launch more instances"],
+ w:["","Committing for 3 years to an oversized instance locks in the waste. Rightsize first, then commit.","Dedicated Hosts usually cost more and are for licensing or compliance needs.","More instances means more cost for a fleet that's already idle."],
+ c:"rightsize first, commit second"},
+{id:"aws_managedecon",d:1,o:"1.4",g:"aws_econ",t:"Managed services lower operational cost",
+ f:"With managed services (Amazon RDS, Lambda, DynamoDB and so on), AWS handles provisioning, patching and backups, so staff spend less time on undifferentiated heavy lifting and more on the business.",
+ q:"Why can moving from a self-managed database on EC2 to Amazon RDS lower total cost even if the hourly price is higher?",
+ a:["AWS takes over patching, backups and hardware, cutting staff time spent on maintenance","RDS is always free for the first year with no limits","RDS removes the need to back up data at all","RDS eliminates data transfer charges"],
+ w:["","The Free Tier has limits and doesn't make RDS free with no limits.","RDS automates backups; it doesn't make them unnecessary.","Data transfer charges still apply."],
+ c:"less undifferentiated heavy lifting"},
+{id:"aws_tco",d:1,o:"1.4",g:"aws_econ",t:"Total cost of ownership (TCO) and Migration Evaluator",
+ f:"TCO compares ALL costs of on-premises (hardware, power, cooling, space, staff, licensing) against AWS. Migration Evaluator builds a data-driven business case from your actual on-premises usage.",
+ q:"A CFO wants a data-driven business case comparing the full cost of its current data center with running the same workloads on AWS. Which service helps BEST?",
+ a:["Migration Evaluator","AWS Budgets","AWS Cost Explorer","AWS Trusted Advisor"],
+ w:["","Budgets sets alerts on spending you already have in AWS.","Cost Explorer analyzes AWS spend that already exists. There's nothing in AWS yet.","Trusted Advisor checks resources already running in AWS."],
+ c:"business case before migrating"}
+);
+AWS.DECK.push(
+// ---------- 2.1 Shared responsibility model ----------
+{id:"aws_srm",d:2,o:"2.1",g:"aws_srm",t:"Shared responsibility model",
+ f:"AWS is responsible for security OF the cloud: hardware, software, networking and facilities that run AWS services. The customer is responsible for security IN the cloud: their data, identities, OS and app configuration, and network settings.",
+ q:"Under the shared responsibility model, which task is the customer's responsibility?",
+ a:["Configuring security groups for their EC2 instances","Physical security of AWS data centers","Patching the hypervisor that runs EC2","Replacing failed disks in AWS storage hardware"],
+ w:["","Data center physical security is AWS's job (security OF the cloud).","The hypervisor and host layer belong to AWS.","Hardware maintenance belongs to AWS."],
+ c:"OF the cloud = AWS · IN the cloud = you"},
+{id:"aws_srmec2",d:2,o:"2.1",g:"aws_srm",t:"Responsibility on Amazon EC2 (IaaS)",
+ f:"EC2 is infrastructure as a service, so the customer manages the most: the guest operating system (patches, updates), installed software, security group rules, and data encryption. AWS manages the host, hypervisor and physical infrastructure.",
+ q:"A company runs Linux on Amazon EC2. Who is responsible for installing security patches on that Linux operating system?",
+ a:["The customer","AWS","AWS and the customer split each patch","The AWS Partner that sold the instance"],
+ w:["","AWS patches the host and hypervisor, not the guest OS that you control.","Patching the guest OS is not split. The customer does it (Systems Manager can automate it).","Partners aren't involved by default. It's the customer's job."],
+ c:"guest OS on EC2 = customer"},
+{id:"aws_srmrds",d:2,o:"2.1",g:"aws_srm",t:"Responsibility on managed services (RDS, Lambda)",
+ f:"The more managed the service, the more AWS takes on. For Amazon RDS, AWS patches the database engine and underlying OS; the customer still manages database users, network access and whether data is encrypted. For Lambda, AWS manages the runtime and servers; the customer owns the code and IAM permissions.",
+ q:"For Amazon RDS, which task does AWS handle?",
+ a:["Patching the underlying OS and database engine","Creating database user accounts and permissions","Deciding which IP addresses may connect","Choosing whether to encrypt the data"],
+ w:["","Database users and their permissions are the customer's to manage.","Network access (security groups) is configured by the customer.","Turning on encryption is a customer choice. AWS provides the feature."],
+ c:"more managed = AWS does more"},
+{id:"aws_srmshared",d:2,o:"2.1",g:"aws_srm",t:"Shared controls",
+ f:"Some controls apply to both layers, each in its own scope: patch management (AWS patches infrastructure, you patch guest OS and apps), configuration management, and awareness and training.",
+ q:"Which is an example of a SHARED control in the AWS shared responsibility model?",
+ a:["Patch management","Physical and environmental controls","Customer data classification","Destroying failed storage media"],
+ w:["","Physical and environmental controls are inherited from AWS entirely.","Classifying your data is entirely the customer's job.","Media destruction in AWS facilities is AWS's job."],
+ c:"patching · config mgmt · training = both"},
+{id:"aws_srmdata",d:2,o:"2.1",g:"aws_srm",t:"The customer always owns data and access",
+ f:"No matter how managed the service is, the customer is always responsible for its data (classification, encryption choices) and for who can access it (IAM, bucket policies).",
+ q:"A company stores customer records in Amazon S3. A bucket policy accidentally makes them public. Who is responsible for this exposure?",
+ a:["The customer","AWS, because S3 is a managed service","AWS, because it stores the data","Nobody: S3 data is public by default"],
+ w:["","Managed doesn't move access control to AWS. The customer wrote the policy.","AWS stores the data but the customer decides who can access it.","New S3 buckets block public access by default. Someone had to change that."],
+ c:"your data + your access settings = always you"},
+// ---------- 2.2 Security, governance and compliance ----------
+{id:"aws_artifact",d:2,o:"2.2",g:"aws_gov",t:"AWS Artifact",
+ f:"A self-service portal for AWS's own compliance reports (SOC, PCI DSS, ISO certifications) and for reviewing and accepting agreements such as the BAA (for HIPAA).",
+ q:"An auditor asks a company for AWS's SOC 2 report and PCI DSS attestation. Where can the company download them?",
+ a:["AWS Artifact","AWS Audit Manager","AWS Config","AWS Security Hub"],
+ w:["","Audit Manager helps you collect evidence about YOUR OWN use of AWS, not AWS's reports.","Config records your resource configurations.","Security Hub gathers security findings about your account."],
+ c:"AWS's compliance reports and agreements"},
+{id:"aws_auditmgr",d:2,o:"2.2",g:"aws_gov",t:"AWS Audit Manager",
+ f:"Continuously collects evidence from your AWS usage and maps it to compliance frameworks (for example, PCI DSS or GDPR) to make your own audits easier.",
+ q:"A company wants to automatically gather evidence about its own AWS resources and map it to a compliance framework ahead of an audit. Which service fits?",
+ a:["AWS Audit Manager","AWS Artifact","Amazon Inspector","AWS Shield"],
+ w:["","Artifact provides AWS's reports about AWS, not evidence about your own resources.","Inspector scans for software vulnerabilities.","Shield protects against DDoS attacks."],
+ c:"evidence about YOUR usage"},
+{id:"aws_config",d:2,o:"2.2",g:"aws_watch",t:"AWS Config",
+ f:"Records the configuration of your AWS resources over time and evaluates them against rules, for example 'all EBS volumes must be encrypted'. Answers: what did this resource look like and is it compliant?",
+ q:"A company must show what a security group's rules were three weeks ago and be alerted if any S3 bucket is created without encryption. Which service does this?",
+ a:["AWS Config","AWS CloudTrail","Amazon CloudWatch","Amazon GuardDuty"],
+ w:["","CloudTrail records WHO made which API call, not a resource's configuration history and compliance.","CloudWatch tracks performance metrics and logs.","GuardDuty detects threats, not configuration drift."],
+ c:"configuration history + compliance rules"},
+{id:"aws_cloudtrail",d:2,o:"2.2",g:"aws_watch",t:"AWS CloudTrail",
+ f:"Records API calls and account activity: who did what, when, and from where. The go-to service for auditing and investigating actions taken in an account.",
+ q:"Someone deleted a production S3 bucket. Which service shows which user did it and when?",
+ a:["AWS CloudTrail","Amazon CloudWatch","AWS Config","AWS Trusted Advisor"],
+ w:["","CloudWatch watches performance metrics and logs, not who called which API.","Config shows how the resource was configured, but CloudTrail is the record of who acted.","Trusted Advisor makes best-practice recommendations."],
+ c:"who did what = CloudTrail"},
+{id:"aws_cloudwatch",d:2,o:"2.2",g:"aws_watch",t:"Amazon CloudWatch",
+ f:"Monitors resources and apps with metrics, logs and alarms. Example: alarm when CPU is over 80% for 5 minutes, or when estimated charges pass a threshold.",
+ q:"An operations team wants a notification when an EC2 instance's CPU use stays above 80% for ten minutes. Which service should it use?",
+ a:["Amazon CloudWatch","AWS CloudTrail","AWS Config","AWS Health Dashboard"],
+ w:["","CloudTrail logs API calls, not CPU use.","Config tracks configuration, not performance.","The Health Dashboard reports AWS service events, not your instance's CPU."],
+ c:"metrics, logs, alarms = CloudWatch"},
+{id:"aws_orgs",d:2,o:"2.2",g:"aws_orgs",t:"AWS Organizations and SCPs",
+ f:"Centrally manage many AWS accounts: group them into organizational units (OUs), get consolidated billing, and apply service control policies (SCPs) that set the MAXIMUM permissions allowed in member accounts.",
+ q:"A company wants to make sure no one in any of its 40 developer accounts can use AWS Regions outside the US, even an account administrator. What should it use?",
+ a:["A service control policy (SCP) in AWS Organizations","An IAM policy on each developer","A security group","AWS Budgets"],
+ w:["","IAM policies are per account and an account admin could change them. An SCP caps what anyone in the account can do.","Security groups filter network traffic, not which Regions you can use.","Budgets tracks spending; it doesn't block actions."],
+ c:"guardrail across accounts = SCP"},
+{id:"aws_controltower",d:2,o:"2.2",g:"aws_orgs",t:"AWS Control Tower",
+ f:"Sets up and governs a secure multi-account environment (a landing zone) using best-practice blueprints, with built-in guardrails (controls) and a dashboard. Built on top of AWS Organizations.",
+ q:"A company is new to AWS and wants a fast way to set up a well-governed multi-account environment with best-practice guardrails already in place. Which service fits BEST?",
+ a:["AWS Control Tower","AWS Config","AWS Artifact","Amazon Inspector"],
+ w:["","Config tracks and evaluates resources but doesn't build a multi-account environment.","Artifact provides compliance reports.","Inspector scans workloads for vulnerabilities."],
+ c:"landing zone + guardrails"},
+{id:"aws_compliance",d:2,o:"2.2",g:"aws_gov",t:"Compliance is shared too",
+ f:"AWS's certifications (ISO 27001, SOC, PCI DSS) cover AWS's infrastructure. A customer's workload is not automatically compliant: the customer must configure and operate its own resources to meet the rules. Data stays in the Region you choose unless you move it.",
+ q:"A company runs a payment app on AWS, which is PCI DSS certified. Which statement is TRUE?",
+ a:["The company must still make its own application and configuration PCI DSS compliant","The app is automatically PCI DSS compliant because AWS is","AWS will complete the company's PCI audit for it","PCI DSS does not apply to cloud workloads"],
+ w:["","AWS's certification covers its infrastructure only, not how you build and run your app.","AWS doesn't audit customer workloads for them.","PCI DSS applies to card data wherever it's processed."],
+ c:"AWS compliant ≠ your app compliant"},
+// ---------- 2.3 Access management ----------
+{id:"aws_root",d:2,o:"2.3",g:"aws_root",t:"Root user protection",
+ f:"The root user (the account's sign-up email) has full access that can't be limited by IAM policies. Best practice: enable MFA on it, don't create access keys for it, and don't use it for everyday tasks. Create an administrative user instead.",
+ q:"What is the BEST practice for an AWS account's root user?",
+ a:["Enable MFA on it and use it only for the few tasks that require it","Use it for daily administration because it has full access","Create access keys for it so scripts can run with full access","Share its password with the operations team so someone can always sign in"],
+ w:["","Daily use of root exposes the most powerful credential for no reason.","Root access keys are a huge risk. AWS recommends not having any.","Sharing credentials breaks accountability. Give people their own identities."],
+ c:"MFA on root, then lock it away"},
+{id:"aws_roottasks",d:2,o:"2.3",g:"aws_root",t:"Tasks that need the root user",
+ f:"A few tasks require root: changing the account's root email or name, closing the AWS account, restoring IAM permissions when an admin locked everyone out, and some billing tasks such as changing certain account settings.",
+ q:"Which task requires signing in as the AWS account root user?",
+ a:["Closing the AWS account","Launching an EC2 instance","Creating an S3 bucket","Viewing CloudWatch metrics"],
+ w:["","Any IAM identity with the right permissions can launch instances.","IAM identities can create buckets if allowed.","IAM identities can view metrics if allowed."],
+ c:"close account / change root email"},
+{id:"aws_iamrole",d:2,o:"2.3",g:"aws_iam",t:"IAM roles",
+ f:"An identity with permissions but no long-term password or keys. Users, applications or AWS services ASSUME a role and get temporary credentials. The right way to let an EC2 instance or Lambda function call other AWS services.",
+ q:"An app on EC2 needs to read objects from an S3 bucket. What is the MOST secure way to give it access?",
+ a:["Attach an IAM role to the instance","Store an IAM user's access keys in the app's config file","Use the root user's access keys","Make the bucket public"],
+ w:["","Long-term keys in a file can leak and must be rotated by hand. A role gives temporary credentials automatically.","Root keys should never exist, let alone sit on a server.","Making the bucket public exposes the data to everyone."],
+ c:"service needs access = role (temporary credentials)"},
+{id:"aws_iamgroup",d:2,o:"2.3",g:"aws_iam",t:"IAM users, groups and policies",
+ f:"An IAM user is a long-term identity for one person or app. A group is a collection of users that share the same policies. A policy is a JSON document that allows or denies actions on resources. Attach policies to groups to manage permissions at scale.",
+ q:"Ten new analysts all need the same read-only access. What is the EASIEST way to manage their permissions?",
+ a:["Put them in an IAM group and attach the policy to the group","Attach the same policy to each user one by one","Share one IAM user among all ten","Give each of them the root user password"],
+ w:["","Works, but it's harder to manage and easy to get out of sync.","Shared users break accountability: you can't tell who did what.","Root should never be shared or used day to day."],
+ c:"same access for many people = group"},
+{id:"aws_leastpriv",d:2,o:"2.3",g:"aws_iam",t:"Principle of least privilege",
+ f:"Grant only the permissions needed to do a job, and nothing more. Start small and add permissions as needed. IAM Access Analyzer can help find unused or overly broad access.",
+ q:"A developer only needs to upload files to one S3 bucket. Which permission follows least privilege?",
+ a:["Allow s3:PutObject on that one bucket","Allow s3:* on all buckets","Attach the AdministratorAccess policy","Allow all actions on that bucket"],
+ w:["","s3:* on all buckets grants far more than uploading to one bucket.","Full admin is the opposite of least privilege.","All actions includes deleting the bucket and changing its policy."],
+ c:"only what the job needs"},
+{id:"aws_identitycenter",d:2,o:"2.3",g:"aws_iam",t:"AWS IAM Identity Center",
+ f:"The recommended way to give a workforce single sign-on access to multiple AWS accounts and business apps. It can use its own directory or connect to an existing one such as Microsoft Active Directory or Okta.",
+ q:"A company wants employees to sign in once with their existing corporate credentials and reach several AWS accounts. Which service fits?",
+ a:["AWS IAM Identity Center","Amazon Cognito","IAM users in each account","AWS Secrets Manager"],
+ w:["","Cognito handles sign-in for customers of your web and mobile apps, not your workforce.","Separate IAM users in every account means many passwords and no single sign-on.","Secrets Manager stores secrets such as database passwords."],
+ c:"workforce SSO across accounts"},
+{id:"aws_cognito",d:2,o:"2.3",g:"aws_iam",t:"Amazon Cognito",
+ f:"Adds sign-up, sign-in and access control to your web and mobile apps for your CUSTOMERS, including sign-in through social providers like Google or Apple.",
+ q:"A mobile game needs to let millions of players sign up and sign in, including with their Google accounts. Which service is designed for this?",
+ a:["Amazon Cognito","AWS IAM Identity Center","IAM users","AWS Directory Service"],
+ w:["","Identity Center is for your workforce, not millions of app users.","IAM users are for people and apps that manage AWS, not end users of your app.","Directory Service runs Microsoft Active Directory for your organization."],
+ c:"app customers sign in = Cognito"},
+{id:"aws_mfa",d:2,o:"2.3",g:"aws_cred",t:"Multi-factor authentication (MFA) and password policies",
+ f:"MFA requires something you have (an authenticator app, security key) in addition to a password. An IAM password policy sets rules for length, complexity and rotation.",
+ q:"Which control MOST reduces the risk of an attacker using a stolen IAM password to sign in to the console?",
+ a:["Requiring MFA","A longer password expiration period","Using a shorter account alias","Turning on S3 versioning"],
+ w:["","A longer expiration gives a stolen password more time to be used.","An account alias is just a friendly sign-in URL.","S3 versioning protects objects, not sign-ins."],
+ c:"stolen password + MFA = still locked out"},
+{id:"aws_secrets",d:2,o:"2.3",g:"aws_cred",t:"AWS Secrets Manager vs Parameter Store",
+ f:"Secrets Manager stores secrets such as database passwords and API keys and can rotate them automatically. Systems Manager Parameter Store stores configuration values and secrets, but automatic rotation is a Secrets Manager feature.",
+ q:"An app's database password must be stored securely and rotated automatically every 30 days. Which service fits BEST?",
+ a:["AWS Secrets Manager","AWS Systems Manager Parameter Store","An environment variable on the server","AWS Artifact"],
+ w:["","Parameter Store can hold secrets, but automatic rotation is the defining Secrets Manager feature.","Environment variables aren't encrypted at rest and don't rotate.","Artifact holds compliance reports."],
+ c:"automatic rotation = Secrets Manager"},
+// ---------- 2.4 Security components and resources ----------
+{id:"aws_sgnacl",d:2,o:"2.4",g:"aws_sg",t:"Security groups vs network ACLs",
+ f:"A security group is a stateful firewall for an instance (its network interface): allow rules only, and return traffic is allowed automatically. A network ACL is a stateless firewall for a subnet: allow AND deny rules, checked in number order, and return traffic must be allowed explicitly.",
+ q:"A company needs to block one specific malicious IP address from reaching every instance in a subnet. What should it use?",
+ a:["A network ACL deny rule","A security group deny rule","AWS Shield Standard","An IAM policy"],
+ w:["","Security groups have no deny rules. They only allow.","Shield protects against DDoS, not one specific IP you choose.","IAM controls API permissions, not network traffic."],
+ c:"deny one IP = NACL (security groups can't deny)"},
+{id:"aws_shield",d:2,o:"2.4",g:"aws_ddos",t:"AWS Shield (Standard vs Advanced)",
+ f:"Shield Standard: automatic DDoS protection for all customers at no extra cost, against common network and transport layer attacks. Shield Advanced: paid, adds detection of larger attacks, 24/7 access to the AWS Shield Response Team, and cost protection for scaling during an attack.",
+ q:"A company wants 24/7 help from an AWS DDoS response team and protection from the extra charges a large DDoS attack could cause. What should it use?",
+ a:["AWS Shield Advanced","AWS Shield Standard","AWS WAF only","Amazon GuardDuty"],
+ w:["","Shield Standard is free and automatic but doesn't include the response team or cost protection.","WAF filters web requests but has no response team or cost protection on its own.","GuardDuty detects threats but doesn't mitigate DDoS."],
+ c:"response team + cost protection = Advanced"},
+{id:"aws_waf",d:2,o:"2.4",g:"aws_ddos",t:"AWS WAF",
+ f:"A web application firewall that filters HTTP(S) requests to CloudFront, Application Load Balancers or API Gateway. Rules block common attacks such as SQL injection and cross-site scripting, or traffic from certain IPs or countries, and can rate-limit requests.",
+ q:"A company wants to block SQL injection attempts against its website behind an Application Load Balancer. Which service should it use?",
+ a:["AWS WAF","AWS Shield Standard","Security groups","Amazon Macie"],
+ w:["","Shield protects against DDoS floods, not malicious request content like SQL injection.","Security groups filter by port and IP; they can't read the contents of web requests.","Macie finds sensitive data in S3."],
+ c:"filter web requests (SQLi, XSS) = WAF"},
+{id:"aws_guardduty",d:2,o:"2.4",g:"aws_detect",t:"Amazon GuardDuty",
+ f:"Intelligent threat detection. Continuously analyzes sources such as CloudTrail events, VPC Flow Logs and DNS logs with machine learning and threat intelligence to find things like compromised instances or credential misuse.",
+ q:"A company wants a service that continuously watches its account activity and network logs and alerts it when an EC2 instance starts talking to a known cryptocurrency-mining server. Which service fits?",
+ a:["Amazon GuardDuty","Amazon Inspector","Amazon Macie","AWS Config"],
+ w:["","Inspector scans for software vulnerabilities and network exposure, not live threats.","Macie looks for sensitive data in S3.","Config checks resource settings against rules."],
+ c:"threat detection from logs"},
+{id:"aws_inspector",d:2,o:"2.4",g:"aws_detect",t:"Amazon Inspector",
+ f:"Automated vulnerability management. Scans EC2 instances, container images in Amazon ECR, and Lambda functions for software vulnerabilities (CVEs) and unintended network exposure.",
+ q:"A company wants to automatically find known software vulnerabilities on its EC2 instances and container images. Which service should it use?",
+ a:["Amazon Inspector","Amazon GuardDuty","Amazon Detective","AWS Shield"],
+ w:["","GuardDuty detects active threats from logs; it doesn't scan installed software for CVEs.","Detective helps investigate findings after the fact.","Shield protects against DDoS."],
+ c:"CVE scanning = Inspector"},
+{id:"aws_macie",d:2,o:"2.4",g:"aws_detect",t:"Amazon Macie",
+ f:"Uses machine learning and pattern matching to discover and protect sensitive data, such as personally identifiable information (PII), stored in Amazon S3.",
+ q:"A company needs to find out which of its 3,000 S3 buckets contain credit card numbers or other personal data. Which service fits?",
+ a:["Amazon Macie","Amazon Inspector","AWS Config","Amazon Athena"],
+ w:["","Inspector scans compute for vulnerabilities, not data for PII.","Config checks bucket settings, not the data inside.","Athena could query some data, but Macie is built to discover sensitive data automatically."],
+ c:"sensitive data in S3 = Macie"},
+{id:"aws_detective",d:2,o:"2.4",g:"aws_detect",t:"Amazon Detective and AWS Security Hub",
+ f:"Detective helps you investigate and find the root cause of a security finding by building linked visualizations of activity. Security Hub gathers findings from GuardDuty, Inspector, Macie and others into one view and checks your accounts against security standards.",
+ q:"A company wants one dashboard that collects security findings from GuardDuty, Inspector and Macie across all its accounts. Which service fits?",
+ a:["AWS Security Hub","Amazon Detective","AWS Trusted Advisor","Amazon CloudWatch"],
+ w:["","Detective is for digging into one finding's root cause, not aggregating them all.","Trusted Advisor gives best-practice checks, not a hub of security findings.","CloudWatch monitors metrics and logs."],
+ c:"aggregate findings = Security Hub · investigate = Detective"},
+{id:"aws_kms",d:2,o:"2.4",g:"aws_crypto",t:"AWS KMS vs AWS CloudHSM",
+ f:"AWS Key Management Service (KMS) creates and manages encryption keys and integrates with most AWS services. CloudHSM gives you dedicated, single-tenant hardware security modules that you control completely.",
+ q:"A company's regulations require that it alone controls dedicated, single-tenant hardware that stores its encryption keys. Which service fits?",
+ a:["AWS CloudHSM","AWS KMS","AWS Certificate Manager","AWS Secrets Manager"],
+ w:["","KMS is a managed, multi-tenant service. Most companies use it, but it isn't dedicated hardware you control.","ACM manages TLS certificates.","Secrets Manager stores secrets such as passwords."],
+ c:"dedicated single-tenant HSM = CloudHSM"},
+{id:"aws_acm",d:2,o:"2.4",g:"aws_crypto",t:"AWS Certificate Manager (ACM)",
+ f:"Provisions, manages and renews SSL/TLS certificates for AWS services such as Elastic Load Balancing and CloudFront. Public certificates from ACM are free.",
+ q:"A company wants free public TLS certificates for its load balancer that renew automatically. Which service fits?",
+ a:["AWS Certificate Manager","AWS KMS","AWS Secrets Manager","AWS Artifact"],
+ w:["","KMS manages encryption keys, not TLS certificates.","Secrets Manager stores and rotates secrets, not public TLS certificates.","Artifact provides compliance documents."],
+ c:"TLS certificates = ACM"},
+{id:"aws_encrypt",d:2,o:"2.4",g:"aws_crypto",t:"Encryption at rest and in transit",
+ f:"At rest: data stored on disk is encrypted (S3 encrypts new objects by default; EBS, RDS and DynamoDB support it, usually with KMS keys). In transit: data moving over the network is protected with TLS (HTTPS).",
+ q:"A company wants to protect data while it travels between users' browsers and its website on AWS. What should it use?",
+ a:["TLS (HTTPS)","Server-side encryption with KMS","S3 Object Lock","EBS snapshots"],
+ w:["","Server-side encryption protects data at rest, not while it moves over the network.","Object Lock stops deletion or changes, it doesn't encrypt traffic.","Snapshots are backups."],
+ c:"moving = in transit = TLS"},
+{id:"aws_secres",d:2,o:"2.4",g:"aws_secres",t:"Where to find security help",
+ f:"AWS Security Center and the AWS Security Blog for guidance, AWS Knowledge Center and AWS re:Post for answers, Trusted Advisor for security checks, AWS Marketplace for third-party security products, and the AWS Trust & Safety team to report abuse coming from AWS resources.",
+ q:"A company sees an AWS IP address sending spam and phishing to its mail servers. Who should it report this to?",
+ a:["The AWS Trust & Safety team (abuse reporting)","AWS Artifact","Its own AWS Support plan's TAM","AWS Marketplace"],
+ w:["","Artifact provides compliance documents.","A TAM helps with YOUR account; abuse from someone else's resources goes to Trust & Safety.","Marketplace sells third-party software."],
+ c:"abuse from AWS resources = Trust & Safety"}
+);
+AWS.DECK.push(
+// ---------- 3.1 Deploying and operating ----------
+{id:"aws_access",d:3,o:"3.1",g:"aws_access",t:"Ways to access AWS: console, CLI, SDKs",
+ f:"AWS Management Console: web interface, good for one-off tasks and learning. AWS CLI: commands in a terminal, good for scripts. AWS SDKs: call AWS from your application code in languages like Python or Java. All use the same underlying APIs.",
+ q:"A developer wants a Python application to upload files to S3 directly from its code. What should the developer use?",
+ a:["An AWS SDK (for Python)","The AWS Management Console","AWS CloudShell only","AWS Artifact"],
+ w:["","The console is for people clicking in a browser, not application code.","CloudShell is a browser-based terminal for running CLI commands, not a library for app code.","Artifact holds compliance reports."],
+ c:"from application code = SDK"},
+{id:"aws_cfn",d:3,o:"3.1",g:"aws_access",t:"AWS CloudFormation (infrastructure as code)",
+ f:"Describe your resources in a template (JSON or YAML) and CloudFormation creates them as a stack, the same way every time. Ideal for repeatable deployments across accounts and Regions. The AWS CDK lets you write the same thing in a programming language.",
+ q:"A company needs to create the same VPC, load balancer and database setup in five Regions, identically and repeatably. What should it use?",
+ a:["AWS CloudFormation templates","The AWS Management Console in each Region","AWS Trusted Advisor","Amazon CloudWatch"],
+ w:["","Clicking through the console five times is slow and error-prone. It's for one-off tasks.","Trusted Advisor recommends improvements; it doesn't build resources.","CloudWatch monitors resources; it doesn't create them."],
+ c:"repeatable = infrastructure as code"},
+{id:"aws_beanstalk",d:3,o:"3.1",g:"aws_paas",t:"AWS Elastic Beanstalk",
+ f:"Upload your web app code and Beanstalk handles deployment, capacity provisioning, load balancing, Auto Scaling and health monitoring. You still have access to the underlying resources. Platform as a service.",
+ q:"A developer wants to deploy a Java web app without setting up load balancers, scaling and servers by hand, but still wants access to the underlying EC2 instances if needed. Which service fits?",
+ a:["AWS Elastic Beanstalk","AWS CloudFormation","Amazon EC2 alone","Amazon Lightsail"],
+ w:["","CloudFormation can build it all, but you must write the template describing every resource.","Plain EC2 means setting up the load balancer and scaling yourself.","Lightsail is simple virtual servers with bundled pricing, not managed app deployment with Auto Scaling."],
+ c:"upload code, AWS handles the rest"},
+{id:"aws_ssm",d:3,o:"3.1",g:"aws_ops",t:"AWS Systems Manager",
+ f:"Operations hub for managing fleets of servers (EC2 and on-premises): patch them (Patch Manager), run commands on many at once, connect without opening SSH ports (Session Manager), and store configuration (Parameter Store).",
+ q:"An admin wants to patch 300 EC2 instances and open a shell on any of them without opening inbound SSH ports. Which service fits?",
+ a:["AWS Systems Manager","AWS Config","AWS CloudTrail","Amazon Inspector"],
+ w:["","Config records and checks configurations but doesn't patch or open sessions.","CloudTrail logs API activity.","Inspector finds missing patches, but it doesn't install them or give you a shell."],
+ c:"patch + run commands + Session Manager"},
+{id:"aws_deploymodels",d:3,o:"3.1",g:"aws_deploy",t:"Cloud deployment models",
+ f:"Cloud: everything runs in the cloud. Hybrid: connects cloud resources with on-premises infrastructure. On-premises (private cloud): runs in your own data center, using virtualization and management tools.",
+ q:"A bank keeps its core ledger in its own data center for regulatory reasons but runs its customer-facing website on AWS, with a private connection between them. Which deployment model is this?",
+ a:["Hybrid","Cloud (all-in)","On-premises (private cloud)","Multi-Region"],
+ w:["","All-in cloud would mean everything runs on AWS.","Private cloud would mean everything stays on-premises.","Multi-Region describes spreading across AWS Regions, not combining on-premises and cloud."],
+ c:"some on-prem + some cloud = hybrid"},
+// ---------- 3.2 Global infrastructure ----------
+{id:"aws_region",d:3,o:"3.2",g:"aws_infra",t:"AWS Regions",
+ f:"A Region is a separate geographic area (such as us-east-1) containing multiple, isolated Availability Zones. Choose a Region based on: compliance and data residency, proximity to users (latency), which services are available there, and pricing.",
+ q:"Which is NOT one of the main factors when choosing an AWS Region for a workload?",
+ a:["The number of edge locations in that country","Data residency and compliance rules","Latency to the main users","Service availability and pricing in that Region"],
+ w:["","Data residency is a primary factor: some laws require data to stay in a country.","Proximity to users is a primary factor.","Not every service is in every Region, and prices vary, so both matter."],
+ c:"compliance · latency · services · price"},
+{id:"aws_az",d:3,o:"3.2",g:"aws_infra",t:"Availability Zones",
+ f:"One or more discrete data centers with redundant power, networking and connectivity in a Region. AZs are physically separated (kilometers apart) but linked with low-latency networking. Running across multiple AZs gives high availability.",
+ q:"What is the main reason to deploy an application across multiple Availability Zones?",
+ a:["To keep running if one data center location fails","To lower latency for users on other continents","To meet data residency rules in several countries","To get a lower price per instance"],
+ w:["","Global latency is solved with more Regions or edge services like CloudFront, not more AZs in one Region.","All AZs in a Region are in the same geographic area, so they don't help with other countries' laws.","AZs don't make instances cheaper."],
+ c:"multi-AZ = high availability"},
+{id:"aws_edge",d:3,o:"3.2",g:"aws_infra",t:"Edge locations",
+ f:"Sites in many more cities than there are Regions, used by Amazon CloudFront (caching content), Route 53 (DNS) and Global Accelerator to serve users with low latency.",
+ q:"Which part of the AWS global infrastructure does Amazon CloudFront use to cache content close to users?",
+ a:["Edge locations","Availability Zones","AWS Outposts","Local Zones"],
+ w:["","AZs host your workloads in a Region; CloudFront caches at edge locations.","Outposts are AWS racks in your own data center.","Local Zones run compute and storage near a metro area, but CloudFront caching happens at edge locations."],
+ c:"CDN cache = edge locations"},
+{id:"aws_localzones",d:3,o:"3.2",g:"aws_infra",t:"Local Zones, Wavelength Zones and Outposts",
+ f:"Local Zones put compute and storage closer to large population centers for single-digit millisecond latency. Wavelength Zones embed AWS compute in 5G telecom networks for mobile apps. Outposts bring AWS hardware and services into your own data center.",
+ q:"A company must run AWS services inside its own data center because data cannot leave the building, while managing it with the same AWS APIs. Which option fits?",
+ a:["AWS Outposts","Local Zones","Wavelength Zones","Edge locations"],
+ w:["","Local Zones are AWS-owned sites near cities, not inside your building.","Wavelength is inside 5G carrier networks.","Edge locations cache content and serve DNS; they don't run your workloads in your data center."],
+ c:"AWS in YOUR data center = Outposts"},
+{id:"aws_multiregion",d:3,o:"3.2",g:"aws_infra",t:"Multi-Region for disaster recovery",
+ f:"Multiple AZs protect against a data center failure. Multiple Regions protect against a whole-Region event and allow serving users worldwide, at higher cost and complexity. Data is not replicated between Regions unless you set it up.",
+ q:"A company's disaster recovery plan must survive the loss of an entire geographic area. What should it do?",
+ a:["Replicate the workload to a second AWS Region","Spread the workload across three AZs in one Region","Use a larger instance type","Add more edge locations"],
+ w:["","AZs in one Region share a geographic area, so a regional disaster could affect them all.","Instance size has nothing to do with surviving a regional disaster.","You don't add edge locations, and they don't run your workload."],
+ c:"survive a whole region = second Region"},
+// ---------- 3.3 Compute ----------
+{id:"aws_ec2types",d:3,o:"3.3",g:"aws_ec2fam",t:"EC2 instance families",
+ f:"General purpose (balanced, web servers), Compute optimized (high CPU: batch, gaming servers, scientific modeling), Memory optimized (large in-memory datasets, databases), Accelerated computing (GPUs: machine learning, graphics), Storage optimized (high, sequential disk I/O: data warehousing).",
+ q:"A company runs a large in-memory database that needs a lot of RAM relative to CPU. Which EC2 instance family fits BEST?",
+ a:["Memory optimized","Compute optimized","Storage optimized","Accelerated computing"],
+ w:["","Compute optimized favors CPU, not RAM.","Storage optimized favors fast local disk I/O.","Accelerated computing adds GPUs or other hardware accelerators."],
+ c:"in-memory = memory optimized"},
+{id:"aws_ec2gpu",d:3,o:"3.3",g:"aws_ec2fam",t:"Compute optimized vs accelerated computing",
+ f:"Compute optimized instances have high-performance CPUs for tasks like video encoding, batch processing and game servers. Accelerated computing instances add GPUs or other accelerators for machine learning training, graphics rendering and similar math-heavy parallel work.",
+ q:"A research team needs to train a deep learning model that benefits from GPUs. Which EC2 instance family fits?",
+ a:["Accelerated computing","Compute optimized","Memory optimized","General purpose"],
+ w:["","Compute optimized has fast CPUs but no GPUs.","Memory optimized is for large in-memory datasets.","General purpose is balanced, with no GPUs."],
+ c:"GPUs = accelerated computing"},
+{id:"aws_lambda",d:3,o:"3.3",g:"aws_compute",t:"AWS Lambda",
+ f:"Serverless compute: run code in response to events (an S3 upload, an API call, a schedule) without managing servers. Pay per request and per millisecond of run time. Each invocation can run for up to 15 minutes.",
+ q:"A company wants to resize every image uploaded to an S3 bucket, with no servers to manage and paying only when images arrive. Which service fits BEST?",
+ a:["AWS Lambda","Amazon EC2","Amazon Lightsail","AWS Batch on EC2 instances that run 24/7"],
+ w:["","EC2 means managing servers and paying while they wait for uploads.","Lightsail is a virtual server billed monthly.","Always-on instances cost money even when no images arrive."],
+ c:"event-driven, no servers, pay per run"},
+{id:"aws_containers",d:3,o:"3.3",g:"aws_compute",t:"Containers: ECS, EKS and Fargate",
+ f:"Amazon ECS is AWS's own container orchestrator. Amazon EKS runs Kubernetes. Both can run containers on EC2 instances you manage, or on AWS Fargate, a serverless engine where you don't manage servers at all.",
+ q:"A team already uses Kubernetes on-premises and wants a managed Kubernetes service on AWS. Which service fits?",
+ a:["Amazon EKS","Amazon ECS","AWS Lambda","AWS Elastic Beanstalk"],
+ w:["","ECS is AWS's own orchestrator, not Kubernetes.","Lambda runs functions, not Kubernetes workloads.","Beanstalk deploys web apps; it isn't managed Kubernetes."],
+ c:"Kubernetes = EKS"},
+{id:"aws_fargate",d:3,o:"3.3",g:"aws_compute",t:"AWS Fargate",
+ f:"Serverless compute for containers. Works with ECS and EKS. You define CPU and memory for each task and AWS runs it, with no EC2 instances to provision, patch or scale.",
+ q:"A team wants to run containers on Amazon ECS but does not want to manage or patch any EC2 instances. What should it choose?",
+ a:["AWS Fargate","EC2 launch type","Amazon Lightsail","AWS Outposts"],
+ w:["","The EC2 launch type means you manage the instances the containers run on.","Lightsail is simple virtual servers, not a serverless container engine.","Outposts is AWS hardware in your data center."],
+ c:"containers with no servers = Fargate"},
+{id:"aws_asg",d:3,o:"3.3",g:"aws_scaling",t:"Amazon EC2 Auto Scaling and Elastic Load Balancing",
+ f:"Auto Scaling adds or removes EC2 instances automatically to match demand and replaces unhealthy ones. Elastic Load Balancing spreads incoming traffic across healthy instances in multiple AZs. Application Load Balancer works at HTTP level (layer 7); Network Load Balancer handles very high TCP/UDP throughput (layer 4).",
+ q:"Traffic to a web app swings from 2 to 40 servers' worth during the day. Which pair of services matches capacity to demand AND spreads traffic across the servers?",
+ a:["Amazon EC2 Auto Scaling and Elastic Load Balancing","Amazon CloudFront and Amazon Route 53","AWS Lambda and Amazon SQS","AWS Shield and AWS WAF"],
+ w:["","CloudFront and Route 53 handle caching and DNS, not adding and removing servers.","Lambda scales by itself and SQS is a queue; neither adds EC2 servers to a fleet.","Shield and WAF are security services."],
+ c:"add/remove servers + spread traffic"},
+{id:"aws_lightsail",d:3,o:"3.3",g:"aws_paas",t:"Amazon Lightsail",
+ f:"The simplest way to launch a virtual private server, with a predictable monthly price that bundles compute, storage and data transfer. Good for simple websites, blogs and small apps.",
+ q:"A small business owner with little cloud experience wants a WordPress site at a predictable low monthly price. Which service fits BEST?",
+ a:["Amazon Lightsail","Amazon EKS","AWS Outposts","Amazon EC2 Dedicated Hosts"],
+ w:["","EKS is Kubernetes: far too complex for one WordPress site.","Outposts is AWS hardware in your own data center.","Dedicated Hosts are expensive physical servers for licensing needs."],
+ c:"simple, bundled monthly price"},
+// ---------- 3.4 Databases ----------
+{id:"aws_rds",d:3,o:"3.4",g:"aws_db",t:"Amazon RDS",
+ f:"Managed relational (SQL) databases: MySQL, PostgreSQL, MariaDB, Oracle, Microsoft SQL Server and Db2. AWS handles setup, patching, backups and Multi-AZ failover. Read replicas help scale reads.",
+ q:"A company wants to move its Microsoft SQL Server database to a managed AWS service without changing engines. Which service fits?",
+ a:["Amazon RDS","Amazon DynamoDB","Amazon Aurora","Amazon Redshift"],
+ w:["","DynamoDB is NoSQL, so the database would have to be redesigned.","Aurora is MySQL- and PostgreSQL-compatible only, not SQL Server.","Redshift is a data warehouse for analytics, not a transactional SQL Server replacement."],
+ c:"managed SQL, many engines incl. SQL Server and Oracle"},
+{id:"aws_aurora",d:3,o:"3.4",g:"aws_db",t:"Amazon Aurora",
+ f:"AWS's cloud-built relational database, compatible with MySQL and PostgreSQL. Higher performance than standard MySQL/PostgreSQL, storage that grows automatically, and data copied six ways across three AZs.",
+ q:"A company wants a MySQL-compatible database with higher performance and storage replicated across three Availability Zones automatically. Which service fits BEST?",
+ a:["Amazon Aurora","Amazon RDS for Oracle","Amazon DynamoDB","Amazon ElastiCache"],
+ w:["","Oracle isn't MySQL-compatible.","DynamoDB is NoSQL, not MySQL-compatible.","ElastiCache is an in-memory cache, not the main database."],
+ c:"MySQL/PostgreSQL-compatible, cloud-built, 3 AZs"},
+{id:"aws_dynamo",d:3,o:"3.4",g:"aws_db",t:"Amazon DynamoDB",
+ f:"Fully managed, serverless NoSQL key-value and document database with single-digit millisecond performance at any scale. No servers to manage; scales automatically.",
+ q:"A gaming app needs a serverless database that stores player profiles as key-value items and responds in milliseconds even with millions of players. Which service fits?",
+ a:["Amazon DynamoDB","Amazon RDS for MySQL","Amazon Redshift","Amazon Neptune"],
+ w:["","RDS is relational and you pick instance sizes; it isn't serverless key-value.","Redshift is a data warehouse for analytics queries.","Neptune is a graph database for relationships."],
+ c:"serverless NoSQL key-value, ms latency"},
+{id:"aws_elasticache",d:3,o:"3.4",g:"aws_db",t:"Amazon ElastiCache",
+ f:"A managed in-memory data store (Valkey, Redis OSS or Memcached) placed in front of databases to cache frequently read data and cut response times to microseconds.",
+ q:"A web app runs the same slow database query thousands of times a minute. Which service would MOST reduce the load on the database?",
+ a:["Amazon ElastiCache","Amazon S3 Glacier","Amazon Redshift","AWS Backup"],
+ w:["","Glacier is archive storage with slow retrieval.","Redshift is for analytics, not caching app queries.","Backup protects data; it doesn't speed up queries."],
+ c:"in-memory cache in front of the database"},
+{id:"aws_redshift",d:3,o:"3.4",g:"aws_db",t:"Amazon Redshift",
+ f:"A managed data warehouse for running analytics (OLAP) on large amounts of structured data with SQL. Built for complex queries across billions of rows, not for an app's day-to-day transactions.",
+ q:"A company wants to run complex SQL reports across five years of sales data from many systems. Which service fits BEST?",
+ a:["Amazon Redshift","Amazon DynamoDB","Amazon ElastiCache","Amazon RDS for MariaDB"],
+ w:["","DynamoDB is for fast key-value lookups, not complex analytical SQL.","ElastiCache is a cache.","RDS handles transactions (OLTP), not warehouse-scale analytics."],
+ c:"data warehouse, analytics = Redshift"},
+{id:"aws_dbother",d:3,o:"3.4",g:"aws_db",t:"Purpose-built databases: Neptune, DocumentDB, and others",
+ f:"Amazon Neptune: graph database for highly connected data (social networks, fraud rings, recommendations). Amazon DocumentDB: MongoDB-compatible document database. Amazon Keyspaces: Cassandra-compatible. Amazon Timestream: time-series data.",
+ q:"A company wants to model relationships between millions of users, their friends and their purchases to power recommendations. Which database fits BEST?",
+ a:["Amazon Neptune","Amazon DocumentDB","Amazon Redshift","Amazon RDS"],
+ w:["","DocumentDB stores JSON documents; it isn't built for relationship-heavy graph queries.","Redshift is a data warehouse.","Relational databases struggle with deep many-to-many relationship queries."],
+ c:"relationships = graph = Neptune"},
+{id:"aws_dbself",d:3,o:"3.4",g:"aws_db",t:"Managed database vs database on EC2",
+ f:"Running a database yourself on EC2 gives full control (any engine, OS access) but you handle patching, backups and high availability. A managed service like RDS takes those jobs off your hands but limits OS-level access.",
+ q:"A database needs a custom OS-level plugin that a managed database service doesn't allow. What should the company do?",
+ a:["Install and manage the database on Amazon EC2","Use Amazon RDS anyway","Use Amazon DynamoDB","Use Amazon ElastiCache"],
+ w:["","RDS doesn't give OS-level access, so the plugin can't be installed.","DynamoDB is a different, NoSQL database.","ElastiCache is a cache, not the database itself."],
+ c:"need OS access = self-manage on EC2"},
+// ---------- 3.5 Networking ----------
+{id:"aws_vpc",d:3,o:"3.5",g:"aws_vpc",t:"Amazon VPC, subnets and gateways",
+ f:"A VPC is your logically isolated network in AWS. Public subnets have a route to an internet gateway. Private subnets don't; resources there reach the internet outbound through a NAT gateway, and can't be reached from the internet.",
+ q:"Database servers in a private subnet need to download software updates from the internet but must never accept connections from it. What should be used?",
+ a:["A NAT gateway","An internet gateway attached to the private subnet's route","AWS Direct Connect","Amazon CloudFront"],
+ w:["","Routing the private subnet to an internet gateway would make it public.","Direct Connect links your data center to AWS, not to the internet.","CloudFront delivers content to users; it doesn't give servers outbound access."],
+ c:"private subnet, outbound only = NAT gateway"},
+{id:"aws_route53",d:3,o:"3.5",g:"aws_edge",t:"Amazon Route 53",
+ f:"A highly available DNS service. Registers domain names, routes users to resources (with policies such as latency-based, geolocation, weighted and failover routing), and runs health checks.",
+ q:"A company wants to send users to whichever of its Regions gives them the lowest latency, and fail over automatically if one is unhealthy. Which service fits?",
+ a:["Amazon Route 53","Elastic Load Balancing","AWS Direct Connect","Amazon VPC"],
+ w:["","A load balancer spreads traffic within one Region, not between Regions.","Direct Connect is a private line from your data center.","A VPC is a network, not a DNS routing service."],
+ c:"DNS + routing policies + health checks"},
+{id:"aws_cloudfront",d:3,o:"3.5",g:"aws_edge",t:"Amazon CloudFront",
+ f:"A content delivery network (CDN) that caches content (images, video, web pages, APIs) at edge locations worldwide, lowering latency for users and load on the origin. Works with AWS WAF and Shield.",
+ q:"A video site based in one Region has slow load times for viewers on other continents. Which service MOST directly fixes this?",
+ a:["Amazon CloudFront","Amazon EC2 Auto Scaling","Amazon RDS read replicas","AWS Direct Connect"],
+ w:["","More servers in the same Region don't shorten the distance to faraway viewers.","Read replicas help database reads, not delivering video far away.","Direct Connect links a data center to AWS, not viewers to content."],
+ c:"cache near users = CDN"},
+{id:"aws_dx",d:3,o:"3.5",g:"aws_hybridnet",t:"AWS Direct Connect vs Site-to-Site VPN",
+ f:"Direct Connect is a dedicated private network connection from your data center to AWS: consistent performance, doesn't use the public internet, takes weeks to set up. Site-to-Site VPN is an encrypted tunnel over the public internet: fast to set up, cheaper, less consistent.",
+ q:"A company needs a consistent, high-bandwidth, private connection from its data center to AWS that does not travel over the public internet. Which option fits?",
+ a:["AWS Direct Connect","AWS Site-to-Site VPN","AWS Client VPN","An internet gateway"],
+ w:["","Site-to-Site VPN is encrypted but rides the public internet, so performance varies.","Client VPN connects individual users' devices, not a data center.","An internet gateway connects a VPC to the public internet."],
+ c:"dedicated private line = Direct Connect"},
+{id:"aws_vpn",d:3,o:"3.5",g:"aws_hybridnet",t:"Quick encrypted connection to AWS",
+ f:"AWS Site-to-Site VPN can be set up in hours over existing internet connections, encrypting traffic between an on-premises network and a VPC. AWS Client VPN lets remote users connect securely from their own devices.",
+ q:"A company needs an encrypted link between its office network and its VPC by tomorrow, at low cost. Which option fits BEST?",
+ a:["AWS Site-to-Site VPN","AWS Direct Connect","Amazon CloudFront","VPC peering"],
+ w:["","Direct Connect usually takes weeks to provision.","CloudFront is a CDN.","VPC peering connects two VPCs, not an office network."],
+ c:"fast + cheap + encrypted over internet = VPN"},
+{id:"aws_tgw",d:3,o:"3.5",g:"aws_vpc",t:"VPC peering vs AWS Transit Gateway",
+ f:"VPC peering privately connects two VPCs (one to one, not transitive). Transit Gateway is a central hub that connects many VPCs and on-premises networks, avoiding a messy mesh of peering connections.",
+ q:"A company has 60 VPCs and several on-premises sites that all need to talk to each other. Which option is the SIMPLEST to manage?",
+ a:["AWS Transit Gateway","A VPC peering connection between every pair","An internet gateway in each VPC","Amazon Route 53"],
+ w:["","Peering every pair of 60 VPCs means about 1,770 connections, and peering isn't transitive.","Internet gateways expose VPCs to the internet; they don't privately connect them.","Route 53 is DNS."],
+ c:"many networks, one hub = Transit Gateway"},
+// ---------- 3.6 Storage ----------
+{id:"aws_s3",d:3,o:"3.6",g:"aws_stor",t:"Amazon S3 (object storage)",
+ f:"Stores objects (files plus metadata) in buckets, with virtually unlimited capacity and 99.999999999% (eleven 9s) durability. Accessed over HTTP APIs, not mounted as a disk. Used for backups, data lakes, static websites and media.",
+ q:"A company needs to store millions of photos uploaded by users, with virtually unlimited capacity and very high durability. Which service fits BEST?",
+ a:["Amazon S3","Amazon EBS","EC2 instance store","Amazon EFS"],
+ w:["","EBS is a disk attached to one instance, with a size you provision.","Instance store is temporary: data is lost when the instance stops.","EFS is a shared file system. S3 is cheaper and built for huge numbers of objects."],
+ c:"objects, unlimited, eleven 9s"},
+{id:"aws_ebs",d:3,o:"3.6",g:"aws_stor",t:"Amazon EBS vs instance store",
+ f:"EBS: network block storage volumes for EC2 that persist independently of the instance, live in one AZ, and can be backed up with snapshots. Instance store: disks physically attached to the host, very fast but temporary: data is lost if the instance stops or terminates.",
+ q:"An EC2 instance needs a boot disk whose data survives when the instance is stopped and started. Which storage fits?",
+ a:["Amazon EBS","EC2 instance store","Amazon S3 Glacier Deep Archive","Amazon ElastiCache"],
+ w:["","Instance store data disappears when the instance stops.","Glacier is archive object storage, not a disk.","ElastiCache is an in-memory cache."],
+ c:"persistent block disk = EBS"},
+{id:"aws_efs",d:3,o:"3.6",g:"aws_stor",t:"Amazon EFS and Amazon FSx",
+ f:"EFS: a managed, elastic NFS file system that many Linux instances across AZs can share at once. FSx: managed third-party file systems, such as FSx for Windows File Server (SMB, Active Directory) and FSx for Lustre (high-performance computing).",
+ q:"Fifty Linux EC2 instances in three Availability Zones must read and write the same files at the same time. Which service fits?",
+ a:["Amazon EFS","Amazon EBS","EC2 instance store","Amazon FSx for Windows File Server"],
+ w:["","An EBS volume lives in one AZ and normally attaches to one instance.","Instance store is local to one host and temporary.","FSx for Windows is for Windows (SMB) workloads. These are Linux instances."],
+ c:"shared Linux file system = EFS"},
+{id:"aws_s3classes",d:3,o:"3.6",g:"aws_s3c",t:"S3 storage classes",
+ f:"S3 Standard: frequent access. S3 Intelligent-Tiering: unknown or changing access, moves data automatically. S3 Standard-IA: infrequent access, quick retrieval. S3 One Zone-IA: infrequent, re-creatable data in one AZ. Glacier Instant Retrieval: archive needing milliseconds access. Glacier Flexible Retrieval: archive, minutes to hours. Glacier Deep Archive: lowest cost, retrieval within 12 to 48 hours.",
+ q:"A company must keep tax records for 10 years. They are almost never read, and a 2-day retrieval time is acceptable. Which storage class is MOST cost-effective?",
+ a:["S3 Glacier Deep Archive","S3 Standard","S3 Standard-IA","S3 Glacier Instant Retrieval"],
+ w:["","Standard is for frequently accessed data and costs the most to store.","Standard-IA costs more than archive classes and gives instant access you don't need.","Instant Retrieval pays extra for millisecond access, which isn't needed."],
+ c:"rarely read + hours/days OK = Deep Archive"},
+{id:"aws_s3it",d:3,o:"3.6",g:"aws_s3c",t:"S3 Intelligent-Tiering and lifecycle rules",
+ f:"Intelligent-Tiering automatically moves each object to the cheapest access tier based on how often it is used, with no retrieval fees. Lifecycle rules move or delete objects on a schedule you set, for example to Glacier after 90 days.",
+ q:"A company stores data whose access pattern is unpredictable and changes over time. Which storage class optimizes cost automatically?",
+ a:["S3 Intelligent-Tiering","S3 One Zone-IA","S3 Glacier Flexible Retrieval","S3 Standard"],
+ w:["","One Zone-IA assumes infrequent access and stores data in only one AZ.","Glacier assumes archive data that you rarely retrieve.","Standard charges the highest storage price no matter how often data is used."],
+ c:"unknown/changing access = Intelligent-Tiering"},
+{id:"aws_backup",d:3,o:"3.6",g:"aws_hybridstor",t:"AWS Backup and AWS Storage Gateway",
+ f:"AWS Backup centrally manages and automates backups across services (EBS, RDS, DynamoDB, EFS and more) with policies. Storage Gateway is a hybrid service that gives on-premises apps access to cloud storage (file, volume and tape gateways).",
+ q:"A company wants its on-premises backup software to write to virtual tapes that are actually stored in AWS. Which service fits?",
+ a:["AWS Storage Gateway (Tape Gateway)","AWS Backup","Amazon EBS snapshots","Amazon EFS"],
+ w:["","AWS Backup manages backups of AWS resources; it doesn't present virtual tapes to on-premises software.","EBS snapshots back up EBS volumes in AWS.","EFS is a cloud file system."],
+ c:"on-prem apps using cloud storage = Storage Gateway"},
+// ---------- 3.7 AI/ML and analytics ----------
+{id:"aws_sagemaker",d:3,o:"3.7",g:"aws_ai",t:"Amazon SageMaker AI",
+ f:"A fully managed service to build, train and deploy your own machine learning models at scale. For data scientists who want to create custom models.",
+ q:"A team of data scientists wants to build, train and deploy its own custom machine learning model. Which service fits?",
+ a:["Amazon SageMaker AI","Amazon Rekognition","Amazon Comprehend","Amazon Polly"],
+ w:["","Rekognition is a ready-made image and video analysis service, not a platform for building your own models.","Comprehend is a ready-made text analysis service.","Polly turns text into speech."],
+ c:"build your OWN model = SageMaker AI"},
+{id:"aws_bedrock",d:3,o:"3.7",g:"aws_ai",t:"Amazon Bedrock and Amazon Q",
+ f:"Amazon Bedrock gives API access to foundation models from several AI companies for building generative AI apps, without managing infrastructure. Amazon Q is a generative AI assistant for businesses and developers.",
+ q:"A company wants to build a generative AI chatbot using existing foundation models through an API, without training a model or managing servers. Which service fits BEST?",
+ a:["Amazon Bedrock","Amazon SageMaker AI training jobs","Amazon Lex","Amazon Textract"],
+ w:["","Training your own model is far more work than calling existing foundation models.","Lex builds conversational bots, but foundation-model access for generative AI is Bedrock.","Textract extracts text from documents."],
+ c:"foundation models via API = Bedrock"},
+{id:"aws_aiservices",d:3,o:"3.7",g:"aws_ai",t:"Ready-made AI services",
+ f:"Rekognition: image and video analysis (faces, objects). Comprehend: find meaning and sentiment in text. Transcribe: speech to text. Polly: text to speech. Translate: language translation. Textract: pull text and data from scanned documents. Lex: build chatbots with voice and text. Kendra: intelligent enterprise search.",
+ q:"A call center wants to convert recorded customer calls into text so they can be searched. Which service should it use?",
+ a:["Amazon Transcribe","Amazon Polly","Amazon Translate","Amazon Rekognition"],
+ w:["","Polly is the reverse: it turns text into speech.","Translate changes text from one language to another.","Rekognition analyzes images and video."],
+ c:"speech to text = Transcribe"},
+{id:"aws_aiservices2",d:3,o:"3.7",g:"aws_ai",t:"Comprehend vs Textract vs Rekognition",
+ f:"Textract reads text, forms and tables from scanned documents. Comprehend analyzes text that already exists to find sentiment, key phrases and entities. Rekognition analyzes images and video for objects, faces and unsafe content.",
+ q:"A company wants to know whether thousands of product reviews are positive or negative. Which service fits?",
+ a:["Amazon Comprehend","Amazon Textract","Amazon Rekognition","Amazon Kendra"],
+ w:["","Textract pulls text out of scanned documents; it doesn't judge sentiment.","Rekognition analyzes images and video.","Kendra is enterprise search."],
+ c:"sentiment in text = Comprehend"},
+{id:"aws_athena",d:3,o:"3.7",g:"aws_analytics",t:"Amazon Athena and AWS Glue",
+ f:"Athena runs standard SQL queries directly on data in S3, serverless, paying per query. AWS Glue is a serverless data integration (ETL) service that discovers, catalogs, cleans and transforms data.",
+ q:"An analyst wants to run SQL queries directly on log files stored in S3 without loading them into a database or managing servers. Which service fits?",
+ a:["Amazon Athena","Amazon Redshift","Amazon RDS","Amazon Kinesis"],
+ w:["","Redshift is a data warehouse; normally you load data into it first.","RDS is a transactional database, not a query engine over S3 files.","Kinesis handles streaming data in real time."],
+ c:"SQL on S3, serverless = Athena"},
+{id:"aws_kinesis",d:3,o:"3.7",g:"aws_analytics",t:"Amazon Kinesis, EMR, QuickSight and OpenSearch",
+ f:"Kinesis collects and processes streaming data in real time (clickstreams, IoT). Amazon EMR runs big data frameworks such as Apache Spark and Hadoop. Amazon QuickSight builds business intelligence dashboards. Amazon OpenSearch Service powers search and log analytics.",
+ q:"A company wants to ingest and analyze clickstream data from its website in real time. Which service fits BEST?",
+ a:["Amazon Kinesis","Amazon QuickSight","Amazon EMR","AWS Glue"],
+ w:["","QuickSight builds dashboards; it doesn't ingest real-time streams.","EMR runs big data frameworks, usually on batches, not as a managed real-time stream intake.","Glue transforms and catalogs data, mostly in batches."],
+ c:"real-time streaming = Kinesis"},
+// ---------- 3.8 Other in-scope services ----------
+{id:"aws_sqs",d:3,o:"3.8",g:"aws_msg",t:"Amazon SQS vs Amazon SNS",
+ f:"SQS is a message queue: producers put messages in, consumers pull and process them later, which decouples components. SNS is publish/subscribe: one message is pushed to many subscribers at once (email, SMS, Lambda, SQS queues).",
+ q:"When an order is placed, a company wants one message to instantly reach the billing system, the shipping system and an email alert. Which service fits?",
+ a:["Amazon SNS","Amazon SQS","AWS Step Functions","Amazon EventBridge Scheduler"],
+ w:["","SQS holds messages for one consumer group to pull. Pushing one message to many subscribers is SNS.","Step Functions runs a workflow of steps in order.","A scheduler runs things on a schedule, not in response to an order."],
+ c:"one to many push = SNS · queue = SQS"},
+{id:"aws_eventbridge",d:3,o:"3.8",g:"aws_msg",t:"Amazon EventBridge and AWS Step Functions",
+ f:"EventBridge is a serverless event bus that routes events from AWS services, your apps and SaaS apps to targets by rules (and can run things on a schedule). Step Functions coordinates multiple steps into a visual workflow with retries and branching.",
+ q:"A company wants to coordinate a five-step order process (check stock, charge card, ship, email, update records) with retries and error handling. Which service fits BEST?",
+ a:["AWS Step Functions","Amazon SNS","Amazon SQS","Amazon CloudFront"],
+ w:["","SNS broadcasts messages but doesn't manage multi-step workflows.","SQS queues messages but doesn't coordinate an ordered workflow.","CloudFront is a CDN."],
+ c:"multi-step workflow = Step Functions"},
+{id:"aws_ses",d:3,o:"3.8",g:"aws_bizapps",t:"Amazon Connect and Amazon SES",
+ f:"Amazon Connect is a cloud contact center service for customer phone and chat support. Amazon Simple Email Service (SES) sends bulk and transactional email, such as receipts and marketing messages.",
+ q:"A company wants to set up a cloud-based customer service call center quickly. Which service fits?",
+ a:["Amazon Connect","Amazon SES","Amazon SNS","Amazon Chime SDK"],
+ w:["","SES sends email.","SNS sends notifications.","The Chime SDK adds audio and video to your own apps; Connect is the ready-made contact center."],
+ c:"contact center = Connect"},
+{id:"aws_workspaces",d:3,o:"3.8",g:"aws_bizapps",t:"Amazon WorkSpaces and AppStream 2.0",
+ f:"Amazon WorkSpaces provides managed virtual desktops (Windows or Linux) that users reach from any device. AppStream 2.0 streams individual desktop applications to a browser.",
+ q:"A company wants contractors to use secure, managed Windows desktops from their own laptops, without the company shipping hardware. Which service fits?",
+ a:["Amazon WorkSpaces","Amazon Lightsail","AWS Outposts","Amazon EC2 Dedicated Hosts"],
+ w:["","Lightsail provides simple virtual servers, not managed desktops for users.","Outposts is AWS hardware in your data center.","Dedicated Hosts are physical servers for licensing needs, not desktops."],
+ c:"virtual desktops = WorkSpaces"},
+{id:"aws_devtools",d:3,o:"3.8",g:"aws_dev",t:"Developer tools and AWS X-Ray",
+ f:"AWS CodePipeline automates release pipelines (CI/CD), CodeBuild compiles and tests code, CodeDeploy deploys to EC2, Lambda or on-premises servers. AWS X-Ray traces requests through an app to find performance bottlenecks. AWS Amplify helps build and host web and mobile front ends.",
+ q:"A developer wants to trace requests through several microservices to find which one is slowing down the app. Which service fits?",
+ a:["AWS X-Ray","AWS CodePipeline","AWS CloudFormation","Amazon Inspector"],
+ w:["","CodePipeline automates releases, not request tracing.","CloudFormation creates infrastructure from templates.","Inspector scans for vulnerabilities."],
+ c:"trace requests = X-Ray"},
+{id:"aws_iot",d:3,o:"3.8",g:"aws_dev",t:"AWS IoT Core and API Gateway",
+ f:"AWS IoT Core securely connects billions of devices (sensors, appliances) to the cloud. Amazon API Gateway creates, publishes and secures APIs at any scale, often in front of Lambda functions.",
+ q:"A company wants to put a secure, scalable REST API in front of its Lambda functions. Which service fits?",
+ a:["Amazon API Gateway","AWS IoT Core","Amazon Route 53","AWS Direct Connect"],
+ w:["","IoT Core connects devices; it isn't a general REST API front door.","Route 53 is DNS.","Direct Connect is a private network link."],
+ c:"front door for APIs = API Gateway"}
+);
+AWS.DECK.push(
+// ---------- 4.1 Pricing models ----------
+{id:"aws_ondemand",d:4,o:"4.1",g:"aws_price",t:"On-Demand Instances",
+ f:"Pay for compute by the second or hour with no commitment. Best for short-term, spiky or unpredictable workloads that can't be interrupted, and for trying things out.",
+ q:"A team is running a new app for the first time and has no idea how much capacity it will need or for how long. The workload must not be interrupted. Which pricing model fits BEST?",
+ a:["On-Demand","3-year Reserved Instances","Spot Instances","Dedicated Hosts"],
+ w:["","A 3-year commitment makes no sense when usage is unknown.","Spot can be interrupted with two minutes' notice.","Dedicated Hosts are for licensing or compliance needs, and cost more."],
+ c:"unknown, short-term, no interruptions"},
+{id:"aws_spot",d:4,o:"4.1",g:"aws_price",t:"Spot Instances",
+ f:"Use spare EC2 capacity at up to 90% off On-Demand prices. AWS can reclaim the instance with a two-minute warning, so use Spot for flexible, fault-tolerant work like batch jobs, rendering and CI tests.",
+ q:"A company runs nightly image-rendering jobs that can be stopped and restarted without harm. Which pricing model is MOST cost-effective?",
+ a:["Spot Instances","On-Demand Instances","Standard Reserved Instances","Dedicated Instances"],
+ w:["","On-Demand works but costs far more than Spot for interruptible work.","Reserved Instances need a 1- or 3-year commitment and are for steady use.","Dedicated Instances cost extra for single-tenant hardware."],
+ c:"interruptible = Spot (up to 90% off)"},
+{id:"aws_ri",d:4,o:"4.1",g:"aws_price",t:"Reserved Instances and Savings Plans",
+ f:"Commit to 1 or 3 years of steady usage for a large discount (up to 72%). Reserved Instances apply to a specific instance configuration. Savings Plans commit to a dollar-per-hour spend: Compute Savings Plans also cover Fargate and Lambda and any instance family or Region.",
+ q:"A company has a database server that will run 24/7 for the next three years. Which pricing option gives the biggest savings over On-Demand without risk of interruption?",
+ a:["A 3-year Reserved Instance or Savings Plan","Spot Instances","On-Demand Instances","A 1-year commitment renewed each month"],
+ w:["","Spot is cheaper but can be interrupted, which a database can't tolerate.","On-Demand is the most expensive option for steady 24/7 use.","Commitments are 1 or 3 years, not monthly; a longer term gives a bigger discount."],
+ c:"steady 24/7 for years = commit"},
+{id:"aws_savings",d:4,o:"4.1",g:"aws_price",t:"Compute Savings Plans flexibility",
+ f:"Compute Savings Plans apply automatically to EC2 usage of any family, size, OS or Region, plus Fargate and Lambda, in exchange for a committed hourly spend. EC2 Instance Savings Plans give a bigger discount but are tied to one instance family in one Region.",
+ q:"A company wants a discount on steady compute use but expects to switch instance families and move some workloads to Lambda next year. Which option fits BEST?",
+ a:["Compute Savings Plans","EC2 Instance Savings Plans","Standard Reserved Instances","Spot Instances"],
+ w:["","EC2 Instance Savings Plans are locked to one instance family in one Region and don't cover Lambda.","Standard RIs are tied to a specific instance configuration.","Spot is for interruptible work, not a discount on steady use."],
+ c:"flexible commitment incl. Lambda/Fargate"},
+{id:"aws_dedicated",d:4,o:"4.1",g:"aws_price",t:"Dedicated Hosts vs Dedicated Instances",
+ f:"Dedicated Host: a whole physical server for you, with visibility of its sockets and cores, so you can use per-socket or per-core software licenses (BYOL). Dedicated Instance: runs on hardware dedicated to your account, but you don't control or see the physical server.",
+ q:"A company must use its existing per-core software licenses and needs visibility into the physical server's cores. Which option fits?",
+ a:["Dedicated Hosts","Dedicated Instances","Spot Instances","Shared-tenancy On-Demand"],
+ w:["","Dedicated Instances isolate your hardware but don't expose sockets and cores for licensing.","Spot is a discount model for spare capacity.","Shared tenancy gives no visibility into physical cores."],
+ c:"per-core licenses + server visibility = Host"},
+{id:"aws_datatransfer",d:4,o:"4.1",g:"aws_price2",t:"Data transfer pricing",
+ f:"Data coming INTO AWS from the internet is generally free. Data going OUT to the internet is charged per GB. Transfer between Regions is charged, and between AZs is usually charged. Using CloudFront can lower the cost of delivering content.",
+ q:"Which data transfer is generally free in AWS?",
+ a:["Data transferred into AWS from the internet","Data transferred out of AWS to the internet","Data transferred between two AWS Regions","All data transfer is free"],
+ w:["","Data out to the internet is charged per GB.","Inter-Region transfer is charged.","Most outbound and inter-Region transfer costs money."],
+ c:"in = free · out = paid"},
+{id:"aws_freetier",d:4,o:"4.1",g:"aws_price2",t:"AWS Free Tier",
+ f:"Lets customers try AWS services at no charge within set limits. It includes credits and trials for new accounts and some 'always free' monthly allowances (for example, a set number of Lambda requests each month). The rules for new accounts change from time to time, so check the current Free Tier page, and set an AWS Budgets alert so you know before you go past free limits.",
+ q:"Which statement about the AWS Free Tier is TRUE?",
+ a:["It allows limited free use of AWS services, including some always-free monthly allowances","It makes every AWS service free for the first year with no limits","It is only available to customers with Enterprise Support","It applies only to the AWS Pricing Calculator"],
+ w:["","Free Tier offers always have limits, and not every service is included.","The Free Tier doesn't depend on a support plan.","The Pricing Calculator is always free; the Free Tier covers actual service usage."],
+ c:"free within limits"},
+// ---------- 4.2 Billing, budgets and cost management ----------
+{id:"aws_calc",d:4,o:"4.2",g:"aws_cost",t:"AWS Pricing Calculator",
+ f:"Estimate the cost of an AWS architecture BEFORE you build it. Free, no account needed.",
+ q:"Before migrating, a company wants an estimate of what its planned AWS setup will cost per month. Which tool fits?",
+ a:["AWS Pricing Calculator","AWS Cost Explorer","AWS Budgets","AWS Cost and Usage Report"],
+ w:["","Cost Explorer analyzes costs you've already incurred.","Budgets alerts on actual or forecast spend for resources you already use.","The Cost and Usage Report details past usage."],
+ c:"before building = Pricing Calculator"},
+{id:"aws_costexp",d:4,o:"4.2",g:"aws_cost",t:"AWS Cost Explorer",
+ f:"Visualize, understand and manage your AWS costs and usage over time with graphs and filters (by service, account, tag). Forecasts future spend from past usage and gives Savings Plans and RI recommendations.",
+ q:"A finance manager wants to see a graph of EC2 spending for each of the last 12 months, grouped by team tag. Which tool fits?",
+ a:["AWS Cost Explorer","AWS Pricing Calculator","AWS Budgets","AWS Trusted Advisor"],
+ w:["","The Pricing Calculator estimates future setups, not past spend.","Budgets sets thresholds and alerts; it isn't for exploring past trends.","Trusted Advisor recommends optimizations, not historical cost graphs."],
+ c:"graph past spend + forecast"},
+{id:"aws_budgets",d:4,o:"4.2",g:"aws_cost",t:"AWS Budgets",
+ f:"Set custom cost, usage, or reservation budgets and get alerted when actual or forecasted spend exceeds them. Budget actions can even apply restrictions automatically.",
+ q:"A company wants an email alert when its monthly AWS bill is FORECAST to exceed $5,000. Which service fits?",
+ a:["AWS Budgets","AWS Cost Explorer","AWS Pricing Calculator","AWS Artifact"],
+ w:["","Cost Explorer forecasts and graphs spend but doesn't send threshold alerts like this.","The Pricing Calculator estimates planned setups.","Artifact holds compliance reports."],
+ c:"alert at a threshold = Budgets"},
+{id:"aws_cur",d:4,o:"4.2",g:"aws_cost",t:"AWS Cost and Usage Report (CUR)",
+ f:"The most detailed billing data available: line-item cost and usage, by hour or day, delivered to S3 (now set up through AWS Data Exports). Often queried with Athena or loaded into BI tools.",
+ q:"A company's analysts need the most granular, line-item billing data possible to load into their own analytics tools. Which option fits?",
+ a:["AWS Cost and Usage Report","AWS Budgets","AWS Pricing Calculator","AWS Health Dashboard"],
+ w:["","Budgets alerts on thresholds; it doesn't export line items.","The Pricing Calculator estimates future costs.","The Health Dashboard reports service events."],
+ c:"most detailed billing data"},
+{id:"aws_consolidated",d:4,o:"4.2",g:"aws_orgbill",t:"Consolidated billing (AWS Organizations)",
+ f:"One bill for all accounts in an organization. Usage is combined across accounts for volume pricing tiers, and Reserved Instance and Savings Plans discounts can be shared between accounts. No extra cost.",
+ q:"A company has 12 AWS accounts. How can it get one bill and combine usage to reach volume discounts sooner?",
+ a:["Use consolidated billing in AWS Organizations","Open a support case each month","Tag every resource with the same tag","Use AWS Budgets in each account"],
+ w:["","Support can answer billing questions but doesn't merge accounts' bills.","Tags help track costs but don't merge bills or combine usage.","Budgets alerts on spend; it doesn't combine bills."],
+ c:"one bill + combined volume = consolidated billing"},
+{id:"aws_tags",d:4,o:"4.2",g:"aws_orgbill",t:"Cost allocation tags",
+ f:"Key-value labels (such as Project=Phoenix) on resources. Once activated as cost allocation tags in the Billing console, they let Cost Explorer and the CUR break down costs by team, project or environment.",
+ q:"A company wants to see how much each of its projects spends on AWS. What should it do FIRST?",
+ a:["Tag resources by project and activate the tags for cost allocation","Create a separate Region for each project","Buy Reserved Instances for each project","Enable AWS Shield Advanced"],
+ w:["","Regions are geographic; using them to separate projects is impractical and doesn't break down costs.","Buying RIs doesn't show who is spending what.","Shield Advanced is DDoS protection."],
+ c:"who spends what = cost allocation tags"},
+{id:"aws_computeopt",d:4,o:"4.2",g:"aws_cost",t:"AWS Compute Optimizer and Trusted Advisor cost checks",
+ f:"Compute Optimizer uses machine learning on your usage metrics to recommend the right size and type for EC2, EBS, Lambda and more. Trusted Advisor's cost checks flag idle or underused resources such as idle load balancers and unattached EBS volumes.",
+ q:"A company wants machine-learning-based recommendations for the optimal EC2 instance types based on its actual usage. Which service fits?",
+ a:["AWS Compute Optimizer","AWS Pricing Calculator","AWS Artifact","AWS Budgets"],
+ w:["","The Pricing Calculator estimates costs you plan; it doesn't analyze actual usage.","Artifact holds compliance reports.","Budgets alerts on spending."],
+ c:"rightsizing recommendations from usage"},
+// ---------- 4.3 Technical resources and Support ----------
+{id:"aws_supportplans",d:4,o:"4.3",g:"aws_support",t:"AWS Support plans (new lineup)",
+ f:"Basic (free): billing and account help, documentation, re:Post, core Trusted Advisor checks, AWS Health Dashboard. Business Support+ (from $29/month): 24/7 access to AWS experts with AI help, 30-minute target response for critical cases. Enterprise Support (from $5,000/month): designated Technical Account Manager (TAM), 15-minute response for critical issues, AWS Security Incident Response included. Unified Operations: the highest tier, 5-minute critical response.",
+ q:"A company wants a designated Technical Account Manager at the lowest-cost plan that includes one. Which plan should it choose?",
+ a:["Enterprise Support","Business Support+","Basic Support","AWS re:Post"],
+ w:["","Business Support+ gives 24/7 expert access but no designated TAM.","Basic has no technical support cases and no TAM.","re:Post is a community Q&A site, not a support plan."],
+ c:"designated TAM = Enterprise (or higher)"},
+{id:"aws_supportlegacy",d:4,o:"4.3",g:"aws_support",t:"Older support plan names you may still see",
+ f:"Until January 1, 2027, AWS also sold Developer, Business and Enterprise On-Ramp. Developer and Business are replaced by Business Support+; Enterprise On-Ramp is replaced by Enterprise Support. Older practice questions may use the old names: Developer = business-hours email help for testing; Business = 24/7 phone help and full Trusted Advisor for production; Enterprise On-Ramp = a pool of TAMs.",
+ q:"Under AWS's new support lineup, which plan replaces both the Developer and Business Support plans?",
+ a:["Business Support+","Enterprise Support","Basic Support","Unified Operations"],
+ w:["","Enterprise Support replaces Enterprise On-Ramp, not Developer and Business.","Basic is the free plan; it doesn't replace paid plans.","Unified Operations is the highest tier."],
+ c:"Developer + Business → Business Support+"},
+{id:"aws_trustedadv",d:4,o:"4.3",g:"aws_trusted",t:"AWS Trusted Advisor",
+ f:"Checks your account against AWS best practices in categories: cost optimization, performance, security, fault tolerance, service limits (quotas) and operational excellence. Basic Support gets core checks; paid plans get the full set.",
+ q:"Which service inspects an AWS account and recommends ways to save money, improve security and avoid hitting service quotas?",
+ a:["AWS Trusted Advisor","AWS Artifact","Amazon Inspector","AWS Config"],
+ w:["","Artifact provides compliance documents.","Inspector scans workloads for software vulnerabilities, not cost or quotas.","Config records and evaluates resource settings against your rules, not AWS's broad best-practice checks."],
+ c:"best-practice checks: cost, security, limits..."},
+{id:"aws_health",d:4,o:"4.3",g:"aws_trusted",t:"AWS Health Dashboard",
+ f:"Shows the status of AWS services, plus a personalized view of events affecting YOUR resources, such as scheduled maintenance or an outage in an AZ you use. Events are also available through the AWS Health API.",
+ q:"An admin wants to know whether an AWS service problem is affecting the company's own resources right now. Where should the admin look?",
+ a:["AWS Health Dashboard","Amazon CloudWatch","AWS Trusted Advisor","AWS Cost Explorer"],
+ w:["","CloudWatch shows your metrics; it doesn't report AWS-side service events.","Trusted Advisor checks best practices.","Cost Explorer shows spending."],
+ c:"AWS service events affecting you"},
+{id:"aws_resources",d:4,o:"4.3",g:"aws_help",t:"Self-service technical resources",
+ f:"AWS documentation, AWS Knowledge Center (answers to common questions), AWS re:Post (community Q&A), AWS Prescriptive Guidance (patterns and strategies), AWS whitepapers, and AWS Skill Builder training.",
+ q:"A developer has a common technical question and wants answers from AWS experts and the community at no cost. Which resource fits?",
+ a:["AWS re:Post","AWS Enterprise Support","AWS Professional Services","AWS Marketplace"],
+ w:["","Enterprise Support is a paid plan.","Professional Services is a paid consulting team.","Marketplace sells third-party software."],
+ c:"free community Q&A = re:Post"},
+{id:"aws_partners",d:4,o:"4.3",g:"aws_help",t:"AWS Partner Network, Marketplace, Professional Services",
+ f:"AWS Partner Network (APN): consulting and software partners that help customers build on AWS. AWS Marketplace: a catalog to find, buy and deploy third-party software, billed through AWS. AWS Professional Services: AWS's own consulting team for large projects.",
+ q:"A company wants to buy a third-party firewall product and have it billed on its AWS bill. Where should it look?",
+ a:["AWS Marketplace","AWS Artifact","AWS Partner Network training","AWS Knowledge Center"],
+ w:["","Artifact holds compliance documents.","The APN is a partner program, not a software store with AWS billing.","Knowledge Center has articles, not software."],
+ c:"buy third-party software via AWS = Marketplace"}
+);
+AWS.PBQ.push(
+{id:"awp-srm",d:2,o:"2.1",type:"table",t:"Shared responsibility: who does it?",
+ q:"For each task, choose who is responsible under the AWS shared responsibility model.",
+ fixed:["Task"],
+ cols:[{h:"Responsible",o:["AWS","Customer","Shared"]}],
+ rows:[
+  {fx:["Patching the guest operating system on an EC2 instance"],a:["Customer"],why:"EC2 is IaaS. You control the OS, so you patch it."},
+  {fx:["Physical security of the data centers"],a:["AWS"],why:"Facilities are part of security OF the cloud."},
+  {fx:["Patching the database engine on Amazon RDS"],a:["AWS"],why:"RDS is managed: AWS patches the engine and its OS."},
+  {fx:["Writing the bucket policy that controls who can read an S3 bucket"],a:["Customer"],why:"Access to your data is always yours to configure."},
+  {fx:["Patch management in general (infrastructure and guest systems)"],a:["Shared"],why:"A shared control: AWS patches its infrastructure, you patch your OS and apps."},
+  {fx:["Maintaining the hypervisor and host servers that run EC2"],a:["AWS"],why:"The virtualization layer is AWS's."},
+  {fx:["Choosing whether to encrypt data in an EBS volume"],a:["Customer"],why:"AWS provides encryption; turning it on is your decision."},
+  {fx:["Staff awareness and training"],a:["Shared"],why:"AWS trains its people; you train yours."}],
+ f:"Security OF the cloud (hardware, facilities, host software, managed service internals) is AWS. Security IN the cloud (data, access, guest OS, your configuration) is you. Patching, config management and training are shared."},
+
+{id:"awp-s3",d:3,o:"3.6",type:"table",t:"Pick the S3 storage class",
+ q:"Choose the MOST cost-effective S3 storage class for each dataset.",
+ fixed:["Dataset"],
+ cols:[{h:"Storage class",o:["S3 Standard","S3 Intelligent-Tiering","S3 Standard-IA","S3 One Zone-IA","S3 Glacier Instant Retrieval","S3 Glacier Deep Archive"]}],
+ rows:[
+  {fx:["Product images on a busy shopping site, read thousands of times a day"],a:["S3 Standard"],why:"Frequent access belongs in Standard: no retrieval fees."},
+  {fx:["A data lake where nobody can predict which files will be popular"],a:["S3 Intelligent-Tiering"],why:"Unknown or changing access: it moves each object to the cheapest tier automatically."},
+  {fx:["Monthly backups read only when something breaks, but needed right away then"],a:["S3 Standard-IA"],why:"Infrequent but needs fast access, and worth keeping in multiple AZs."},
+  {fx:["Thumbnails that can be regenerated from the originals if lost, accessed rarely"],a:["S3 One Zone-IA"],why:"Re-creatable and rarely read, so one AZ at a lower price is acceptable."},
+  {fx:["Medical images read about once a quarter that doctors need in milliseconds"],a:["S3 Glacier Instant Retrieval"],why:"Archive pricing with millisecond retrieval."},
+  {fx:["Records kept 7 years for compliance and almost never read; 48 hours to restore is fine"],a:["S3 Glacier Deep Archive"],why:"The cheapest storage, with retrieval within 12 to 48 hours."}],
+ f:"Match the class to how often data is read and how fast it's needed. Unknown pattern = Intelligent-Tiering. Re-creatable = One Zone. Long-term archive = Glacier."},
+
+{id:"awp-price",d:4,o:"4.1",type:"table",t:"Choose the EC2 pricing model",
+ q:"Choose the MOST cost-effective pricing model for each workload.",
+ fixed:["Workload"],
+ cols:[{h:"Pricing model",o:["On-Demand","Spot Instances","Savings Plans / Reserved Instances","Dedicated Hosts"]}],
+ rows:[
+  {fx:["A production database that runs 24/7 for the next three years"],a:["Savings Plans / Reserved Instances"],why:"Steady, predictable, long-term use earns the commitment discount."},
+  {fx:["Big data batch jobs that can stop and resume at any time"],a:["Spot Instances"],why:"Interruptible work gets up to 90% off on spare capacity."},
+  {fx:["A two-week marketing campaign with unpredictable traffic that must not be interrupted"],a:["On-Demand"],why:"Short-term and unpredictable, so no commitment, and no interruptions allowed."},
+  {fx:["Software licensed per physical CPU core that the company already owns"],a:["Dedicated Hosts"],why:"You need visibility of physical sockets and cores to use those licenses."},
+  {fx:["A developer testing a new instance type for one afternoon"],a:["On-Demand"],why:"Pay by the second for a few hours, then stop."}],
+ f:"Steady = commit. Interruptible = Spot. Short or unpredictable and must stay up = On-Demand. Licensing or compliance tied to hardware = Dedicated Hosts."},
+
+{id:"awp-watch",d:2,o:"2.2",type:"table",t:"Which service answers the question?",
+ q:"For each question a security team asks, choose the AWS service that answers it BEST.",
+ fixed:["Question"],
+ cols:[{h:"Service",o:["AWS CloudTrail","Amazon CloudWatch","AWS Config","Amazon GuardDuty","Amazon Inspector","Amazon Macie","AWS Artifact","AWS Trusted Advisor"]}],
+ rows:[
+  {fx:["Which user deleted the production database yesterday?"],a:["AWS CloudTrail"],why:"Who did what, when = API activity log."},
+  {fx:["Is CPU on the web servers above 80% right now?"],a:["Amazon CloudWatch"],why:"Metrics and alarms."},
+  {fx:["What did this security group's rules look like last Tuesday?"],a:["AWS Config"],why:"Configuration history and compliance."},
+  {fx:["Is any instance talking to a known malicious IP address?"],a:["Amazon GuardDuty"],why:"Threat detection from flow logs, DNS logs and CloudTrail."},
+  {fx:["Do our EC2 instances have unpatched software vulnerabilities?"],a:["Amazon Inspector"],why:"Automated CVE scanning."},
+  {fx:["Which S3 buckets contain credit card numbers?"],a:["Amazon Macie"],why:"Sensitive data discovery in S3."},
+  {fx:["Can we download AWS's own ISO 27001 certificate for our auditor?"],a:["AWS Artifact"],why:"AWS's compliance reports and agreements."},
+  {fx:["Are we close to any service quotas or paying for idle resources?"],a:["AWS Trusted Advisor"],why:"Best-practice checks, including service limits and cost."}],
+ f:"CloudTrail = who did it. CloudWatch = how is it performing. Config = how is it configured. GuardDuty = threats. Inspector = vulnerabilities. Macie = sensitive data. Artifact = AWS's reports."},
+
+{id:"awp-7r",d:1,o:"1.3",type:"table",t:"Match the migration strategy",
+ q:"Choose the migration strategy (one of the 7 Rs) that each plan describes.",
+ fixed:["Plan"],
+ cols:[{h:"Strategy",o:["Rehost","Replatform","Refactor","Repurchase","Retire","Retain","Relocate"]}],
+ rows:[
+  {fx:["Copy 150 servers to EC2 as-is to meet a data-center exit deadline"],a:["Rehost"],why:"Lift and shift, no changes."},
+  {fx:["Move the app to EC2 unchanged but swap its self-managed database for Amazon RDS"],a:["Replatform"],why:"A small optimization without changing the core architecture."},
+  {fx:["Rebuild the monolith as microservices on Lambda and DynamoDB"],a:["Refactor"],why:"Re-architecting with cloud-native services."},
+  {fx:["Replace the in-house CRM with a SaaS CRM product"],a:["Repurchase"],why:"Drop and shop: move to a different product."},
+  {fx:["Shut down a reporting tool nobody has opened in 18 months"],a:["Retire"],why:"Unused, so turn it off instead of migrating it."},
+  {fx:["Keep a mainframe app on-premises for now and revisit next year"],a:["Retain"],why:"Not ready or not worth moving yet."},
+  {fx:["Move VMware virtual machines to VMware Cloud on AWS without changing them"],a:["Relocate"],why:"Hypervisor-level move of VMware workloads."}],
+ f:"Rehost = as-is. Replatform = small tweaks. Refactor = rebuild. Repurchase = new product. Retire = turn off. Retain = keep. Relocate = VMware move."},
+
+{id:"awp-db",d:3,o:"3.4",type:"table",t:"Pick the database",
+ q:"Choose the AWS database service that fits each requirement BEST.",
+ fixed:["Requirement"],
+ cols:[{h:"Database",o:["Amazon RDS","Amazon Aurora","Amazon DynamoDB","Amazon ElastiCache","Amazon Redshift","Amazon Neptune","Amazon DocumentDB"]}],
+ rows:[
+  {fx:["Managed Oracle database for an existing app, no engine change"],a:["Amazon RDS"],why:"RDS supports Oracle (and SQL Server, MySQL, PostgreSQL, MariaDB, Db2)."},
+  {fx:["High-performance PostgreSQL-compatible database with storage across three AZs"],a:["Amazon Aurora"],why:"Aurora is AWS's cloud-built MySQL/PostgreSQL-compatible engine."},
+  {fx:["Serverless key-value store with millisecond reads at massive scale"],a:["Amazon DynamoDB"],why:"Serverless NoSQL key-value."},
+  {fx:["Cache hot query results in memory to cut database load"],a:["Amazon ElastiCache"],why:"In-memory caching."},
+  {fx:["Run analytics across petabytes of historical sales data"],a:["Amazon Redshift"],why:"Data warehouse for analytics."},
+  {fx:["Find fraud rings by following links between accounts, devices and payments"],a:["Amazon Neptune"],why:"Graph database for connected data."},
+  {fx:["Move a MongoDB-based app to a managed service"],a:["Amazon DocumentDB"],why:"MongoDB-compatible document database."}],
+ f:"Relational = RDS/Aurora. Key-value at scale = DynamoDB. Cache = ElastiCache. Analytics = Redshift. Graph = Neptune. MongoDB = DocumentDB."},
+
+{id:"awp-sg",d:3,o:"3.5",type:"table",t:"Security group rules for a web app",
+ q:"Configure inbound security group rules. Requirements: (1) anyone on the internet reaches the website over an encrypted connection; (2) only the admin office (198.51.100.0/24) can SSH into the web servers; (3) only the web servers can reach the MySQL database. Security groups are allow-only and deny everything else by default.",
+ fixed:["Security group","Source"],
+ cols:[{h:"Port",o:["22","80","443","3306","3389","All"]},{h:"Rule",o:["Allow","Not needed"]}],
+ rows:[
+  {fx:["web-sg","0.0.0.0/0 (internet)"],a:["443","Allow"],why:"HTTPS is TCP 443. Port 80 would be unencrypted."},
+  {fx:["web-sg","198.51.100.0/24 (admin office)"],a:["22","Allow"],why:"SSH is TCP 22, allowed from the office range only."},
+  {fx:["db-sg","web-sg (the web servers' security group)"],a:["3306","Allow"],why:"MySQL is TCP 3306. Referencing web-sg means only instances in that group can connect."},
+  {fx:["db-sg","0.0.0.0/0 (internet)"],a:["All","Not needed"],why:"No rule is needed to block it: security groups deny anything not explicitly allowed. They can't even hold deny rules."}],
+ f:"Security groups are stateful and allow-only. Open the exact port from the narrowest source, and reference another security group instead of IP ranges for tiers inside the VPC."},
+
+{id:"awp-trail",d:2,o:"2.4",type:"select",t:"CloudTrail review: what needs follow-up?",
+ hl:"Risky event",
+ q:"Review these CloudTrail events from one day. Select EVERY event that a security team should follow up on. Leave routine activity unselected.",
+ lines:[
+  {x:"08:01 role/web-app      s3:GetObject       bucket=product-images",hit:false,why:"An app role reading images is routine."},
+  {x:"08:14 root              ConsoleLogin       mfa=No  src=203.0.113.9",hit:true,why:"Root signing in at all is rare, and without MFA from an unknown IP is a red flag."},
+  {x:"08:15 root              CreateAccessKey    user=root",hit:true,why:"Root access keys should never exist."},
+  {x:"09:30 user/maria        ec2:DescribeInstances",hit:false,why:"Read-only listing by a named admin."},
+  {x:"09:41 user/temp-dev     cloudtrail:StopLogging trail=org-trail",hit:true,why:"Turning off the audit trail is a classic way to hide activity."},
+  {x:"10:05 user/temp-dev     s3:PutBucketPolicy bucket=customer-data Principal=\"*\"",hit:true,why:"A policy with Principal * can make customer data public."},
+  {x:"11:20 role/backup       rds:CreateDBSnapshot db=orders",hit:false,why:"A backup role taking a snapshot is expected."},
+  {x:"13:02 user/maria        iam:AddUserToGroup group=Developers user=sam",hit:false,why:"Normal access management by an admin."},
+  {x:"14:47 user/temp-dev     iam:AttachUserPolicy policy=AdministratorAccess user=temp-dev",hit:true,why:"A user granting itself full admin is privilege escalation."}],
+ f:"Watch for root use, root access keys, logging being disabled, public access grants, and identities raising their own permissions. GuardDuty and Security Hub can flag many of these automatically."},
+
+{id:"awp-caf",d:1,o:"1.3",type:"order",t:"AWS CAF transformation journey",
+ q:"Put the phases of a cloud transformation journey, as described by the AWS Cloud Adoption Framework, in order.",
+ items:["Envision","Align","Launch","Scale"],
+ why:["Show how the cloud will speed up business outcomes and pick transformation opportunities.","Find capability gaps across the six perspectives and plan how to close them.","Deliver pilot initiatives in production to show value.","Expand the pilots to the business scale you want."],
+ f:"Envision → Align → Launch → Scale."},
+
+{id:"awp-mig",d:1,o:"1.3",type:"order",t:"Migration phases",
+ q:"Put AWS's three phases of a large migration in order.",
+ items:["Assess","Mobilize","Migrate and modernize"],
+ why:["Build the business case: what you have, what it costs, and what you'll gain (for example, with Migration Evaluator).","Close readiness gaps: landing zone, skills, detailed migration plan, pilot migrations.","Move the workloads at scale and then optimize them on AWS."],
+ f:"Assess → Mobilize → Migrate and modernize."},
+
+{id:"awp-cost",d:4,o:"4.2",type:"table",t:"Pick the billing tool",
+ q:"Choose the tool that fits each billing need BEST.",
+ fixed:["Need"],
+ cols:[{h:"Tool",o:["AWS Pricing Calculator","AWS Cost Explorer","AWS Budgets","AWS Cost and Usage Report","Consolidated billing","Cost allocation tags"]}],
+ rows:[
+  {fx:["Estimate the monthly cost of an architecture you haven't built yet"],a:["AWS Pricing Calculator"],why:"Estimates before you build."},
+  {fx:["See a graph of last year's spend by service and forecast next quarter"],a:["AWS Cost Explorer"],why:"Visualize past spend and forecast."},
+  {fx:["Email the team when forecast spend will pass $10,000 this month"],a:["AWS Budgets"],why:"Threshold alerts on actual or forecast spend."},
+  {fx:["Load hourly line-item billing data into your own BI tool"],a:["AWS Cost and Usage Report"],why:"The most detailed billing data, delivered to S3."},
+  {fx:["Get one bill for 20 accounts and combine usage for volume discounts"],a:["Consolidated billing"],why:"An AWS Organizations feature, at no extra cost."},
+  {fx:["Break down costs by project and environment"],a:["Cost allocation tags"],why:"Tag resources, activate the tags, then filter by them."}],
+ f:"Before = Pricing Calculator. After = Cost Explorer. Alerts = Budgets. Line items = CUR. One bill = Organizations. Who spent it = tags."}
+);
+AWS.HARD.push(
+// ---------- D1 ----------
+{id:"awh_capacity",d:1,o:"1.1",g:"awh_adv",t:"Stop guessing capacity vs elasticity",
+ f:"'Stop guessing capacity' is the benefit (no up-front forecast). Elasticity is the capability that delivers it (resources follow demand automatically). When a question asks which BENEFIT, answer with the benefit's name.",
+ q:"A CFO says: 'We always bought 40% more servers than we needed, just in case.' Which AWS Cloud BENEFIT addresses this complaint MOST directly?",
+ a:["Stop guessing capacity","Elasticity","Trade fixed expense for variable expense","Benefit from massive economies of scale"],
+ w:["","Elasticity is the capability behind it, but the six advantages name this benefit 'stop guessing capacity'.","Variable expense is about paying as you go, not about how much you buy.","Economies of scale lower unit prices; the complaint is about overbuying."],
+ c:"'just in case' overbuying = stop guessing capacity"},
+{id:"awh_wa_rel",d:1,o:"1.2",g:"awh_wa",t:"Reliability vs operational excellence",
+ f:"Both pillars value automation. Reliability is about the workload recovering from failure and meeting demand. Operational excellence is about how the team runs, observes and improves operations.",
+ q:"A company's main goal is that its order system automatically recovers when an instance or an AZ fails. It also wants to stop guessing capacity. Which Well-Architected pillar is MOST relevant?",
+ a:["Reliability","Operational excellence","Performance efficiency","Cost optimization"],
+ w:["","Ops excellence covers running and improving operations, but automatic recovery from failure is the Reliability pillar.","Performance efficiency is about choosing efficient resources; it doesn't own recovery from failure.","Cost optimization is about spend."],
+ c:"recover from failure = Reliability"},
+{id:"awh_replat",d:1,o:"1.3",g:"awh_7r",t:"Replatform vs refactor",
+ f:"If the core application code and architecture stay the same and only a component is swapped for a managed equivalent, it's replatform. Refactor means changing the architecture.",
+ q:"A team moves its Java app to Elastic Beanstalk and its database to Amazon RDS. The application code is unchanged. Which strategy is this?",
+ a:["Replatform","Refactor","Rehost","Repurchase"],
+ w:["","Refactor would change the app's architecture or code; it didn't change.","Rehost would move the servers as-is onto EC2; this used managed platforms.","Repurchase means switching to a different product."],
+ c:"managed platform, same code = replatform"},
+{id:"awh_caf_gov",d:1,o:"1.3",g:"awh_caf",t:"CAF Governance vs Business perspective",
+ f:"Governance: orchestrate cloud initiatives while maximizing benefits and minimizing risks, including program management, benefits management, risk management and cloud financial management. Business: make sure cloud investments speed up business outcomes and strategy.",
+ q:"A cloud program keeps running over budget, and nobody tracks risks across projects. Which AWS CAF perspective addresses this MOST directly?",
+ a:["Governance","Business","Operations","Platform"],
+ w:["","Business ties cloud spending to strategy and outcomes; program and financial management of the initiatives is Governance.","Operations is about running services day to day.","Platform is about building the technical environment."],
+ c:"budget + risk across initiatives = Governance"},
+// ---------- D2 ----------
+{id:"awh_srm_lambda",d:2,o:"2.1",g:"awh_srm",t:"Shared responsibility for Lambda",
+ f:"With Lambda, AWS manages the servers, OS and runtime patching. The customer still owns the function code, its dependencies, and the IAM permissions the function gets.",
+ q:"A Lambda function includes an open-source library with a known vulnerability. Who must fix it?",
+ a:["The customer, by updating the library in the function code","AWS, because Lambda is serverless","AWS, by patching the Lambda runtime","Nobody, because Lambda isolates each function"],
+ w:["","Serverless moves the servers and runtime to AWS, not your code or its libraries.","AWS patches the runtime, but your bundled libraries are your code.","Isolation doesn't fix a vulnerable library inside your own function."],
+ c:"your code + your libraries = you"},
+{id:"awh_scp_admin",d:2,o:"2.2",g:"awh_orgs",t:"SCPs limit even administrators",
+ f:"An SCP sets the maximum permissions for member accounts. Even an IAM identity with AdministratorAccess can't do what the SCP denies. SCPs grant nothing on their own.",
+ q:"An SCP denies ec2:RunInstances outside us-east-1. An IAM user in a member account has the AdministratorAccess policy. What happens when the user tries to launch an instance in eu-west-1?",
+ a:["The request is denied","It succeeds, because AdministratorAccess allows everything","It succeeds, but CloudTrail logs a warning","It is queued for the management account to approve"],
+ w:["","IAM policies can't exceed the SCP's guardrail.","CloudTrail records the denied call; it doesn't let it through.","SCPs don't have an approval queue."],
+ c:"SCP deny beats admin"},
+{id:"awh_root_mfa",d:2,o:"2.3",g:"awh_iam",t:"Securing a new account",
+ f:"On a new account: turn on MFA for the root user, don't create root access keys, create an administrative identity (ideally in IAM Identity Center) for daily work, and lock root away.",
+ q:"A company just created an AWS account. What should it do FIRST to protect it?",
+ a:["Enable MFA on the root user","Create root user access keys for automation","Enable AWS Shield Advanced","Buy Reserved Instances"],
+ w:["","Root access keys are exactly what you should NOT create.","Shield Advanced is DDoS protection; it doesn't protect the account's most powerful credential.","Reserved Instances are a pricing choice."],
+ c:"first: MFA on root"},
+{id:"awh_role_cross",d:2,o:"2.3",g:"awh_iam",t:"Cross-account access with roles",
+ f:"To give users or apps in another AWS account access, create an IAM role they can assume. No passwords or long-term keys are shared, and access can be revoked by changing the role's trust policy.",
+ q:"An auditing firm's AWS account needs read-only access to a company's account. What is the MOST secure approach?",
+ a:["Create an IAM role the auditors' account can assume, with read-only permissions","Create an IAM user and email the auditors its access keys","Share the root user's credentials temporarily","Make the S3 buckets public for the audit"],
+ w:["","Emailed long-term keys can leak and must be rotated and deleted by hand.","Root should never be shared.","Public buckets expose the data to everyone, not just the auditors."],
+ c:"another account = assume a role"},
+{id:"awh_guard_insp",d:2,o:"2.4",g:"awh_detect",t:"GuardDuty vs Inspector vs Detective",
+ f:"Inspector: what weaknesses exist (vulnerabilities). GuardDuty: what suspicious activity is happening (threats). Detective: what happened around a finding (investigation and root cause).",
+ q:"GuardDuty flags an instance for unusual outbound traffic. The security team now wants to see related activity over the past weeks to understand the root cause. Which service fits NEXT?",
+ a:["Amazon Detective","Amazon Inspector","AWS Shield","Amazon Macie"],
+ w:["","Inspector finds vulnerabilities, but the team wants to investigate an existing finding.","Shield protects against DDoS.","Macie finds sensitive data in S3."],
+ c:"investigate a finding = Detective"},
+{id:"awh_nacl_state",d:2,o:"2.4",g:"awh_sg",t:"Stateless NACL return traffic",
+ f:"Network ACLs are stateless, so a reply has to be allowed by the outbound rules too (usually on ephemeral ports 1024-65535). Security groups are stateful: replies are allowed automatically.",
+ q:"A subnet's network ACL allows inbound TCP 443, and the instance's security group allows inbound 443. Users still can't load the site. Which is the MOST likely cause?",
+ a:["The network ACL doesn't allow the outbound return traffic","The security group doesn't allow outbound replies","Shield Standard is blocking HTTPS","HTTPS needs port 80 to be open too"],
+ w:["","Security groups are stateful: replies to allowed inbound traffic go out automatically.","Shield doesn't block normal HTTPS traffic.","HTTPS works on 443 alone."],
+ c:"NACL = stateless, allow the replies"},
+// ---------- D3 ----------
+{id:"awh_efs_fsx",d:3,o:"3.6",g:"awh_stor",t:"EFS vs FSx for Windows",
+ f:"EFS uses NFS for Linux. FSx for Windows File Server uses SMB and integrates with Active Directory, for Windows workloads.",
+ q:"A company's Windows servers need a shared file system that supports SMB and Active Directory permissions. Which service fits?",
+ a:["Amazon FSx for Windows File Server","Amazon EFS","Amazon EBS Multi-Attach","Amazon S3"],
+ w:["","EFS uses NFS for Linux, not SMB with Active Directory.","EBS Multi-Attach is limited and isn't a managed SMB file share.","S3 is object storage, not an SMB file share."],
+ c:"Windows + SMB + AD = FSx for Windows"},
+{id:"awh_ga_cf",d:3,o:"3.5",g:"awh_edge",t:"CloudFront vs Global Accelerator",
+ f:"CloudFront caches content at the edge (great for web, video and static files). Global Accelerator doesn't cache: it routes TCP/UDP traffic onto the AWS global network through fixed anycast IP addresses, improving performance for non-HTTP apps and giving fast regional failover.",
+ q:"A multiplayer game uses UDP and needs players worldwide to connect over the AWS network through two fixed IP addresses. Which service fits BEST?",
+ a:["AWS Global Accelerator","Amazon CloudFront","Amazon Route 53 latency routing","AWS Direct Connect"],
+ w:["","CloudFront is a cache for web content; it isn't built for UDP game traffic through fixed IPs.","Route 53 answers DNS queries; it doesn't carry traffic or give fixed anycast IPs.","Direct Connect links a data center to AWS, not players."],
+ c:"UDP / fixed IPs / no caching = Global Accelerator"},
+{id:"awh_aurora_rds",d:3,o:"3.4",g:"awh_db",t:"Aurora vs RDS engine choice",
+ f:"Aurora supports only MySQL- and PostgreSQL-compatible engines. For Oracle, SQL Server or Db2, use RDS for that engine.",
+ q:"A company wants the BEST-performing managed relational database for its SQL Server application with no engine change. Which option fits?",
+ a:["Amazon RDS for SQL Server","Amazon Aurora","Amazon DynamoDB","Amazon Redshift"],
+ w:["","Aurora doesn't run SQL Server. Using it means changing engines.","DynamoDB is NoSQL.","Redshift is a data warehouse."],
+ c:"Aurora = MySQL/PostgreSQL only"},
+{id:"awh_sqs_sns",d:3,o:"3.8",g:"awh_msg",t:"Fan-out: SNS plus SQS",
+ f:"To send one event to several systems that each process it at their own pace, publish to an SNS topic and subscribe one SQS queue per system (fan-out). SNS alone pushes; SQS alone has one stream of messages that consumers compete for.",
+ q:"Each new order must be processed by billing, shipping and analytics, each at its own pace, and no system may miss an order even if it is down for an hour. What is the BEST design?",
+ a:["Publish to an SNS topic with one SQS queue subscribed per system","Put all orders in one SQS queue that all three systems read from","Send orders directly to each system's API","Store orders in S3 and email each team"],
+ w:["","With one queue, each message goes to only ONE consumer, so the systems would split the orders.","Direct calls fail when a system is down, so it misses orders.","Email isn't a reliable integration."],
+ c:"fan-out = SNS → many SQS"},
+{id:"awh_beanstalk_cfn",d:3,o:"3.1",g:"awh_deploy",t:"Elastic Beanstalk vs CloudFormation",
+ f:"Elastic Beanstalk is for deploying an application quickly (you bring code). CloudFormation is for defining any infrastructure as code (you describe resources). Beanstalk actually uses CloudFormation behind the scenes.",
+ q:"An infrastructure team must define VPCs, IAM roles, databases and queues across 30 accounts as version-controlled code. Which service fits BEST?",
+ a:["AWS CloudFormation","AWS Elastic Beanstalk","AWS Systems Manager","Amazon Lightsail"],
+ w:["","Beanstalk deploys web apps; it isn't for defining arbitrary infrastructure like IAM roles across accounts.","Systems Manager operates existing resources.","Lightsail is simple virtual servers."],
+ c:"any infrastructure as code = CloudFormation"},
+// ---------- D4 ----------
+{id:"awh_sp_ri",d:4,o:"4.1",g:"awh_price",t:"Savings Plan vs Spot for a mixed fleet",
+ f:"Commitment discounts (Savings Plans, RIs) fit the steady baseline. Spot fits interruptible extra capacity. On-Demand covers short spikes that can't be interrupted.",
+ q:"A web fleet always needs at least 10 instances and briefly peaks at 30 each evening. The peak capacity must not be interrupted. What is the MOST cost-effective mix?",
+ a:["Savings Plan for the baseline 10, On-Demand for the evening peak","Spot for all 30 instances","Reserved Instances for all 30 instances","On-Demand for all 30 instances"],
+ w:["","Spot can be interrupted, which the scenario rules out.","Committing to 30 pays for 20 instances that sit idle most of the day.","On-Demand for the steady baseline misses the commitment discount."],
+ c:"commit the baseline, On-Demand the peak"},
+{id:"awh_budgets_ce",d:4,o:"4.2",g:"awh_cost",t:"Budgets vs Cost Explorer forecasting",
+ f:"Both can forecast, but only AWS Budgets sends alerts (and can run actions) when a threshold is crossed. Cost Explorer is for analysis.",
+ q:"A manager wants to be notified automatically when the forecast for this month passes $8,000, and to see a chart of the last six months. Which pair fits BEST?",
+ a:["AWS Budgets for the alert, Cost Explorer for the chart","Cost Explorer for both","Pricing Calculator for the alert, Budgets for the chart","Trusted Advisor for both"],
+ w:["","Cost Explorer forecasts and charts, but threshold alerts are an AWS Budgets feature.","The Pricing Calculator doesn't send alerts, and Budgets isn't a history-charting tool.","Trusted Advisor checks best practices; it doesn't alert on a custom budget."],
+ c:"alert = Budgets · analyze = Cost Explorer"},
+// ---------- Inferno ----------
+{id:"awx_dr_region",lv:2,d:3,o:"3.2",g:"awx_infra",t:"Multi-AZ vs multi-Region: what's the requirement?",
+ f:"Multi-AZ handles a data center or AZ failure, and keeps data in one Region (good for residency). Multi-Region handles a whole-Region event but crosses geography. Read which failure must be survived AND which legal constraint applies.",
+ q:"A German health company must keep patient data inside Germany and must survive the failure of a single data center. AWS has one Region in Germany. What should it do?",
+ a:["Deploy across multiple Availability Zones in the Germany Region","Replicate to a second Region in another EU country","Use one AZ and take nightly EBS snapshots","Put CloudFront in front of the application"],
+ w:["","A second Region outside Germany would break the data residency rule. Surviving one data center failure only needs multiple AZs.","One AZ is a single point of failure; restoring from snapshots means downtime and data loss.","CloudFront caches content; it doesn't make the backend survive a data center loss, and caching could place data outside Germany."],
+ c:"one data center + must stay in-country = multi-AZ"},
+{id:"awx_srm_rds",lv:2,d:2,o:"2.1",g:"awx_srm",t:"RDS: whose job is encryption?",
+ f:"RDS shifts OS and engine patching to AWS, but enabling encryption, managing database users, network access and backups' retention settings remain customer choices. 'Managed' is not 'AWS does everything'.",
+ q:"An auditor finds an unencrypted Amazon RDS database holding customer records. The team says: 'RDS is managed, so encryption is AWS's job.' Which response is MOST accurate?",
+ a:["Wrong: AWS provides encryption, but turning it on is the customer's responsibility","Right: managed services move all security to AWS","Right: AWS should have encrypted it automatically by policy","Wrong: encryption is a shared control that AWS's auditors must approve"],
+ w:["","Managed services shift infrastructure tasks, not data protection choices.","AWS offers encryption; the customer decides to use it for RDS.","Encryption of customer data isn't one of the listed shared controls, and AWS's auditors don't approve your settings."],
+ c:"AWS provides the feature, you switch it on"},
+{id:"awx_artifact_audit",lv:2,d:2,o:"2.2",g:"awx_gov",t:"Artifact vs Audit Manager vs Config",
+ f:"Artifact: AWS's reports about AWS. Audit Manager: evidence about your own AWS usage, mapped to frameworks. Config: resource configuration state and rules. Many audit questions need more than one; pick the one matching the exact ask.",
+ q:"A PCI auditor asks for two things: AWS's own PCI DSS attestation, and proof that the company's OWN resources have been continuously evaluated against PCI controls. Which pair fits BEST?",
+ a:["AWS Artifact and AWS Audit Manager","AWS Artifact and AWS Trusted Advisor","AWS Config and Amazon Inspector","AWS Audit Manager and AWS Shield"],
+ w:["","Trusted Advisor's best-practice checks aren't mapped to PCI controls as audit evidence.","Neither provides AWS's own attestation; Inspector scans for vulnerabilities.","Shield is DDoS protection and gives no attestation."],
+ c:"AWS's report = Artifact · your evidence = Audit Manager"},
+{id:"awx_spot_batch",lv:2,d:4,o:"4.1",g:"awx_price",t:"Deadline batch on Spot: when NOT to",
+ f:"Spot is cheapest for interruptible work, but if a job MUST finish by a hard deadline and can't checkpoint, interruptions are a real risk. Then a Savings Plan or On-Demand for the critical part is the safer BEST answer.",
+ q:"A 6-hour monthly payroll job cannot be checkpointed. If it is interrupted it must restart from zero, and it must finish before a legal deadline 7 hours away. Which option is BEST?",
+ a:["On-Demand Instances","Spot Instances","A 3-year Reserved Instance","Spot Instances with a larger instance type"],
+ w:["","An interruption at hour 5 would mean starting over and missing the deadline.","A 3-year commitment for 6 hours a month wastes almost the whole reservation.","A bigger Spot instance can still be interrupted."],
+ c:"can't be interrupted + rare = On-Demand"},
+{id:"awx_dx_vpn",lv:2,d:3,o:"3.5",g:"awx_net",t:"Direct Connect plus VPN",
+ f:"Direct Connect doesn't encrypt traffic by itself. When you need both a dedicated, consistent link AND encryption, run a VPN over Direct Connect (or use MACsec where supported). Site-to-Site VPN alone runs over the internet.",
+ q:"A bank needs consistent, high-throughput connectivity from its data center to AWS that avoids the public internet, AND all traffic must be encrypted. What is the BEST approach?",
+ a:["AWS Direct Connect with an encrypted VPN running over it","AWS Site-to-Site VPN over the internet only","AWS Direct Connect alone, since it's private","Amazon CloudFront with HTTPS"],
+ w:["","A VPN over the internet doesn't give consistent performance and uses the public internet.","Direct Connect is private, but it doesn't encrypt traffic by default.","CloudFront delivers content to users; it doesn't connect a data center to a VPC."],
+ c:"dedicated + encrypted = VPN over Direct Connect"},
+{id:"awx_support_tam",lv:2,d:4,o:"4.3",g:"awx_support",t:"Cheapest plan that meets the requirement",
+ f:"Read the exact requirement. A designated TAM needs Enterprise Support or higher. 24/7 access to experts for production issues is met by Business Support+. A 5-minute critical response is Unified Operations.",
+ q:"A startup needs 24/7 access to AWS engineers for production problems and wants the LOWEST-cost plan that provides it. It does not need a TAM. Which plan fits?",
+ a:["Business Support+","Enterprise Support","Unified Operations","Basic Support"],
+ w:["","Enterprise adds a designated TAM the startup doesn't need, at a much higher minimum price.","Unified Operations is the most expensive tier.","Basic doesn't include technical support cases with AWS engineers."],
+ c:"24/7 experts, no TAM, cheapest = Business Support+"}
+);
+</script>
+<script>
 // ================= THE CRUCIBLE — Hard Mode deck =================
 // Harder than the exam on purpose: scenario stems, one decisive detail, every distractor plausible.
 // Same schema as DECK. Kept OUT of DECK so normal modes, mastery and mini exams are untouched.
@@ -2830,14 +3918,33 @@ HARD.push(
 );
 
 
+const DECKSETS={sec:{DECK,PBQ,HARD},aws:AWS};
 (function(){
 "use strict";
-const DOM={1:"General Security Concepts",2:"Threats, Vulnerabilities & Mitigations",3:"Security Architecture",4:"Security Operations",5:"Security Program Management & Oversight"};
-const WT={1:.12,2:.22,3:.18,4:.28,5:.20};
+// ---------- decks: each exam has its own cards, PBQs, Crucible, domains, weights and objectives ----------
+const META={
+  sec:{name:"Security+",exam:"CompTIA Security+ · SY0-701",wave:"Wave 6",pass:"target 80%+ (your WGU pass line)",
+    foot:"Security+ SY0-701 study deck · Waves 1–6: pretest misses, confusion pairs, all five domains, PBQs and the Crucible",
+    DOM:{1:"General Security Concepts",2:"Threats, Vulnerabilities & Mitigations",3:"Security Architecture",4:"Security Operations",5:"Security Program Management & Oversight"},
+    WT:{1:.12,2:.22,3:.18,4:.28,5:.20}},
+  aws:{name:"AWS Cloud Practitioner",exam:"AWS Certified Cloud Practitioner · CLF-C02",wave:"AWS Wave 1",pass:"target 80%+ (the real exam passes at 700 of 1000)",
+    foot:"AWS Cloud Practitioner CLF-C02 study deck · AWS Wave 1: all 19 task statements, PBQs and the Crucible",
+    DOM:{1:"Cloud Concepts",2:"Security and Compliance",3:"Cloud Technology and Services",4:"Billing, Pricing, and Support"},
+    WT:{1:.24,2:.30,3:.34,4:.12},
+    OBJ:{"1.1":"Benefits of the AWS Cloud","1.2":"Design principles (Well-Architected)","1.3":"Migration benefits and strategies","1.4":"Cloud economics",
+      "2.1":"Shared responsibility model","2.2":"Security, governance and compliance","2.3":"Access management","2.4":"Security components and resources",
+      "3.1":"Deploying and operating in AWS","3.2":"Global infrastructure","3.3":"Compute services","3.4":"Database services","3.5":"Network services","3.6":"Storage services","3.7":"AI/ML and analytics services","3.8":"Other in-scope services",
+      "4.1":"Pricing models","4.2":"Billing, budgets and cost management","4.3":"Technical resources and Support"}}};
+let DKEY="sec",DECK,PBQ,HARD,DOM,WT,OBJ,DKS=[];
+const ALLCARDS=Object.values(DECKSETS).flatMap(x=>x.DECK.concat(x.HARD)), ALLPBQ=Object.values(DECKSETS).flatMap(x=>x.PBQ);
+function useDeck(k){if(!DECKSETS[k])k="sec";DKEY=k;const x=DECKSETS[k],m=META[k];DECK=x.DECK;PBQ=x.PBQ;HARD=x.HARD;DOM=m.DOM;WT=m.WT;OBJ=m.OBJ;
+  DKS=Object.keys(DOM).map(Number)}
+const bestKey=n=>DKEY==="sec"?n:DKEY+"_"+n; // Security+ keeps its original keys so existing streaks survive
+const domsByWeight=()=>DKS.slice().sort((a,b)=>WT[b]-WT[a]||a-b);
 const INT=[0,10*60e3,60*60e3,8*36e5,24*36e5,3*24*36e5,7*24*36e5]; // box 0..6
 const KEY="cobalt.v1";
-const BYID={}; DECK.concat(HARD).forEach(c=>BYID[c.id]=c);
-const GROUPS={}; DECK.concat(HARD).forEach(c=>{(GROUPS[c.g]=GROUPS[c.g]||[]).push(c.id)});
+const BYID={}; ALLCARDS.forEach(c=>BYID[c.id]=c);
+const GROUPS={}; ALLCARDS.forEach(c=>{(GROUPS[c.g]=GROUPS[c.g]||[]).push(c.id)});
 let hardOn=false, heat=1, ctick=null; const isHot=m=>m==="crucible"||m==="inferno"; const ct=()=>heat===2?60:75;
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -2845,7 +3952,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const pickRand=a=>a[Math.floor(Math.random()*a.length)];
 
 // ---------- state ----------
-function blank(){return {v:1,cards:{},pbq:{},settings:{theme:"dark",domains:[],rev:false,rate:1,gap:5,voice:""},exams:[]}}
+function blank(){return {v:1,cards:{},pbq:{},settings:{theme:"dark",deck:"sec",domains:[],rev:false,rate:1,gap:5,voice:""},exams:[]}}
 let S=blank();
 try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&p.cards) S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings||{})});}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -2856,7 +3963,7 @@ function masteryOf(ids){if(!ids.length)return 0;let t=0;ids.forEach(id=>t+=Math.
 function domainIds(d){return DECK.filter(c=>c.d===d).map(c=>c.id)}
 function domainStats(){
   const out={};
-  for(const d of [1,2,3,4,5]){const ids=domainIds(d);const m=masteryOf(ids);
+  for(const d of DKS){const ids=domainIds(d);const m=masteryOf(ids);
     out[d]={n:ids.length,seen:ids.filter(id=>cs(id).seen>0).length,m,risk:WT[d]*(1-m)}}
   return out;
 }
@@ -2875,7 +3982,7 @@ function grade(id,r){
   s.due=Date.now()+INT[s.b]; s.last=r; S.cards[id]=s; save();
   if(sess){sess.answered++; if(r==="r")sess.right++;
     if(isHot(sess.mode)){sess.streak=r==="r"?sess.streak+1:0;sess.best=Math.max(sess.best,sess.streak);
-      const bk=heat===2?"ibest":"cbest"; if(sess.best>(S.settings[bk]||0)){S.settings[bk]=sess.best;save()}}}
+      const bk=bestKey(heat===2?"ibest":"cbest"); if(sess.best>(S.settings[bk]||0)){S.settings[bk]=sess.best;save()}}}
 }
 function nextCard(){
   let P=pool(); if(sess.mode==="weak") P=P.filter(c=>isWeak(c.id));
@@ -2935,7 +4042,7 @@ const MODES={
   flip:{n:"Quick Flip",d:"Term ↔ definition. Grade yourself. Fast reps."},
   drill:{n:"Exam Drill",d:"Multiple choice only, full explanations when you miss."},
   weak:{n:"Weak Spots",d:"Only cards you've missed or hit 'No idea' on."},
-  pbq:{n:"PBQ Lab",d:"Hands-on: firewall rules, log analysis, ordering, matching. Partial credit, every item explained."},
+  pbq:{n:"PBQ Lab",d:"Hands-on: configure rules, read logs, put steps in order, match items. Partial credit, every item explained."},
   exam:{n:"Mini Exam",d:"30 timed MC, no feedback until the end. Domain breakdown."},
   audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."},
   crucible:{n:"🔥 The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong. ⏸ Pause anytime: switching apps pauses it for you."},
@@ -2944,11 +4051,12 @@ const MODES={
 function header(){
   return `<header class="top">
     <button class="iconbtn" data-act="theme">${S.settings.theme==="forest"?"⬢ Forest":S.settings.theme==="ruby"?"⬢ Ruby":S.settings.theme==="light"?"☀ Light":"⬢ Cobalt"}</button>
-    <div class="eyebrow">CompTIA Security+ · SY0-701</div>
+    <div class="eyebrow">${META[DKEY].exam}</div>
     <div class="brand"><svg class="mark" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg><h1>COBALT</h1></div>
     <div class="lbl">Cram Or Bomb, All Last-minute Training</div>
     <p class="lede">Flashcards and exam drills that learn where you're weak and push those cards harder.</p>
-    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · ${HARD.length} Crucible · Wave 6</span><span>Progress saves on this device</span></div>
+    <div class="meta">${window.__cobaltInstall?`<button class="installbtn" data-act="install">⬇ Install app</button>`:""}<span>${DECK.length} cards · ${PBQ.length} PBQs · ${HARD.length} Crucible · ${META[DKEY].wave}</span><span>Progress saves on this device</span></div>
+    <div class="chips deckpick" role="group" aria-label="Exam deck">${Object.keys(META).map(k=>`<button class="chip ${k===DKEY?"on":""}" data-act="deck" data-k="${k}">${esc(META[k].name)}</button>`).join("")}</div>
   </header>`;
 }
 function homeView(){
@@ -2956,12 +4064,12 @@ function homeView(){
   const seen=all.filter(id=>cs(id).seen>0).length; const now=Date.now();
   const dueN=all.filter(id=>{const s=cs(id);return s.seen>0&&s.due<=now}).length;
   const weakN=all.filter(isWeak).length;
-  let top=1; for(const d of [1,2,3,4,5]) if(ds[d].risk>ds[top].risk) top=d;
-  const lastEx=S.exams[S.exams.length-1];
+  let top=DKS[0]; for(const d of DKS) if(ds[d].risk>ds[top].risk) top=d;
+  const myEx=S.exams.filter(e=>(e.deck||"sec")===DKEY), lastEx=myEx[myEx.length-1];
   const chips=`<button class="chip ${S.settings.domains.length?"":"on"}" data-act="dom" data-d="0">All domains</button>`+
-    [1,2,3,4,5].map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
-  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings.cbest||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings.ibest||0}</em>`:""}</span></button>`).join("");
-  const rows=[5,4,2,3,1].map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
+    DKS.map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
+  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings[bestKey("cbest")]||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings[bestKey("ibest")]||0}</em>`:""}</span></button>`).join("");
+  const rows=domsByWeight().map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
     <div class="bar"><i style="width:${Math.round(x.m*100)}%"></i></div>
     <small>${Math.round(WT[d]*100)}% of exam · ${x.seen}/${x.n} cards seen</small><button class="linkbtn gl" data-act="guide" data-d="${d}">📖 Study guide</button></div>`}).join("");
   return header()+`
@@ -2995,7 +4103,7 @@ function homeView(){
     <p class="note">Phone and PC each keep their own progress. Export on one, paste into Import on the other to carry it over.</p>
     <div class="row"><button class="btn" data-act="export">Export progress</button><button class="btn" data-act="import">Import progress</button><button class="btn ghost" data-act="reset">Reset progress</button></div>
   </section>
-  <footer><svg class="mark sm" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg>COBALT · Security+ SY0-701 study deck · Waves 1–3: pretest misses, confusion pairs, full Domain 5, Domain 4 and Domain 2 expansions · A Forge of Fables joint</footer>`;
+  <footer><svg class="mark sm" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg>COBALT · ${META[DKEY].foot} · A Forge of Fables joint</footer>`;
 }
 function studyTop(){
   const m=MODES[sess.mode]; const pct=sess.answered?Math.round(sess.right/sess.answered*100):0;
@@ -3070,7 +4178,7 @@ function finishExam(){
     if(ok){s.b=s.b===0?2:Math.min(6,s.b+1);s.right++;s.last="r"} else {s.b=1;s.wrong++;s.last=ex.ans[k]===null?"i":"w"}
     s.due=Date.now()+INT[s.b]; S.cards[id]=s});
   const score=Math.round(right/ex.ids.length*100); ex.score=score; ex.right=right;
-  S.exams.push({t:Date.now(),score,n:ex.ids.length}); if(S.exams.length>50)S.exams.shift(); save();
+  S.exams.push({t:Date.now(),score,n:ex.ids.length,deck:DKEY}); if(S.exams.length>50)S.exams.shift(); save();
   render();
 }
 function examView(){
@@ -3081,7 +4189,7 @@ function examView(){
       return `<div class="miss-item">${tagHtml(c)}<p>${esc(c.q)}</p>${p===null?`<p class="err">Skipped / no answer</p>`:""}${breakdownHtml(c,ex.orders[k],p)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`}).join("");
     const pass=ex.score>=80;
     return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">Mini Exam · Results</div></div></div>
-     <section><div class="score" style="color:var(${pass?"--safe":"--miss"})">${ex.score}%</div><p class="note">${ex.right} of ${ex.ids.length} correct · target 80%+ (your WGU pass line)</p>
+     <section><div class="score" style="color:var(${pass?"--safe":"--miss"})">${ex.score}%</div><p class="note">${ex.right} of ${ex.ids.length} correct · ${META[DKEY].pass}</p>
      <div class="row"><button class="btn primary" data-act="start" data-m="exam">Take another</button>${misses?`<button class="btn" data-act="start" data-m="weak">Drill weak spots</button>`:""}</div></section>
      <section><div class="eyebrow">By domain</div><div>${rows}</div></section>
      ${misses?`<section><div class="eyebrow">Review your misses</div><div class="miss-list">${misses}</div></section>`:""}`;
@@ -3171,7 +4279,7 @@ function importModal(){
   m.querySelector("#cl").onclick=()=>m.remove();
   m.querySelector("#im").onclick=()=>{const msg=m.querySelector("#immsg");
     try{const p=JSON.parse(m.querySelector("#imta").value);if(!p||typeof p.cards!=="object")throw 0;
-      S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings||{})});save();document.documentElement.dataset.theme=S.settings.theme;
+      S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings||{})});save();document.documentElement.dataset.theme=S.settings.theme;useDeck(S.settings.deck);focus=null;
       msg.className="ok";msg.textContent="✓ Imported.";setTimeout(()=>{m.remove();render()},700)}
     catch(e){msg.className="err";msg.textContent="That doesn't look like COBALT progress. Paste the full export text."}};
 }
@@ -3179,7 +4287,7 @@ let resetArm=0;
 
 // ---------- PBQ lab ----------
 let pq=null;
-const PBY={}; PBQ.forEach(p=>PBY[p.id]=p);
+const PBY={}; ALLPBQ.forEach(p=>PBY[p.id]=p);
 function pbqPool(){if(focus)return PBQ.filter(p=>p.o===focus.o);const ds=S.settings.domains;return PBQ.filter(p=>!ds.length||ds.includes(p.d))}
 function startPbq(){
   const ps=S.pbq||{}; const bestOf=id=>ps[id]?ps[id].best:-1;
@@ -3229,12 +4337,12 @@ function pbqView(){
       return `<li class="${done?(ok?"ok":"no"):""}"><span class="k">${pos+1}</span><div><b>${esc(p.items[ii])}</b>${done?`<p>${ok?"✓ Right spot.":`✗ Belongs at #${ii+1}.`} ${esc(p.why[ii])}</p>`:""}</div>${done?"":`<span class="mv"><button class="btn" data-act="pq-up" data-i="${pos}" ${pos===0?"disabled":""} aria-label="Move up">↑</button><button class="btn" data-act="pq-dn" data-i="${pos}" ${pos===pq.ans.length-1?"disabled":""} aria-label="Move down">↓</button></span>`}</li>`}).join("")+`</ol>`;
   } else {
     body=`<p class="note">Tap a line to select it. Tap again to unselect.</p><div class="plog">`+p.lines.map((l,i)=>{const s=pq.ans.has(i);let cls=s?"on":"",note="";
-      if(done){if(l.hit&&s){cls="ok";note="✓ Attack line, caught."}else if(l.hit){cls="miss";note="✗ Attack line you missed."}else if(s){cls="fp";note="✗ Normal line, wrongly flagged."}else{cls="quiet";note="Normal, correctly left alone."}}
+      if(done){const HL=p.hl||"Attack line";if(l.hit&&s){cls="ok";note=`✓ ${HL}, caught.`}else if(l.hit){cls="miss";note=`✗ ${HL} you missed.`}else if(s){cls="fp";note="✗ Normal line, wrongly flagged."}else{cls="quiet";note="Normal, correctly left alone."}}
       return `<button class="pl ${cls}" data-act="pq-tog" data-i="${i}" ${done?"disabled":""}><code>${esc(l.x)}</code>${done?`<span class="pn"><b>${note}</b> ${esc(l.why||"")}</span>`:""}</button>`}).join("")+`</div>`;
   }
   let res="";
   if(done){const r=pq.res,v=r.pct===100?["good","Full marks."]:r.pct>=50?["idk","Partial credit."]:["bad","Not yet."];
-    const detail=p.type==="select"?`${r.r} of ${r.hits} attack lines caught${r.fp?`, ${r.fp} false flag${r.fp>1?"s":""}`:""}.`:`${r.r} of ${r.n} correct.`;
+    const detail=p.type==="select"?`${r.r} of ${r.hits} ${(p.hl||"Attack line").toLowerCase()}s caught${r.fp?`, ${r.fp} false flag${r.fp>1?"s":""}`:""}.`:`${r.r} of ${r.n} correct.`;
     res=`<div class="fb ${v[0]}" id="pqres"><div class="verdict">${v[1]} ${r.pct}%</div><p>${detail}</p><div class="clue"><b>Takeaway</b>${esc(p.f)}</div>${r.pct<100?guideLink(p):""}</div>`}
   const btns=done?`<div class="row2"><button class="btn" data-act="pq-retry">Try again</button><button class="btn primary" data-act="pq-next">${pq.i<n-1?"Next PBQ →":"Finish round"}</button></div>`
                  :`<button class="btn primary" data-act="pq-submit">Submit</button>`;
@@ -3242,11 +4350,12 @@ function pbqView(){
 }
 
 // ---------- study guide ----------
-const OBJ={"1.1":"Security controls","1.2":"Fundamental security concepts","1.3":"Change management","1.4":"Cryptographic solutions",
+META.sec.OBJ={"1.1":"Security controls","1.2":"Fundamental security concepts","1.3":"Change management","1.4":"Cryptographic solutions",
 "2.1":"Threat actors and motivations","2.2":"Threat vectors and attack surfaces","2.3":"Types of vulnerabilities","2.4":"Indicators of malicious activity","2.5":"Mitigation techniques",
 "3.1":"Architecture models","3.2":"Securing enterprise infrastructure","3.3":"Protecting data","3.4":"Resilience and recovery",
 "4.1":"Securing computing resources","4.2":"Asset management","4.3":"Vulnerability management","4.4":"Alerting and monitoring","4.5":"Enterprise security capabilities","4.6":"Identity and access management","4.7":"Automation and orchestration","4.8":"Incident response","4.9":"Data sources for investigations",
 "5.1":"Security governance","5.2":"Risk management","5.3":"Third-party risk","5.4":"Compliance and privacy","5.5":"Audits and assessments","5.6":"Security awareness"};
+useDeck(S.settings.deck);
 let focus=null; // {o:"1.4"} narrows every mode to one objective
 let gd={d:1,o:null,hl:null,weak:false};
 function openGuide(d,o,hl){
@@ -3258,7 +4367,7 @@ function guideLink(c,label){return `<button class="linkbtn gl" data-act="guide" 
 function guideView(){
   const d=gd.d, ids=domainIds(d), m=Math.round(masteryOf(ids)*100), wkAll=ids.filter(isWeak).length;
   const objs=Object.keys(OBJ).filter(o=>o.split(".")[0]==String(d));
-  const tabs=[1,2,3,4,5].map(x=>`<button class="chip ${x===d?"on":""}" data-act="gdom" data-d="${x}">D${x}</button>`).join("");
+  const tabs=DKS.map(x=>`<button class="chip ${x===d?"on":""}" data-act="gdom" data-d="${x}">D${x}</button>`).join("");
   const secs=objs.map(o=>{
     const allC=DECK.filter(c=>c.o===o), all=allC.map(c=>c.id), om=Math.round(masteryOf(all)*100), wk=all.filter(isWeak).length;
     let cards=gd.weak?allC.filter(c=>isWeak(c.id)):allC.slice();
@@ -3296,7 +4405,8 @@ app.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]"); if(!t)return; const a=t.dataset.act;
   if(a==="install"){const p=window.__cobaltInstall;if(p){p.prompt();p.userChoice.finally(()=>{window.__cobaltInstall=null;render()})}return}
   if(a==="theme"){const THEMES=["dark","forest","ruby","light"];S.settings.theme=THEMES[(THEMES.indexOf(S.settings.theme)+1)%THEMES.length]||"dark";document.documentElement.dataset.theme=S.settings.theme;save();render()}
-  else if(a==="dom"){const d=+t.dataset.d;let ds=S.settings.domains;if(!d)ds=[];else ds=ds.includes(d)?ds.filter(x=>x!==d):ds.concat(d);if(ds.length===5)ds=[];S.settings.domains=ds;save();render()}
+  else if(a==="dom"){const d=+t.dataset.d;let ds=S.settings.domains;if(!d)ds=[];else ds=ds.includes(d)?ds.filter(x=>x!==d):ds.concat(d);if(ds.length===DKS.length)ds=[];S.settings.domains=ds;save();render()}
+  else if(a==="deck"){const k=t.dataset.k;if(k===DKEY||!DECKSETS[k])return;S.settings.deck=k;S.settings.domains=[];focus=null;useDeck(k);save();render();window.scrollTo(0,0)}
   else if(a==="start") start(t.dataset.m);
   else if(a==="drilldom"){S.settings.domains=[+t.dataset.d];save();start("smart")}
   else if(a==="home"){focus=null;go("home")}
@@ -3329,7 +4439,7 @@ app.addEventListener("click",e=>{
   else if(a==="export") exportModal();
   else if(a==="import") importModal();
   else if(a==="reset"){
-    if(Date.now()-resetArm<4000){const th=S.settings.theme;S=blank();S.settings.theme=th;save();resetArm=0;render()}
+    if(Date.now()-resetArm<4000){const th=S.settings.theme;S=blank();S.settings.theme=th;S.settings.deck=DKEY;save();resetArm=0;render()}
     else{resetArm=Date.now();t.textContent="Tap again to wipe everything";setTimeout(()=>{if(view==="home")render()},4000)}}
 });
 app.addEventListener("change",e=>{
