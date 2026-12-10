@@ -82,6 +82,16 @@ body::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--hex-
   mask-composite:intersect}
 .hexglow{position:absolute;top:0;left:0;right:0;height:640px;z-index:-1;pointer-events:none;background:radial-gradient(820px 440px at 50% -40px,var(--glow-soft),transparent 72%);opacity:var(--glow-opacity)}
 .hexfx{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+/* Watermark (opt-in): a big faint logo fixed at the bottom right, tinted with the theme accent.
+   Turn on with <html data-cs-watermark>. It shows a hex mark by default; give it your tool's own
+   logo with an inline <svg data-cs-logo> anywhere in the page (the JS picks it up), with
+   CobaltStyle.setWatermark(svgString), or by setting --watermark:url("data:image/svg+xml,...") in CSS.
+   The logo is used as a mask, so only its shape matters: any fill colour works. */
+:root{--watermark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M50 6 88 28v44L50 94 12 72V28z'/%3E%3Cpath d='M50 24 72 37v26L50 76 28 63V37z'/%3E%3C/g%3E%3C/svg%3E");--watermark-size:460px;--watermark-opacity:.05}
+:root[data-cs-watermark] body::after{content:"";position:fixed;right:-90px;bottom:-90px;width:var(--watermark-size);height:var(--watermark-size);z-index:-1;pointer-events:none;background:var(--accent);opacity:var(--watermark-opacity);-webkit-mask:var(--watermark) center/contain no-repeat;mask:var(--watermark) center/contain no-repeat}
+:root[data-theme="light"][data-cs-watermark] body::after{opacity:calc(var(--watermark-opacity) * 1.4)}
+@media (max-width:560px){:root[data-cs-watermark] body::after{--watermark-size:300px;right:-70px;bottom:-70px}}
+svg[data-cs-logo]{display:none}
 
 /* ---------- 4. Layout ---------- */
 .wrap{max-width:760px;margin:0 auto;padding-block:max(28px,env(safe-area-inset-top,0px)) 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
@@ -255,7 +265,7 @@ textarea.mono{font:500 .78rem/1.5 var(--f-mono)}
 @media print{
   :root,:root[data-theme]{--bg:#fff;--surface:#fff;--surface2:#f1f5f9;--ink:#0d1526;--muted:#475569;--line:#cbd5e1;color-scheme:only light}
   :root:not([data-theme="forest"]):not([data-theme="ruby"]){--accent:#0047ab}
-  body::before,.hexglow,.hexfx,.no-print,[data-cs-theme]{display:none!important}
+  body::before,body::after,.hexglow,.hexfx,.no-print,[data-cs-theme]{display:none!important}
   .btn.primary{box-shadow:none}
   .reveal{opacity:1!important;transform:none!important}
   .card,.tile,.next,.steps>li,.table-wrap{break-inside:avoid}

@@ -9,6 +9,7 @@
    - Theme API: CobaltStyle.setTheme("dark"|"forest"|"ruby"|"light"), .cycleTheme(), .getTheme()
      Any element with a data-cs-theme attribute becomes a theme button (click cycles, label updates).
      The choice is remembered per site in localStorage ("cobalt-style.theme").
+   Watermark (opt-in): <html data-cs-watermark>. Logo from an inline <svg data-cs-logo> or CobaltStyle.setWatermark(svg).
    Opt-outs on <html>: data-cs-fx="off" (no canvas), data-cs-remember="off" (don't save theme).
    ===================================================================== */
 (function(){
@@ -36,7 +37,19 @@
   if(!root.getAttribute("data-theme")) root.setAttribute("data-theme","dark");
   root.classList.add("cs-js");
   addEventListener("beforeprint",function(){var r=document.querySelectorAll(".reveal");for(var i=0;i<r.length;i++)r[i].classList.add("in")});
-  window.CobaltStyle={THEMES:THEMES.slice(),setTheme:setTheme,cycleTheme:cycleTheme,getTheme:getTheme,version:"1"};
+  // Watermark: turn it on and (optionally) use this tool's own logo. svg = an SVG element or an SVG markup string.
+  function setWatermark(svg){
+    if(svg===false){root.removeAttribute("data-cs-watermark");return}
+    root.setAttribute("data-cs-watermark","");
+    if(!svg) return;
+    var txt=typeof svg==="string"?svg:new XMLSerializer().serializeToString(svg);
+    txt=txt.trim();
+    if(!/^<svg[\s>]/i.test(txt)) return;
+    if(!/xmlns=/.test(txt)) txt=txt.replace(/^<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+    txt=txt.replace(/\sdata-cs-logo(="[^"]*")?/i,"");
+    root.style.setProperty("--watermark",'url("data:image/svg+xml,'+encodeURIComponent(txt)+'")');
+  }
+  window.CobaltStyle={THEMES:THEMES.slice(),setTheme:setTheme,cycleTheme:cycleTheme,getTheme:getTheme,setWatermark:setWatermark,version:"1.1"};
 
   function onReady(fn){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fn);else fn()}
   onReady(function(){
@@ -44,6 +57,7 @@
       var b=e.target.closest&&e.target.closest("[data-cs-theme]"); if(b){e.preventDefault();cycleTheme()}
     });
     labelButtons();
+    var logo=document.querySelector("svg[data-cs-logo]"); if(logo&&root.hasAttribute("data-cs-watermark")) setWatermark(logo);
     setTimeout(function(){root.classList.add("cs-booted")},1800);
     // reveal-on-scroll for elements with .reveal
     var rv=document.querySelectorAll(".reveal");

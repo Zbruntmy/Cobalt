@@ -85,7 +85,7 @@ const TYPES={
   buttons:{n:"Buttons / links",f:[["items","One per line: Label | URL | primary (optional)","area"]]},
   divider:{n:"Divider",f:[]}
 };
-const SAMPLE={title:"Shared Responsibility",eyebrow:"AWS Cloud Practitioner · Domain 2",lede:"AWS secures the cloud itself. You secure what you put in it. The line moves depending on how much of the stack the service manages for you.",meta:"One-page explainer | 5 min read",footer:"Written in plain words for study. Built with the COBALT style kit.",theme:"dark",blocks:[
+const SAMPLE={watermark:"on",logo:"",title:"Shared Responsibility",eyebrow:"AWS Cloud Practitioner · Domain 2",lede:"AWS secures the cloud itself. You secure what you put in it. The line moves depending on how much of the stack the service manages for you.",meta:"One-page explainer | 5 min read",footer:"Written in plain words for study. Built with the COBALT style kit.",theme:"dark",blocks:[
   {type:"tiles",eyebrow:"The split",items:"AWS: security OF the cloud | Data centers, hardware, the global network, and the software that runs the services. | main\nYou: security IN the cloud | Your data, who can log in, what they can touch, and how you configure each service.",cols:"2"},
   {type:"table",eyebrow:"How the line moves",rows:"Service type | Example | You still own\nInfrastructure | EC2 | Guest OS patches, firewall rules, apps, data, IAM\nContainer / platform | RDS, Elastic Beanstalk | Network access rules, users, data, app code\nAbstracted | S3, Lambda, DynamoDB | Data, access policies, encryption choices"},
   {type:"list",eyebrow:"Always yours, on every service",items:"Your data and how it is classified\nIAM users, roles, MFA and access keys\nChoosing to turn on encryption and logging"},
@@ -93,7 +93,7 @@ const SAMPLE={title:"Shared Responsibility",eyebrow:"AWS Cloud Practitioner · D
   {type:"callout",title:"Common trap",text:"\"AWS patches the OS on my EC2 instance.\" No: on EC2 the guest OS is yours. On RDS, AWS patches the database engine.",tone:"warn"},
   {type:"clue",label:"Key clue",text:"Physical or global = AWS. Configuration, data or identity = you.",tone:"accent"}
 ]};
-const BLANK={title:"Page title",eyebrow:"Topic",lede:"One or two sentences that say what this page explains.",meta:"",footer:"",theme:"dark",blocks:[{type:"section",eyebrow:"First section",title:"",text:"Start writing here."}]};
+const BLANK={watermark:"off",logo:"",title:"Page title",eyebrow:"Topic",lede:"One or two sentences that say what this page explains.",meta:"",footer:"",theme:"dark",blocks:[{type:"section",eyebrow:"First section",title:"",text:"Start writing here."}]};
 const KEY="cobalt-builder.doc";
 let doc, sel=-1;
 try{doc=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -130,18 +130,25 @@ function renderBlock(b){
   }
   return "";
 }
+/* watermark logo: pasted SVG markup becomes a data: URI used as a CSS mask (never page markup, so it can't run anything) */
+function wmCss(d){
+  const svg=String(d.logo||"").trim();
+  if(d.watermark!=="on"||!/^<svg[\s>]/i.test(svg)) return "";
+  const x=/xmlns=/.test(svg)?svg:svg.replace(/^<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+  return `\n:root{--watermark:url("data:image/svg+xml,${encodeURIComponent(x)}")}`;
+}
 /* the whole exported page: one self-contained HTML file */
 function renderDoc(d,opts){
   opts=opts||{};
   const meta=lines(String(d.meta||"").replace(/\|/g,"\n"));
   return `<!DOCTYPE html>
-<html lang="en" data-theme="${esc(d.theme||"dark")}">
+<html lang="en" data-theme="${esc(d.theme||"dark")}"${d.watermark==="on"?" data-cs-watermark":""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(d.title||"Explainer")}</title>
 <style>
-${KIT_CSS}
+${KIT_CSS}${wmCss(d)}
 </style>
 <script>${opts.preview?"/* preview */":""}
 ${KIT_JS.replace(/<\/script/gi,"<\\/script")}
@@ -191,6 +198,8 @@ function draw(){
   ed.innerHTML=`<div class="blk"><div class="blkh"><span class="lbl">Page</span></div>
     ${field("eyebrow","Eyebrow","",null,doc.eyebrow)}${field("title","Title","",null,doc.title)}${field("lede","Lede (intro sentence)","area",null,doc.lede)}
     ${field("meta","Meta line (split items with |)","",null,doc.meta)}${field("footer","Footer","",null,doc.footer)}
+    ${field("watermark","Watermark (big faint logo, bottom right)","sel",["off","on"],doc.watermark||"off")}
+    ${doc.watermark==="on"?field("logo","Logo SVG (paste <svg>…</svg>; blank = hex mark)","area",null,doc.logo):""}
     <p class="hint">Inline formatting anywhere: **bold**, *italic*, \`code\`, [link](https://…)</p></div>`+
     doc.blocks.map((b,i)=>`<div class="blk${i===sel?" sel":""}" data-i="${i}"><div class="blkh"><span class="lbl">${i+1}. ${TYPES[b.type]?TYPES[b.type].n:b.type}</span>
       <button class="mini" data-op="up" data-i="${i}" title="Move up" aria-label="Move up">↑</button><button class="mini" data-op="down" data-i="${i}" title="Move down" aria-label="Move down">↓</button><button class="mini" data-op="dup" data-i="${i}" title="Duplicate" aria-label="Duplicate">⧉</button><button class="mini" data-op="del" data-i="${i}" title="Delete" aria-label="Delete">✕</button></div>
@@ -203,7 +212,7 @@ ed.addEventListener("input",e=>{
   const [a,b]=p.split("."); if(b===undefined) doc[a]=e.target.value; else doc.blocks[+a][b]=e.target.value;
   save(); preview();
 });
-ed.addEventListener("change",e=>{if(e.target.tagName==="SELECT"&&e.target.dataset.path){const [a,b]=e.target.dataset.path.split(".");doc.blocks[+a][b]=e.target.value;save();preview()}});
+ed.addEventListener("change",e=>{if(e.target.tagName==="SELECT"&&e.target.dataset.path){const [a,b]=e.target.dataset.path.split(".");if(b===undefined){doc[a]=e.target.value;if(a==="watermark")draw()}else doc.blocks[+a][b]=e.target.value;save();preview()}});
 ed.addEventListener("focusin",e=>{const blk=e.target.closest(".blk[data-i]");if(blk){sel=+blk.dataset.i;ed.querySelectorAll(".blk").forEach(x=>x.classList.toggle("sel",x===blk))}});
 ed.addEventListener("click",e=>{
   const op=e.target.dataset.op, i=+e.target.dataset.i;
