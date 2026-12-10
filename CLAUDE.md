@@ -17,6 +17,9 @@ It ships two ways from ONE source file:
 
 **Never update only the artifact.** Wave 5 (the Crucible) once landed in the artifact but not here, so the phone app missed it.
 
+## Style kit (`style/`)
+The app's look is also packaged as a reusable kit for Zac's other tools: `style/cobalt-style.css` + `style/cobalt-style.js`, rules in `style/COBALT-UI-GUIDE.md`, plus a showcase, an explainer template and a page builder. Edit the kit or `style/src/*.html`, then `python3 tools/build_style.py`. The app does NOT load the kit (it keeps its own copy in `src/cobalt.html`), so a look change in the app should be mirrored in the kit. The service worker only caches the app page itself, so pages under `style/` are never served from its cache.
+
 ## Data formats (in `src/cobalt.html`)
 - Decks: Security+ data is the global `DECK` / `PBQ` / `HARD`. AWS data lives in its own `<script>` block as `AWS.DECK` / `AWS.PBQ` / `AWS.HARD` (ids start `aws_`, `awp-`, `awh_`/`awx_`). `DECKSETS` lists the decks; `META` inside the engine holds each deck's name, exam, domains `DOM`, weights `WT` and objectives `OBJ`. To add a deck (e.g. ITIL): add a data block, add it to `DECKSETS`, and add its `META` entry. Card ids must be unique across ALL decks.
 - `DECK.push({...})` cards: `id` (unique), `d` domain 1–5, `o` objective "1.4", `g` confusion-pair group, `t` term, `f` definition, `q` MC question, `a[4]` options (`a[0]` is ALWAYS correct; shuffled at render), `w[4]` why each option is wrong (`w[0]` is `""`), `c` key clue.

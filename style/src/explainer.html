@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shared Responsibility · One-page explainer</title>
+<!-- COBALT STYLE KIT (inlined so this file works offline as one file) -->
+<!--@KIT-->
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <button class="iconbtn" data-cs-theme>⬢ Cobalt</button>
+    <div class="eyebrow">AWS Cloud Practitioner · Domain 2</div>
+    <h1>Shared Responsibility</h1>
+    <p class="lede">AWS secures the cloud itself. You secure what you put in it. The line moves depending on how much of the stack the service manages for you.</p>
+    <div class="meta"><span>One-page explainer</span><span>5 min read</span></div>
+  </header>
+
+  <section class="reveal">
+    <div class="eyebrow">The split</div>
+    <div class="tiles">
+      <div class="tile main"><b>AWS: security OF the cloud</b><span>Data centers, hardware, the global network, and the software that runs the services.</span></div>
+      <div class="tile"><b>You: security IN the cloud</b><span>Your data, who can log in, what they can touch, and how you configure each service.</span></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">How the line moves</div>
+    <div class="table-wrap"><table class="cs">
+      <thead><tr><th>Service type</th><th>Example</th><th>You still own</th></tr></thead>
+      <tbody>
+        <tr><td>Infrastructure</td><td>EC2</td><td>Guest OS patches, firewall rules, apps, data, IAM</td></tr>
+        <tr><td>Container / platform</td><td>RDS, Elastic Beanstalk</td><td>Network access rules, users, data, app code</td></tr>
+        <tr><td>Abstracted</td><td>S3, Lambda, DynamoDB</td><td>Data, access policies, encryption choices</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Always yours, on every service</div>
+    <ul class="ticks">
+      <li>Your data and how it is classified</li>
+      <li>IAM users, roles, MFA and access keys</li>
+      <li>Choosing to turn on encryption and logging</li>
+    </ul>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Spot it on the exam</div>
+    <ol class="steps">
+      <li><div><b>Find the layer</b><p>Is the question about hardware, the OS, the app or the data?</p></div></li>
+      <li><div><b>Ask who can touch it</b><p>If you can't log into it (a host, a hypervisor), AWS owns it.</p></div></li>
+      <li><div><b>Watch the managed services</b><p>The more AWS manages, the less you patch. Data and access are still yours.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="reveal">
+    <div class="next warn"><b>Common trap</b><p>"AWS patches the OS on my EC2 instance." No: on EC2 the guest OS is yours. On RDS, AWS patches the database engine.</p></div>
+    <div class="clue"><b>Key clue</b>Physical or global = AWS. Configuration, data or identity = you.</div>
+  </section>
+
+  <footer>Written in plain words for study. Built with the COBALT style kit.</footer>
+</main>
+</body>
+</html>
