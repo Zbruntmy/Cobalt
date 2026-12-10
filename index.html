@@ -22,6 +22,8 @@ button,select,summary,.flip,.pl{touch-action:manipulation}
 select,textarea{font-size:16px}
 .installbtn{border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px;font:500 .72rem var(--f-mono)}
 :root{
+  /* 'only light' stops Chrome/Edge auto dark mode from repainting the Light theme; the dark themes override this with color-scheme:dark */
+  color-scheme:only light;
   --bg:#f1f5f9; --surface:#ffffff; --surface2:#e2e8f0; --ink:#0d1526; --muted:#475569; --line:#cbd5e1;
   --cobalt:#0047ab; --cobalt-bright:#1E6FD9; --navy:#0B1220; --slate:#1E293B; --slate-line:#334155;
   --glow-ring:rgba(0,71,171,.35); --glow-soft:rgba(0,71,171,.35); --glow-mark:rgba(0,71,171,.30);
@@ -263,7 +265,7 @@ html[data-theme="light"] .tile::after,:root:not([data-theme]) .tile::after{backg
   .tile:hover,.tile:focus-visible,.tile:active,.btn:hover,.btn:active{transform:none!important}
   .tile:hover::after,.tile:focus-visible::after{transform:none}
 }
-/* Hex FX (Dec 10): soft accent glow behind the header (.hexglow, pure CSS) plus a viewport canvas (.hexfx) that lights hexes on the same grid as body::before: brighter inside the glow, an occasional slow pulse of 1-2 hexes, and a faint cursor glow on mouse/trackpad devices. Pulses and cursor glow are off with prefers-reduced-motion; the cursor glow is off on touch. Canvas only animates while something is lit. */
+/* Hex FX (Dec 10): soft accent glow behind the header (.hexglow, pure CSS) plus a viewport canvas (.hexfx) that lights hexes on the same grid as body::before: brighter inside the glow, an occasional slow pulse of 1-2 hexes, a slow scan line down the screen every ~13 s (so phones see the grid in the page body too), and a faint cursor glow on mouse/trackpad devices. Pulses, scan line and cursor glow are off with prefers-reduced-motion; the cursor glow is off on touch. Canvas only animates while something is lit. */
 .hexglow{position:absolute;top:0;left:0;right:0;height:640px;z-index:0;pointer-events:none;background:radial-gradient(820px 440px at 50% -40px,var(--glow-soft),transparent 72%);opacity:.6}
 html[data-theme="light"] .hexglow{opacity:.35}
 html[data-theme="ruby"] .hexglow{opacity:.8}
@@ -4514,7 +4516,7 @@ if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker
   const cv=document.querySelector(".hexfx"); if(!cv||!cv.getContext) return;
   const ctx=cv.getContext("2d"), S=18, H=62.35/4, CW=27, STRIP=560;
   const mqMotion=matchMedia("(prefers-reduced-motion: reduce)"), mqFine=matchMedia("(hover: hover) and (pointer: fine)");
-  let W=0,VH=0,dpr=1,rgb="30,111,217",boost=1,lit=null,pulses=[],mouse=null,mi=0,raf=0,nextPulse=0;
+  let W=0,VH=0,dpr=1,rgb="30,111,217",boost=1,lit=null,pulses=[],mouse=null,mi=0,raf=0,nextPulse=0,sweep=null,nextSweep=0;
   const center=(k,j)=>[k*CW,j*2*H+(k&1?H:0)];
   // how strongly the strip shows at page y (mirrors body::before's fade: full to 55%, gone by 560px)
   const stripFade=y=>y<=STRIP*.55?1:Math.max(0,1-(y-STRIP*.55)/(STRIP*.45));
@@ -4551,6 +4553,19 @@ if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker
       if(now<p.t0) continue; const t=(now-p.t0)/p.dur, a=Math.sin(Math.PI*t)**2*.42*boost*stripFade(p.y);
       if(a>.004) drawHex(p.x,p.y-sy,a,.28);
     }
+    if(sweep){ // scan line: a soft band drifts down the screen and briefly lights the hexes it passes
+      const t=(now-sweep.t0)/sweep.dur;
+      if(t>=1) sweep=null;
+      else if(t>0){
+        const B=90, by=-B+t*(VH+2*B), py=by+sy, edge=Math.sin(Math.PI*t)**.5;
+        for(let k=-1;k<=W/CW+1;k++)for(let j=Math.floor((py-B)/(2*H))-1;j<=Math.ceil((py+B)/(2*H));j++){
+          const [x,y]=center(k,j), d=Math.abs(y-py); if(d>=B) continue;
+          const n=((k*73856093)^(j*19349663))>>>0, jitter=.55+.45*((n%997)/997);
+          const f=1-d/B, a=f*f*.3*boost*edge*jitter;
+          if(a>.004) drawHex(x,y-sy,a,.18);
+        }
+      }
+    }
     if(mouse&&mi>.01){
       const R=130, px=mouse.x, py=mouse.y+sy;
       for(let k=Math.floor((px-R)/CW);k<=Math.ceil((px+R)/CW);k++)for(let j=Math.floor((py-R)/(2*H))-1;j<=Math.ceil((py+R)/(2*H));j++){
@@ -4572,16 +4587,19 @@ if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker
         }
       }
     }
+    if(!mqMotion.matches&&!document.hidden&&!sweep&&now>=nextSweep){
+      sweep={t0:now,dur:Math.max(3200,VH*5.5)}; nextSweep=now+sweep.dur+9000+Math.random()*5000;
+    }
     draw(now);
-    if(pulses.length||mouse||!mqMotion.matches) schedule();
+    if(pulses.length||mouse||sweep||!mqMotion.matches) schedule();
   }
   // idle cost: when nothing is lit, wake only for the next pulse instead of every frame
   let timer=0;
   function schedule(){
     if(raf||timer) return;
-    if(pulses.length||mouse){raf=requestAnimationFrame(tick);return}
+    if(pulses.length||mouse||sweep){raf=requestAnimationFrame(tick);return}
     if(mqMotion.matches||document.hidden) return;
-    timer=setTimeout(()=>{timer=0;raf=requestAnimationFrame(tick)},Math.max(16,nextPulse-performance.now()));
+    timer=setTimeout(()=>{timer=0;raf=requestAnimationFrame(tick)},Math.max(16,Math.min(nextPulse,nextSweep)-performance.now()));
   }
   addEventListener("pointermove",e=>{
     if(e.pointerType!=="mouse"||!mqFine.matches||mqMotion.matches) return;
@@ -4592,9 +4610,9 @@ if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker
   addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
   addEventListener("resize",resize);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)schedule()});
-  mqMotion.addEventListener&&mqMotion.addEventListener("change",()=>{pulses=[];mouse=null;mi=0;draw();schedule()});
+  mqMotion.addEventListener&&mqMotion.addEventListener("change",()=>{pulses=[];sweep=null;mouse=null;mi=0;draw();schedule()});
   new MutationObserver(()=>{readTheme();buildLit();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  readTheme(); resize(); nextPulse=performance.now()+1500; schedule();
+  readTheme(); resize(); nextPulse=performance.now()+1500; nextSweep=performance.now()+3500; schedule();
 })();
 </script>
 </body>
