@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COBALT Style Kit · Showcase</title>
+<!--@KIT-->
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <button class="iconbtn" data-cs-theme>⬢ Cobalt</button>
+    <div class="eyebrow">Style kit v1</div>
+    <h1>COBALT Style</h1>
+    <p class="lede">Every piece of the kit on one page. Click the theme button to see all four themes. Hover the tiles and buttons on a PC.</p>
+    <div class="meta"><span>cobalt-style.css</span><span>cobalt-style.js</span><span>No build step</span></div>
+    <div class="chips big"><button class="chip on">Deck A</button><button class="chip">Deck B</button><button class="chip">Deck C</button></div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Callout · .next</div>
+    <div class="next"><b>Study next: D2 · Threats</b><p>The block for "the one thing to do now". Left accent bar, display-font title, muted text.</p>
+      <div class="row"><button class="btn primary">Primary action</button><button class="btn">Secondary</button><button class="btn ghost">Ghost</button></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Stats · .stats</div>
+    <div class="stats">
+      <div><b>182</b><span>Seen / 410</span><i class="sbar"><i style="width:44%"></i></i></div>
+      <div><b>23</b><span>Due now</span><i class="sbar warn"><i style="width:13%"></i></i></div>
+      <div><b>9</b><span>Weak spots</span><i class="sbar miss"><i style="width:5%"></i></i></div>
+      <div><b>86%</b><span>Last exam</span><i class="sbar safe"><i style="width:86%"></i></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Tiles · .tiles .tile</div>
+    <div class="tiles">
+      <button class="tile main"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.6 4.6 4 4.8v12.6c3.6-.2 6.3.4 8 1.7 1.7-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.3.4-8 1.7z"/><path d="M12 6.5v12.6"/></svg>Main tile</b><span>The recommended choice. Accent border and a soft accent wash.</span></button>
+      <button class="tile"><b>Plain tile</b><span>Lifts, glows and spins its corner hex on hover.</span></button>
+      <button class="tile"><b>Another tile</b><span>Use buttons or links for tiles so keyboard focus works.</span></button>
+      <button class="tile"><b>One more</b><span>Two columns on PC, one on phones.</span></button>
+      <button class="tile hard full"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c3.6 0 6-2.4 6-5.8 0-3.6-2.6-5.6-3.6-8.7-.3-.9-1.4-1.1-1.9-.3-.8 1.3-.9 2.8-.4 4.2-1.3-.6-2.2-1.8-2.4-3.3-.1-.8-1.1-1.1-1.6-.5C6.9 8.4 6 10.9 6 13.3 6 18.3 8.4 21 12 21z"/></svg>Hard tile</b><span>The danger or challenge option. Uses the miss colour.</span></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Card · .card</div>
+    <div class="card">
+      <div class="row"><span class="pill">D1</span><span class="pill safe">Known</span><span class="pill warn">Due</span><span class="pill miss">Weak</span></div>
+      <h3>Cards hold the main content</h3>
+      <p>A corner hex marks every card. Add <code>.hover</code> to make a card react like a tile, or <code>.plain</code> to drop the hex.</p>
+      <div class="fb good"><div class="verdict">Correct</div><p>Feedback box: .fb.good / .fb.bad / .fb.idk</p></div>
+      <div class="clue"><b>Key clue</b>A left-ruled note with a small-caps label.</div>
+      <div class="bar"><i style="width:62%"></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Steps · lists · table</div>
+    <ol class="steps"><li><div><b>Numbered step</b><p>Counter in a soft accent square.</p></div></li><li><div><b>Second step</b><p>Keep each step to one idea.</p></div></li></ol>
+    <ul class="ticks"><li>Hex bullet</li><li class="safe">Good thing</li><li class="warn">Caution</li><li class="miss">Bad thing</li></ul>
+    <div class="table-wrap"><table class="cs"><thead><tr><th>Token</th><th>Use</th></tr></thead><tbody><tr><td>--accent</td><td>Brand colour, focus, primary</td></tr><tr><td>--miss</td><td>Wrong, danger, hard mode</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Forms · toggles</div>
+    <div class="row2"><div class="field"><span class="lbl">Name</span><input type="text" placeholder="Type here"></div><div class="field"><span class="lbl">Pick</span><select><option>Option one</option><option>Option two</option></select></div></div>
+    <div class="row"><button class="toggle on">Toggle on</button><button class="toggle">Toggle off</button><button class="btn safe sm">Safe</button><button class="btn warn sm">Warn</button><button class="btn miss sm">Miss</button><button class="linkbtn">Link button</button></div>
+  </section>
+
+  <footer>COBALT style kit · github.com/Zbruntmy/Cobalt/tree/main/style</footer>
+</main>
+</body>
+</html>

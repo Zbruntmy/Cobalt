@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COBALT Style Kit · Showcase</title>
+<style>
+/* =====================================================================
+   COBALT STYLE KIT v1  (cobalt-style.css)
+   The look of Zac's COBALT app, packaged for any single-page tool.
+   Pair with cobalt-style.js for the live hex effects + theme switcher.
+   Guide: style/COBALT-UI-GUIDE.md   Source: github.com/Zbruntmy/Cobalt
+   Themes: <html data-theme="dark|forest|ruby|light">  (dark = Cobalt, the default)
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap");
+
+/* ---------- 1. Theme tokens ---------- */
+:root,:root[data-theme="dark"],:root[data-theme="cobalt"]{
+  --bg:#0B1220; --surface:#111827; --surface2:#1E293B; --ink:#E2E8F0; --muted:#94A3B8; --line:#334155;
+  --accent:#1E6FD9; --accent-ink:#ffffff; --accent-soft:rgba(30,111,217,.16);
+  --glow-ring:rgba(30,111,217,.35); --glow-soft:rgba(0,71,171,.35); --glow-mark:rgba(30,111,217,.30);
+  --safe:#5fd39a; --safe-soft:rgba(95,211,154,.12); --miss:#ff7b6e; --miss-soft:rgba(255,123,110,.12);
+  --warn:#f2b544; --warn-soft:rgba(242,181,68,.13);
+  --fx-boost:1; --glow-opacity:.6;
+  color-scheme:dark;
+}
+:root[data-theme="forest"]{
+  --bg:#0A0F0C; --surface:#121A15; --surface2:#1C2B21; --ink:#E2E8F0; --muted:#94A3B8; --line:#2E4234;
+  --accent:#43A047; --accent-ink:#ffffff; --accent-soft:rgba(67,160,71,.16);
+  --glow-ring:rgba(67,160,71,.35); --glow-soft:rgba(46,125,50,.35); --glow-mark:rgba(67,160,71,.30);
+  --safe:#5fd39a; --safe-soft:rgba(95,211,154,.12); --miss:#ff7b6e; --miss-soft:rgba(255,123,110,.12);
+  --warn:#f2b544; --warn-soft:rgba(242,181,68,.13);
+  --fx-boost:1; --glow-opacity:.6;
+  color-scheme:dark;
+}
+:root[data-theme="ruby"]{
+  --bg:#120B0E; --surface:#1A1215; --surface2:#2B1C21; --ink:#E2E8F0; --muted:#94A3B8; --line:#422E35;
+  --accent:#C22E42; --accent-ink:#ffffff; --accent-soft:rgba(194,46,66,.16);
+  --glow-ring:rgba(194,46,66,.22); --glow-soft:rgba(122,18,32,.25); --glow-mark:rgba(194,46,66,.22);
+  --safe:#5fd39a; --safe-soft:rgba(95,211,154,.12); --miss:#FF9E7A; --miss-soft:rgba(255,158,122,.12);
+  --warn:#f2b544; --warn-soft:rgba(242,181,68,.13);
+  --fx-boost:1.25; --glow-opacity:.8;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f1f5f9; --surface:#ffffff; --surface2:#e2e8f0; --ink:#0d1526; --muted:#475569; --line:#cbd5e1;
+  --accent:#0047ab; --accent-ink:#ffffff; --accent-soft:rgba(0,71,171,.09);
+  --glow-ring:rgba(0,71,171,.35); --glow-soft:rgba(0,71,171,.35); --glow-mark:rgba(0,71,171,.30);
+  --safe:#1a7a4f; --safe-soft:rgba(26,122,79,.10); --miss:#c0352b; --miss-soft:rgba(192,53,43,.09);
+  --warn:#9a5c00; --warn-soft:rgba(168,100,0,.11);
+  --fx-boost:.8; --glow-opacity:.35;
+  /* "only light" stops Chrome/Edge auto dark mode from repainting Light grey. Keep it. */
+  color-scheme:only light;
+}
+:root{
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-sm:8px; --r:10px; --r-lg:12px; --r-xl:14px;
+  --hex-strip:560px;
+  --hexmask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='20' viewBox='0 0 18 20'%3E%3Cpath d='M9 1 17 5.5v9L9 19 1 14.5v-9z' fill='none' stroke='%23000'/%3E%3C/svg%3E");
+}
+
+/* ---------- 2. Base ---------- */
+*{box-sizing:border-box} html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);-webkit-tap-highlight-color:transparent;position:relative;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2.4rem,7vw,3.3rem);letter-spacing:.04em}
+h2{font-size:1.5rem} h3{font-size:1.12rem} h4{font-size:1rem}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+code,kbd,pre{font-family:var(--f-mono);font-size:.86em;font-variant-ligatures:none}
+code{background:var(--surface2);padding:1px 6px;border-radius:6px}
+pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;overflow:auto;margin:0}
+pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+/* ---------- 3. Background: honeycomb strip + header glow + FX canvas ----------
+   All three sit at z-index:-1 so page content never needs a wrapper to stay on top.
+   Keep the page background on <body> only (not <html>) or it will cover them. */
+body::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--hex-strip);z-index:-1;pointer-events:none;
+  background:var(--accent);opacity:.15;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='62.35' viewBox='0 0 54 62.35'%3E%3Cg fill='none' stroke='%23000' stroke-width='0.7'%3E%3Cpath d='M18 0 L9 15.59 L-9 15.59 L-18 0 L-9 -15.59 L9 -15.59 Z'/%3E%3Cpath d='M18 31.18 L9 46.76 L-9 46.76 L-18 31.18 L-9 15.59 L9 15.59 Z'/%3E%3Cpath d='M18 62.35 L9 77.94 L-9 77.94 L-18 62.35 L-9 46.76 L9 46.76 Z'/%3E%3Cpath d='M45 -15.59 L36 0 L18 0 L9 -15.59 L18 -31.18 L36 -31.18 Z'/%3E%3Cpath d='M45 15.59 L36 31.18 L18 31.18 L9 15.59 L18 0 L36 0 Z'/%3E%3Cpath d='M45 46.76 L36 62.35 L18 62.35 L9 46.76 L18 31.18 L36 31.18 Z'/%3E%3Cpath d='M45 77.94 L36 93.53 L18 93.53 L9 77.94 L18 62.35 L36 62.35 Z'/%3E%3Cpath d='M72 0 L63 15.59 L45 15.59 L36 0 L45 -15.59 L63 -15.59 Z'/%3E%3Cpath d='M72 31.18 L63 46.76 L45 46.76 L36 31.18 L45 15.59 L63 15.59 Z'/%3E%3Cpath d='M72 62.35 L63 77.94 L45 77.94 L36 62.35 L45 46.76 L63 46.76 Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/54px 62.35px repeat,linear-gradient(#000 0,rgba(0,0,0,.5) 50%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='62.35' viewBox='0 0 54 62.35'%3E%3Cg fill='none' stroke='%23000' stroke-width='0.7'%3E%3Cpath d='M18 0 L9 15.59 L-9 15.59 L-18 0 L-9 -15.59 L9 -15.59 Z'/%3E%3Cpath d='M18 31.18 L9 46.76 L-9 46.76 L-18 31.18 L-9 15.59 L9 15.59 Z'/%3E%3Cpath d='M18 62.35 L9 77.94 L-9 77.94 L-18 62.35 L-9 46.76 L9 46.76 Z'/%3E%3Cpath d='M45 -15.59 L36 0 L18 0 L9 -15.59 L18 -31.18 L36 -31.18 Z'/%3E%3Cpath d='M45 15.59 L36 31.18 L18 31.18 L9 15.59 L18 0 L36 0 Z'/%3E%3Cpath d='M45 46.76 L36 62.35 L18 62.35 L9 46.76 L18 31.18 L36 31.18 Z'/%3E%3Cpath d='M45 77.94 L36 93.53 L18 93.53 L9 77.94 L18 62.35 L36 62.35 Z'/%3E%3Cpath d='M72 0 L63 15.59 L45 15.59 L36 0 L45 -15.59 L63 -15.59 Z'/%3E%3Cpath d='M72 31.18 L63 46.76 L45 46.76 L36 31.18 L45 15.59 L63 15.59 Z'/%3E%3Cpath d='M72 62.35 L63 77.94 L45 77.94 L36 62.35 L45 46.76 L63 46.76 Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/54px 62.35px repeat,linear-gradient(#000 0,rgba(0,0,0,.5) 50%,transparent 100%);
+  mask-composite:intersect}
+.hexglow{position:absolute;top:0;left:0;right:0;height:640px;z-index:-1;pointer-events:none;background:radial-gradient(820px 440px at 50% -40px,var(--glow-soft),transparent 72%);opacity:var(--glow-opacity)}
+.hexfx{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+
+/* ---------- 4. Layout ---------- */
+.wrap{max-width:760px;margin:0 auto;padding-block:max(28px,env(safe-area-inset-top,0px)) 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+.wrap.wide{max-width:1080px}
+section{display:grid;gap:14px}
+.wrap>*,section>*,.stack>*,.row2>*,.row3>*,.row4>*,.tiles>*,.card>*{min-width:0} /* grid children may shrink: wide code or tables scroll instead of widening the page */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row2,.row3,.row4{display:grid;gap:10px}
+.row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stack{display:grid;gap:10px}
+
+/* ---------- 5. Type helpers ---------- */
+.eyebrow{font:500 .72rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 72%,var(--ink))}
+.lbl{font:500 .7rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:60ch;font-size:1.02rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 .76rem var(--f-mono);color:var(--muted)}
+.note{font-size:.88rem;color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+.t-safe{color:var(--safe)} .t-miss{color:var(--miss)} .t-warn{color:var(--warn)} .t-accent{color:var(--accent)} .t-muted{color:var(--muted)}
+
+/* ---------- 6. Header ---------- */
+header.top{display:grid;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:22px;position:relative}
+header.top .iconbtn{position:absolute;top:0;right:0}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:clamp(48px,11vw,64px);height:auto;color:var(--accent);flex:none;filter:drop-shadow(0 0 14px var(--glow-mark))}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:14px;flex-wrap:wrap}
+footer{font:500 .74rem var(--f-mono);color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+/* ---------- 7. Buttons, chips, toggles ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);padding:12px 16px;font-weight:600;min-height:48px;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px var(--glow-ring),0 10px 28px var(--glow-soft)}
+.btn.ghost{background:transparent}
+.btn.safe{background:var(--safe-soft);border-color:transparent;color:var(--safe)}
+.btn.miss{background:var(--miss-soft);border-color:transparent;color:var(--miss)}
+.btn.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:default}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;padding:8px 0;justify-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font:500 .76rem var(--f-mono);color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips.big .chip{font-size:.84rem;padding:8px 16px;font-weight:600;color:var(--ink);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.chips.big .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px var(--glow-ring),0 6px 18px var(--glow-soft)}
+.toggle,.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:500 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toggle.on{color:var(--accent);border-color:var(--accent)}
+.pill{display:inline-block;font:600 .62rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.safe{background:var(--safe-soft);color:var(--safe)} .pill.miss{background:var(--miss-soft);color:var(--miss)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* ---------- 8. Surfaces: card, tile, stat, callouts ---------- */
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 20px;display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;display:grid;gap:4px;text-align:left;align-content:start;color:var(--ink);text-decoration:none}
+.tile b{font-family:var(--f-display);font-size:1.18rem;color:var(--accent)}
+.tile span{font-size:.88rem;color:var(--muted)}
+.tile.main{background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft));border-color:var(--accent)}
+.tile.hard{background-color:var(--surface);background-image:linear-gradient(var(--miss-soft),var(--miss-soft));border-color:var(--miss)}
+.tile.hard b{color:var(--miss)}
+.tile.full{grid-column:1/-1}
+/* corner hex: a masked ::after so it takes the theme colour and can rotate on hover */
+.card::after,.tile::after,.stat::after,.stats>div::after{content:"";position:absolute;top:10px;right:10px;width:16px;height:18px;background:var(--accent);opacity:.5;pointer-events:none;-webkit-mask:var(--hexmask) center/100% 100% no-repeat;mask:var(--hexmask) center/100% 100% no-repeat;transform-origin:center;transition:transform .3s ease,opacity .3s ease}
+.tile.hard::after{background:var(--miss)}
+.card.plain::after,.tile.plain::after{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat,.stats>div{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:2px;align-content:start}
+.stat b,.stats>div>b{font:700 1.5rem var(--f-display)}
+.stat span,.stats>div>span{font:500 .66rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sbar{display:block;height:4px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:6px}
+.sbar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .5s ease}
+.sbar.warn>i{background:var(--warn)} .sbar.miss>i{background:var(--miss)} .sbar.safe>i{background:var(--safe)}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.next{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:16px 18px;display:grid;gap:10px}
+.next b{font-family:var(--f-display);font-size:1.35rem}
+.next p{color:var(--muted);font-size:.92rem}
+.next.safe{border-left-color:var(--safe)} .next.miss{border-left-color:var(--miss)} .next.warn{border-left-color:var(--warn)}
+.clue{border-left:3px solid var(--accent);padding:4px 0 4px 12px;font-size:.92rem}
+.clue b{font:500 .7rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:block}
+.clue.safe{border-color:var(--safe)} .clue.safe b{color:var(--safe)}
+.clue.miss{border-color:var(--miss)} .clue.miss b{color:var(--miss)}
+.clue.warn{border-color:var(--warn)} .clue.warn b{color:var(--warn)}
+.fb{display:grid;gap:10px;border-radius:var(--r-lg);padding:14px 16px;background:var(--accent-soft)}
+.fb.good{background:var(--safe-soft)} .fb.bad{background:var(--miss-soft)} .fb.idk{background:var(--warn-soft)}
+.fb .verdict{font:700 1.2rem var(--f-display)}
+.fb.good .verdict{color:var(--safe)} .fb.bad .verdict{color:var(--miss)} .fb.idk .verdict{color:var(--warn)}
+
+/* ---------- 9. Lists, steps, tables ---------- */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
+.steps>li{counter-increment:st;display:grid;grid-template-columns:1.9rem minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+.steps>li::before{content:counter(st);font:600 .8rem var(--f-mono);width:1.9rem;height:1.9rem;border-radius:6px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.steps>li b{font-family:var(--f-display);font-size:1.05rem}
+.steps>li p{font-size:.92rem;color:var(--muted)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ticks>li{padding-left:1.5em;position:relative}
+.ticks>li::before{content:"";position:absolute;left:0;top:.42em;width:.75em;height:.85em;background:var(--accent);-webkit-mask:var(--hexmask) center/100% 100% no-repeat;mask:var(--hexmask) center/100% 100% no-repeat}
+.ticks>li.miss::before{background:var(--miss)} .ticks>li.safe::before{background:var(--safe)} .ticks>li.warn::before{background:var(--warn)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+table.cs{width:100%;border-collapse:collapse;font-size:.92rem}
+table.cs th{font:500 .68rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface2)}
+table.cs td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cs tr:last-child td{border-bottom:0}
+table.cs td:first-child{font-weight:600}
+.kbd,kbd{font:500 .72rem var(--f-mono);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface)}
+details{font-size:.9rem}
+details>summary{cursor:pointer;color:var(--muted);font:500 .74rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+details[open]>summary{margin-bottom:8px}
+
+/* ---------- 10. Forms + modal ---------- */
+input[type=text],input[type=search],input[type=number],input[type=email],input[type=url],input:not([type]),select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+textarea{min-height:120px;resize:vertical}
+textarea.mono{font:500 .78rem/1.5 var(--f-mono)}
+.field{display:grid;gap:4px}
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;max-width:560px;width:100%;display:grid;gap:12px}
+.ok{color:var(--safe);font-weight:600;font-size:.9rem}
+.err{color:var(--miss);font-weight:600;font-size:.9rem}
+
+/* ---------- 11. Line icons (stroke = currentColor) ---------- */
+.ic{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 12. Hover + focus polish ---------- */
+.tile,.btn,.chip,.card.hover{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile:focus-visible,.btn:focus-visible,.chip:focus-visible,.iconbtn:focus-visible,.toggle:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile:focus-visible{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tile:focus-visible::after{transform:rotate(60deg);opacity:1}
+.tile.hard:focus-visible{border-color:var(--miss);box-shadow:0 6px 18px color-mix(in srgb,var(--miss) 25%,transparent);outline-color:var(--miss)}
+@media (hover:hover){
+  .tile:hover,.card.hover:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 25%,transparent)}
+  .tile:hover::after,.card.hover:hover::after{transform:rotate(60deg);opacity:1}
+  .tile.hard:hover{border-color:var(--miss);box-shadow:0 6px 18px color-mix(in srgb,var(--miss) 25%,transparent)}
+  .btn:not(:disabled):hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn.primary:not(:disabled):hover{box-shadow:0 0 0 1px var(--glow-ring),0 12px 32px var(--glow-soft)}
+  .btn.safe:not(:disabled):hover{border-color:var(--safe)} .btn.miss:not(:disabled):hover{border-color:var(--miss)} .btn.warn:not(:disabled):hover{border-color:var(--warn)}
+  .chip:hover,.toggle:hover,.iconbtn:hover{border-color:var(--accent)}
+}
+.tile:active{transform:translateY(-1px)}
+.btn:not(:disabled):active{transform:translateY(0) scale(.98)}
+
+/* ---------- 13. Motion (only when the user allows it) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.cs-booted) .mark{animation:cs-markin 1.6s ease-out}
+  .vin{animation:cs-vin .24s ease-out}
+  .slidein{animation:cs-slidein .24s ease-out}
+  /* .reveal only hides when the kit JS is running (html.cs-js), so content never goes missing without it */
+  .cs-js .reveal{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+  .cs-js .reveal.in{opacity:1;transform:none}
+  .flash-ok{animation:cs-okflash .7s ease-out}
+  .flash-no{animation:cs-noflash .55s ease-out}
+}
+@keyframes cs-markin{0%{opacity:0;transform:scale(.86);filter:drop-shadow(0 0 0 var(--glow-mark))}35%{opacity:1;transform:none;filter:drop-shadow(0 0 26px var(--accent))}100%{filter:drop-shadow(0 0 14px var(--glow-mark))}}
+@keyframes cs-vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cs-slidein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes cs-okflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--safe) 70%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes cs-noflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--miss) 70%,transparent);transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{box-shadow:0 0 0 10px transparent;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .tile,.btn,.chip,.tile::after,.card.hover{transition:border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+  .tile:hover,.tile:focus-visible,.tile:active,.btn:hover,.btn:active,.card.hover:hover{transform:none!important}
+  .tile:hover::after,.tile:focus-visible::after,.card.hover:hover::after{transform:none}
+}
+
+/* ---------- 14. Small screens + print ---------- */
+@media (max-width:560px){
+  .tiles,.tiles.three,.row2,.row3{grid-template-columns:1fr}
+  .stats,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header.top .iconbtn{position:static;justify-self:start}
+  .card{padding:18px 14px}
+}
+@media print{
+  :root,:root[data-theme]{--bg:#fff;--surface:#fff;--surface2:#f1f5f9;--ink:#0d1526;--muted:#475569;--line:#cbd5e1;color-scheme:only light}
+  :root:not([data-theme="forest"]):not([data-theme="ruby"]){--accent:#0047ab}
+  body::before,.hexglow,.hexfx,.no-print,[data-cs-theme]{display:none!important}
+  .btn.primary{box-shadow:none}
+  .reveal{opacity:1!important;transform:none!important}
+  .card,.tile,.next,.steps>li,.table-wrap{break-inside:avoid}
+  .wrap{padding:0;max-width:none}
+}
+</style>
+<script>
+/* =====================================================================
+   COBALT STYLE KIT v1  (cobalt-style.js)
+   Live hex effects + theme switcher for pages that use cobalt-style.css.
+   - Adds the header glow (.hexglow) and an effects canvas (.hexfx) if the page lacks them.
+   - Lights hexes on the same grid as the CSS honeycomb: brighter under the glow,
+     an occasional slow pulse, a scan line every ~13 s, and a faint cursor glow.
+   - Pulses, scan line and cursor glow turn off with prefers-reduced-motion;
+     the cursor glow is mouse/trackpad only. The canvas sleeps when nothing is lit.
+   - Theme API: CobaltStyle.setTheme("dark"|"forest"|"ruby"|"light"), .cycleTheme(), .getTheme()
+     Any element with a data-cs-theme attribute becomes a theme button (click cycles, label updates).
+     The choice is remembered per site in localStorage ("cobalt-style.theme").
+   Opt-outs on <html>: data-cs-fx="off" (no canvas), data-cs-remember="off" (don't save theme).
+   ===================================================================== */
+(function(){
+  "use strict";
+  var THEMES=["dark","forest","ruby","light"];
+  var NAMES={dark:"⬢ Cobalt",forest:"⬢ Forest",ruby:"⬢ Ruby",light:"☀ Light"};
+  var KEY="cobalt-style.theme", root=document.documentElement;
+  function remember(){return root.getAttribute("data-cs-remember")!=="off"}
+  function getTheme(){var t=root.getAttribute("data-theme");return THEMES.indexOf(t)>=0?t:(t==="cobalt"?"dark":"dark")}
+  function labelButtons(){
+    var t=getTheme(), els=document.querySelectorAll("[data-cs-theme]");
+    for(var i=0;i<els.length;i++){els[i].textContent=NAMES[t];els[i].setAttribute("aria-label","Theme: "+NAMES[t].slice(2)+". Click to change.")}
+  }
+  function setTheme(t){
+    if(THEMES.indexOf(t)<0) t="dark";
+    root.setAttribute("data-theme",t);
+    if(remember()) try{localStorage.setItem(KEY,t)}catch(e){}
+    labelButtons();
+    try{document.dispatchEvent(new CustomEvent("cobalt-theme",{detail:{theme:t}}))}catch(e){}
+    return t;
+  }
+  function cycleTheme(){return setTheme(THEMES[(THEMES.indexOf(getTheme())+1)%THEMES.length])}
+  // restore a saved theme before first paint as far as possible (script in <head> is best)
+  if(remember()){try{var saved=localStorage.getItem(KEY);if(saved&&THEMES.indexOf(saved)>=0)root.setAttribute("data-theme",saved)}catch(e){}}
+  if(!root.getAttribute("data-theme")) root.setAttribute("data-theme","dark");
+  root.classList.add("cs-js");
+  addEventListener("beforeprint",function(){var r=document.querySelectorAll(".reveal");for(var i=0;i<r.length;i++)r[i].classList.add("in")});
+  window.CobaltStyle={THEMES:THEMES.slice(),setTheme:setTheme,cycleTheme:cycleTheme,getTheme:getTheme,version:"1"};
+
+  function onReady(fn){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fn);else fn()}
+  onReady(function(){
+    document.addEventListener("click",function(e){
+      var b=e.target.closest&&e.target.closest("[data-cs-theme]"); if(b){e.preventDefault();cycleTheme()}
+    });
+    labelButtons();
+    setTimeout(function(){root.classList.add("cs-booted")},1800);
+    // reveal-on-scroll for elements with .reveal
+    var rv=document.querySelectorAll(".reveal");
+    if(rv.length){
+      if("IntersectionObserver" in window){
+        var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px"});
+        rv.forEach(function(el){io.observe(el)});
+      } else rv.forEach(function(el){el.classList.add("in")});
+    }
+    if(root.getAttribute("data-cs-fx")==="off") return;
+    if(!document.querySelector(".hexglow")){var g=document.createElement("div");g.className="hexglow";g.setAttribute("aria-hidden","true");document.body.insertBefore(g,document.body.firstChild)}
+    var cv=document.querySelector("canvas.hexfx");
+    if(!cv){cv=document.createElement("canvas");cv.className="hexfx";cv.setAttribute("aria-hidden","true");document.body.insertBefore(cv,document.body.firstChild)}
+    if(cv.getContext) hexFX(cv);
+  });
+
+  /* Grid matches the CSS honeycomb: flat-top hexes, side 18, columns 27px apart, odd columns shifted half a hex. */
+  function hexFX(cv){
+    var ctx=cv.getContext("2d"), S=18, H=62.35/4, CW=27, STRIP=560;
+    var mqMotion=matchMedia("(prefers-reduced-motion: reduce)"), mqFine=matchMedia("(hover: hover) and (pointer: fine)");
+    var W=0,VH=0,dpr=1,rgb="30,111,217",boost=1,lit=null,pulses=[],mouse=null,mi=0,raf=0,nextPulse=0,sweep=null,nextSweep=0,timer=0;
+    function center(k,j){return [k*CW,j*2*H+(k&1?H:0)]}
+    function stripFade(y){return y<=STRIP*.55?1:Math.max(0,1-(y-STRIP*.55)/(STRIP*.45))}
+    function hexPath(c,x,y){c.moveTo(x+S,y);c.lineTo(x+S/2,y+H);c.lineTo(x-S/2,y+H);c.lineTo(x-S,y);c.lineTo(x-S/2,y-H);c.lineTo(x+S/2,y-H);c.closePath()}
+    function readTheme(){
+      var cs=getComputedStyle(root);
+      var hex=(cs.getPropertyValue("--accent").trim()||"#1E6FD9").replace("#","");
+      var n=parseInt(hex.length===3?hex.replace(/./g,"$&$&"):hex,16); rgb=[(n>>16)&255,(n>>8)&255,n&255].join(",");
+      boost=parseFloat(cs.getPropertyValue("--fx-boost"))||1;
+    }
+    function buildLit(){
+      lit=document.createElement("canvas"); lit.width=Math.ceil(W*dpr); lit.height=Math.ceil(STRIP*dpr);
+      var c=lit.getContext("2d"); c.scale(dpr,dpr); c.lineWidth=.8;
+      for(var k=-1;k<=W/CW+1;k++)for(var j=-1;j<=STRIP/(2*H)+1;j++){
+        var p=center(k,j), dx=(p[0]-W/2)/430, dy=(p[1]+40)/400, f=1-dx*dx-dy*dy; if(f<=0) continue;
+        c.beginPath();hexPath(c,p[0],p[1]);c.strokeStyle="rgba("+rgb+","+(.16*f*f*boost).toFixed(3)+")";c.stroke();
+      }
+    }
+    function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;VH=innerHeight;cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(VH*dpr);buildLit();draw()}
+    function drawHex(x,y,a,fill){
+      ctx.beginPath();hexPath(ctx,x,y);
+      if(fill){ctx.fillStyle="rgba("+rgb+","+(a*fill).toFixed(3)+")";ctx.fill()}
+      ctx.strokeStyle="rgba("+rgb+","+a.toFixed(3)+")";ctx.stroke();
+    }
+    function draw(now){
+      now=now||performance.now(); var sy=scrollY, k, j, p, d, f, a;
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,VH); ctx.lineWidth=.9;
+      if(sy<STRIP&&lit) ctx.drawImage(lit,0,-sy,W,STRIP);
+      pulses=pulses.filter(function(q){return now-q.t0<q.dur});
+      pulses.forEach(function(q){
+        if(now<q.t0) return; var t=(now-q.t0)/q.dur, al=Math.pow(Math.sin(Math.PI*t),2)*.42*boost*stripFade(q.y);
+        if(al>.004) drawHex(q.x,q.y-sy,al,.28);
+      });
+      if(sweep){
+        var t=(now-sweep.t0)/sweep.dur;
+        if(t>=1) sweep=null;
+        else if(t>0){
+          var B=90, by=-B+t*(VH+2*B), py=by+sy, edge=Math.pow(Math.sin(Math.PI*t),.5);
+          for(k=-1;k<=W/CW+1;k++)for(j=Math.floor((py-B)/(2*H))-1;j<=Math.ceil((py+B)/(2*H));j++){
+            p=center(k,j); d=Math.abs(p[1]-py); if(d>=B) continue;
+            var n=((k*73856093)^(j*19349663))>>>0, jitter=.55+.45*((n%997)/997);
+            f=1-d/B; a=f*f*.3*boost*edge*jitter;
+            if(a>.004) drawHex(p[0],p[1]-sy,a,.18);
+          }
+        }
+      }
+      if(mouse&&mi>.01){
+        var R=130, mx=mouse.x, my=mouse.y+sy;
+        for(k=Math.floor((mx-R)/CW);k<=Math.ceil((mx+R)/CW);k++)for(j=Math.floor((my-R)/(2*H))-1;j<=Math.ceil((my+R)/(2*H));j++){
+          p=center(k,j); d=Math.hypot(p[0]-mx,p[1]-my); if(d>=R) continue;
+          f=1-d/R; a=f*f*.34*boost*mi*(.55+.45*stripFade(p[1]));
+          if(a>.004) drawHex(p[0],p[1]-sy,a,.22);
+        }
+      }
+    }
+    function tick(now){
+      raf=0;
+      if(mouse){mi+=((mouse.on?1:0)-mi)*.12; if(!mouse.on&&mi<.01){mi=0;mouse=null}}
+      if(!mqMotion.matches&&!document.hidden&&now>=nextPulse){
+        nextPulse=now+2600+Math.random()*3400;
+        if(scrollY<STRIP*.8){
+          for(var i=0,n=Math.random()<.35?2:1;i<n;i++){
+            var p=center(Math.floor(Math.random()*(W/CW)),Math.floor(Math.random()*((Math.min(STRIP*.75,scrollY+VH))/(2*H))));
+            if(p[1]<scrollY) continue; pulses.push({x:p[0],y:p[1],t0:now+i*450,dur:2600+Math.random()*1200});
+          }
+        }
+      }
+      if(!mqMotion.matches&&!document.hidden&&!sweep&&now>=nextSweep){
+        sweep={t0:now,dur:Math.max(3200,VH*5.5)}; nextSweep=now+sweep.dur+9000+Math.random()*5000;
+      }
+      draw(now);
+      if(pulses.length||mouse||sweep||!mqMotion.matches) schedule();
+    }
+    function schedule(){
+      if(raf||timer) return;
+      if(pulses.length||mouse||sweep){raf=requestAnimationFrame(tick);return}
+      if(mqMotion.matches||document.hidden) return;
+      timer=setTimeout(function(){timer=0;raf=requestAnimationFrame(tick)},Math.max(16,Math.min(nextPulse,nextSweep)-performance.now()));
+    }
+    addEventListener("pointermove",function(e){
+      if(e.pointerType!=="mouse"||!mqFine.matches||mqMotion.matches) return;
+      mouse={x:e.clientX,y:e.clientY,on:true}; schedule();
+    },{passive:true});
+    root.addEventListener("mouseleave",function(){if(mouse){mouse.on=false;schedule()}});
+    addEventListener("blur",function(){if(mouse){mouse.on=false;schedule()}});
+    addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+    addEventListener("resize",resize);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)schedule()});
+    if(mqMotion.addEventListener) mqMotion.addEventListener("change",function(){pulses=[];sweep=null;mouse=null;mi=0;draw();schedule()});
+    new MutationObserver(function(){readTheme();buildLit();draw()}).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+    readTheme(); resize(); nextPulse=performance.now()+1500; nextSweep=performance.now()+3500; schedule();
+  }
+})();
+</script>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <button class="iconbtn" data-cs-theme>⬢ Cobalt</button>
+    <div class="eyebrow">Style kit v1</div>
+    <h1>COBALT Style</h1>
+    <p class="lede">Every piece of the kit on one page. Click the theme button to see all four themes. Hover the tiles and buttons on a PC.</p>
+    <div class="meta"><span>cobalt-style.css</span><span>cobalt-style.js</span><span>No build step</span></div>
+    <div class="chips big"><button class="chip on">Deck A</button><button class="chip">Deck B</button><button class="chip">Deck C</button></div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Callout · .next</div>
+    <div class="next"><b>Study next: D2 · Threats</b><p>The block for "the one thing to do now". Left accent bar, display-font title, muted text.</p>
+      <div class="row"><button class="btn primary">Primary action</button><button class="btn">Secondary</button><button class="btn ghost">Ghost</button></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Stats · .stats</div>
+    <div class="stats">
+      <div><b>182</b><span>Seen / 410</span><i class="sbar"><i style="width:44%"></i></i></div>
+      <div><b>23</b><span>Due now</span><i class="sbar warn"><i style="width:13%"></i></i></div>
+      <div><b>9</b><span>Weak spots</span><i class="sbar miss"><i style="width:5%"></i></i></div>
+      <div><b>86%</b><span>Last exam</span><i class="sbar safe"><i style="width:86%"></i></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Tiles · .tiles .tile</div>
+    <div class="tiles">
+      <button class="tile main"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.6 4.6 4 4.8v12.6c3.6-.2 6.3.4 8 1.7 1.7-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.3.4-8 1.7z"/><path d="M12 6.5v12.6"/></svg>Main tile</b><span>The recommended choice. Accent border and a soft accent wash.</span></button>
+      <button class="tile"><b>Plain tile</b><span>Lifts, glows and spins its corner hex on hover.</span></button>
+      <button class="tile"><b>Another tile</b><span>Use buttons or links for tiles so keyboard focus works.</span></button>
+      <button class="tile"><b>One more</b><span>Two columns on PC, one on phones.</span></button>
+      <button class="tile hard full"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c3.6 0 6-2.4 6-5.8 0-3.6-2.6-5.6-3.6-8.7-.3-.9-1.4-1.1-1.9-.3-.8 1.3-.9 2.8-.4 4.2-1.3-.6-2.2-1.8-2.4-3.3-.1-.8-1.1-1.1-1.6-.5C6.9 8.4 6 10.9 6 13.3 6 18.3 8.4 21 12 21z"/></svg>Hard tile</b><span>The danger or challenge option. Uses the miss colour.</span></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Card · .card</div>
+    <div class="card">
+      <div class="row"><span class="pill">D1</span><span class="pill safe">Known</span><span class="pill warn">Due</span><span class="pill miss">Weak</span></div>
+      <h3>Cards hold the main content</h3>
+      <p>A corner hex marks every card. Add <code>.hover</code> to make a card react like a tile, or <code>.plain</code> to drop the hex.</p>
+      <div class="fb good"><div class="verdict">Correct</div><p>Feedback box: .fb.good / .fb.bad / .fb.idk</p></div>
+      <div class="clue"><b>Key clue</b>A left-ruled note with a small-caps label.</div>
+      <div class="bar"><i style="width:62%"></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Steps · lists · table</div>
+    <ol class="steps"><li><div><b>Numbered step</b><p>Counter in a soft accent square.</p></div></li><li><div><b>Second step</b><p>Keep each step to one idea.</p></div></li></ol>
+    <ul class="ticks"><li>Hex bullet</li><li class="safe">Good thing</li><li class="warn">Caution</li><li class="miss">Bad thing</li></ul>
+    <div class="table-wrap"><table class="cs"><thead><tr><th>Token</th><th>Use</th></tr></thead><tbody><tr><td>--accent</td><td>Brand colour, focus, primary</td></tr><tr><td>--miss</td><td>Wrong, danger, hard mode</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Forms · toggles</div>
+    <div class="row2"><div class="field"><span class="lbl">Name</span><input type="text" placeholder="Type here"></div><div class="field"><span class="lbl">Pick</span><select><option>Option one</option><option>Option two</option></select></div></div>
+    <div class="row"><button class="toggle on">Toggle on</button><button class="toggle">Toggle off</button><button class="btn safe sm">Safe</button><button class="btn warn sm">Warn</button><button class="btn miss sm">Miss</button><button class="linkbtn">Link button</button></div>
+  </section>
+
+  <footer>COBALT style kit · github.com/Zbruntmy/Cobalt/tree/main/style</footer>
+</main>
+</body>
+</html>

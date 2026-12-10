@@ -17,6 +17,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   // The app page: network first so new waves show up, cached copy when offline.
   if (req.mode === "navigate") {
+    // Only the app page itself is cached as index.html; other pages on this site (e.g. style/) go straight to the network.
+    const scope = new URL(self.registration.scope).pathname;
+    if (url.pathname !== scope && url.pathname !== scope + "index.html") return;
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return res;
     }).catch(() => caches.match("index.html")));

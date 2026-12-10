@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-cs-fx="off" data-cs-remember="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COBALT Page Builder</title>
+<!--@KIT-->
+<style>
+/* Builder chrome only. The page it makes uses the kit and nothing else. */
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto 1fr;min-height:0}
+.bhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:2px solid var(--accent);background:var(--bg)}
+.bhead h1{font-size:1.4rem;letter-spacing:.04em}
+.bhead .sp{flex:1}
+.bmain{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);min-height:0}
+.ed{overflow:auto;padding:14px;display:grid;gap:12px;align-content:start;border-right:1px solid var(--line)}
+.pv{min-height:0;display:grid;grid-template-rows:auto 1fr}
+.pvbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pv iframe{width:100%;height:100%;border:0;background:var(--bg)}
+.pv.phone iframe{width:390px;justify-self:center;border-inline:1px solid var(--line)}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.blk.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--glow-ring)}
+.blkh{display:flex;align-items:center;gap:6px}
+.blkh .lbl{flex:1;color:var(--accent)}
+.mini{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font:500 .72rem var(--f-mono);color:var(--muted);min-width:28px;min-height:28px}
+.mini:hover{border-color:var(--accent);color:var(--ink)}
+.ed label{display:grid;gap:3px;font:500 .66rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ed input,.ed select,.ed textarea{font:400 .9rem var(--f-body);text-transform:none;letter-spacing:0}
+.ed textarea{min-height:84px}
+.hint{font:400 .74rem/1.4 var(--f-body);color:var(--muted);text-transform:none;letter-spacing:0}
+.addrow{display:flex;gap:8px}
+.addrow select{flex:1}
+.tabs{display:none}
+@media (max-width:860px){
+  body{display:block;height:auto}
+  .bmain{display:block}
+  .tabs{display:flex}
+  .ed{border-right:0}
+  .bmain[data-tab="edit"] .pv,.bmain[data-tab="view"] .ed{display:none}
+  .pv{height:calc(100vh - 120px)}
+}
+</style>
+</head>
+<body>
+<header class="bhead">
+  <h1>COBALT Builder</h1>
+  <span class="lbl">One-page explainers in the Cobalt style</span>
+  <span class="sp"></span>
+  <div class="chips" id="themes" role="group" aria-label="Theme"></div>
+  <button class="btn sm" id="bNew">New</button>
+  <button class="btn sm" id="bSample">Sample</button>
+  <button class="btn sm" id="bJson">JSON</button>
+  <button class="btn sm" id="bCopy">Copy HTML</button>
+  <button class="btn sm primary" id="bDown">Download HTML</button>
+</header>
+<div class="bmain" id="bmain" data-tab="edit">
+  <div class="tabs chips" style="padding:10px 14px 0"><button class="chip on" data-tab="edit">Edit</button><button class="chip" data-tab="view">Preview</button></div>
+  <div class="ed" id="ed"></div>
+  <div class="pv" id="pv">
+    <div class="pvbar"><span class="lbl">Preview</span><span class="sp" style="flex:1"></span>
+      <button class="toggle" id="bPhone">Phone width</button><button class="toggle" id="bPrint">Print / PDF</button></div>
+    <iframe id="frame" title="Preview"></iframe>
+  </div>
+</div>
+<div id="modal"></div>
+<script>
+/* ---------- the kit, embedded so exported pages are one self-contained file ---------- */
+const KIT_CSS = /*@KIT_CSS_JSON*/"";
+const KIT_JS = /*@KIT_JS_JSON*/"";
+
+/* ---------- block types: what each needs and how it renders ----------
+   Item lists use one line per item with " | " between fields, so they are easy to type and easy for an AI to write. */
+const TYPES={
+  section:{n:"Section heading",f:[["eyebrow","Eyebrow (small caps label)"],["title","Heading"],["text","Text","area"]]},
+  text:{n:"Paragraph",f:[["text","Text (blank line = new paragraph)","area"]]},
+  tiles:{n:"Tiles (2-up)",f:[["eyebrow","Eyebrow"],["items","One per line: Title | text | main / hard (optional)","area"],["cols","Columns","sel",["2","3"]]]},
+  cards:{n:"Cards",f:[["eyebrow","Eyebrow"],["items","One per line: Title | text","area"],["cols","Columns","sel",["1","2","3"]]]},
+  steps:{n:"Numbered steps",f:[["eyebrow","Eyebrow"],["items","One per line: Title | text","area"]]},
+  list:{n:"Hex bullet list",f:[["eyebrow","Eyebrow"],["items","One per line. Start with + (good), ! (bad) or ? (caution) to colour it","area"]]},
+  callout:{n:"Callout",f:[["title","Title"],["text","Text","area"],["tone","Tone","sel",["accent","safe","warn","miss"]]]},
+  clue:{n:"Key clue",f:[["label","Label"],["text","Text","area"],["tone","Tone","sel",["accent","safe","warn","miss"]]]},
+  stats:{n:"Stat tiles",f:[["eyebrow","Eyebrow"],["items","One per line: value | label | percent 0-100 (optional) | safe / warn / miss (optional)","area"]]},
+  table:{n:"Table",f:[["eyebrow","Eyebrow"],["rows","First line is the header. Columns split by |","area"]]},
+  code:{n:"Code block",f:[["eyebrow","Eyebrow"],["code","Code","area"]]},
+  buttons:{n:"Buttons / links",f:[["items","One per line: Label | URL | primary (optional)","area"]]},
+  divider:{n:"Divider",f:[]}
+};
+const SAMPLE={title:"Shared Responsibility",eyebrow:"AWS Cloud Practitioner · Domain 2",lede:"AWS secures the cloud itself. You secure what you put in it. The line moves depending on how much of the stack the service manages for you.",meta:"One-page explainer | 5 min read",footer:"Written in plain words for study. Built with the COBALT style kit.",theme:"dark",blocks:[
+  {type:"tiles",eyebrow:"The split",items:"AWS: security OF the cloud | Data centers, hardware, the global network, and the software that runs the services. | main\nYou: security IN the cloud | Your data, who can log in, what they can touch, and how you configure each service.",cols:"2"},
+  {type:"table",eyebrow:"How the line moves",rows:"Service type | Example | You still own\nInfrastructure | EC2 | Guest OS patches, firewall rules, apps, data, IAM\nContainer / platform | RDS, Elastic Beanstalk | Network access rules, users, data, app code\nAbstracted | S3, Lambda, DynamoDB | Data, access policies, encryption choices"},
+  {type:"list",eyebrow:"Always yours, on every service",items:"Your data and how it is classified\nIAM users, roles, MFA and access keys\nChoosing to turn on encryption and logging"},
+  {type:"steps",eyebrow:"Spot it on the exam",items:"Find the layer | Is the question about hardware, the OS, the app or the data?\nAsk who can touch it | If you can't log into it (a host, a hypervisor), AWS owns it.\nWatch the managed services | The more AWS manages, the less you patch. Data and access are still yours."},
+  {type:"callout",title:"Common trap",text:"\"AWS patches the OS on my EC2 instance.\" No: on EC2 the guest OS is yours. On RDS, AWS patches the database engine.",tone:"warn"},
+  {type:"clue",label:"Key clue",text:"Physical or global = AWS. Configuration, data or identity = you.",tone:"accent"}
+]};
+const BLANK={title:"Page title",eyebrow:"Topic",lede:"One or two sentences that say what this page explains.",meta:"",footer:"",theme:"dark",blocks:[{type:"section",eyebrow:"First section",title:"",text:"Start writing here."}]};
+const KEY="cobalt-builder.doc";
+let doc, sel=-1;
+try{doc=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!doc||!Array.isArray(doc.blocks)) doc=clone(SAMPLE);
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function safeUrl(u){u=String(u||"").trim();return /^(https?:|mailto:|#|\.{0,2}\/)/i.test(u)?u:"#"}
+/* inline markup: **bold**, *italic*, `code`, [text](url) */
+function md(s){
+  return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>`<a href="${esc(safeUrl(u.replace(/&amp;/g,"&")))}">${t}</a>`);
+}
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const cells=l=>l.split("|").map(x=>x.trim());
+const eb=b=>b.eyebrow?`<div class="eyebrow">${md(b.eyebrow)}</div>`:"";
+const tone=t=>t&&t!=="accent"?" "+t:"";
+
+function renderBlock(b){
+  switch(b.type){
+    case "section": return `<section class="reveal">${eb(b)}${b.title?`<h2>${md(b.title)}</h2>`:""}${lines(b.text).map(p=>`<p>${md(p)}</p>`).join("")}</section>`;
+    case "text": return `<section class="reveal">${String(b.text||"").split(/\n\s*\n/).filter(x=>x.trim()).map(p=>`<p>${md(p.trim()).replace(/\n/g,"<br>")}</p>`).join("")}</section>`;
+    case "tiles": return `<section class="reveal">${eb(b)}<div class="tiles${b.cols==="3"?" three":""}">${lines(b.items).map(l=>{const [t,x,v]=cells(l);return `<div class="tile${v==="main"||v==="hard"?" "+v:""}"><b>${md(t)}</b>${x?`<span>${md(x)}</span>`:""}</div>`}).join("")}</div></section>`;
+    case "cards": {const c=b.cols||"1";return `<section class="reveal">${eb(b)}<div class="${c==="1"?"stack":"row"+c}">${lines(b.items).map(l=>{const [t,x]=cells(l);return `<div class="card"><h3>${md(t)}</h3>${x?`<p>${md(x)}</p>`:""}</div>`}).join("")}</div></section>`}
+    case "steps": return `<section class="reveal">${eb(b)}<ol class="steps">${lines(b.items).map(l=>{const [t,x]=cells(l);return `<li><div><b>${md(t)}</b>${x?`<p>${md(x)}</p>`:""}</div></li>`}).join("")}</ol></section>`;
+    case "list": return `<section class="reveal">${eb(b)}<ul class="ticks">${lines(b.items).map(l=>{const m={"+":"safe","!":"miss","?":"warn"}[l[0]];return `<li${m?` class="${m}"`:""}>${md(m?l.slice(1).trim():l)}</li>`}).join("")}</ul></section>`;
+    case "callout": return `<section class="reveal"><div class="next${tone(b.tone)}">${b.title?`<b>${md(b.title)}</b>`:""}${b.text?`<p>${md(b.text)}</p>`:""}</div></section>`;
+    case "clue": return `<section class="reveal"><div class="clue${tone(b.tone)}"><b>${md(b.label||"Key clue")}</b>${md(b.text)}</div></section>`;
+    case "stats": return `<section class="reveal">${eb(b)}<div class="stats">${lines(b.items).map(l=>{const [v,lab,p,t]=cells(l);const pct=p===undefined||p===""?null:Math.max(0,Math.min(100,+p||0));return `<div><b>${md(v)}</b><span>${md(lab||"")}</span>${pct===null?"":`<i class="sbar${t?" "+esc(t):""}"><i style="width:${pct}%"></i></i>`}</div>`}).join("")}</div></section>`;
+    case "table": {const r=lines(b.rows).map(cells);if(!r.length)return "";return `<section class="reveal">${eb(b)}<div class="table-wrap"><table class="cs"><thead><tr>${r[0].map(c=>`<th>${md(c)}</th>`).join("")}</tr></thead><tbody>${r.slice(1).map(row=>`<tr>${row.map(c=>`<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`}
+    case "code": return `<section class="reveal">${eb(b)}<pre><code>${esc(b.code)}</code></pre></section>`;
+    case "buttons": return `<section class="reveal"><div class="row">${lines(b.items).map(l=>{const [t,u,p]=cells(l);return `<a class="btn${p==="primary"?" primary":""}" href="${esc(safeUrl(u))}">${md(t)}</a>`}).join("")}</div></section>`;
+    case "divider": return `<hr>`;
+  }
+  return "";
+}
+/* the whole exported page: one self-contained HTML file */
+function renderDoc(d,opts){
+  opts=opts||{};
+  const meta=lines(String(d.meta||"").replace(/\|/g,"\n"));
+  return `<!DOCTYPE html>
+<html lang="en" data-theme="${esc(d.theme||"dark")}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(d.title||"Explainer")}</title>
+<style>
+${KIT_CSS}
+</style>
+<script>${opts.preview?"/* preview */":""}
+${KIT_JS.replace(/<\/script/gi,"<\\/script")}
+<\/script>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <button class="iconbtn" data-cs-theme>⬢ Cobalt</button>
+    ${d.eyebrow?`<div class="eyebrow">${md(d.eyebrow)}</div>`:""}
+    <h1>${md(d.title||"")}</h1>
+    ${d.lede?`<p class="lede">${md(d.lede)}</p>`:""}
+    ${meta.length?`<div class="meta">${meta.map(m=>`<span>${md(m)}</span>`).join("")}</div>`:""}
+  </header>
+  ${d.blocks.map(renderBlock).join("\n  ")}
+  ${d.footer?`<footer>${md(d.footer)}</footer>`:""}
+</main>
+</body>
+</html>
+`;
+}
+window.renderDoc=renderDoc; window.SAMPLE=SAMPLE;
+
+/* ---------- editor ---------- */
+const $=s=>document.querySelector(s), ed=$("#ed"), frame=$("#frame");
+function save(){try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){}}
+let pvT=0;
+function preview(){
+  clearTimeout(pvT);
+  pvT=setTimeout(()=>{
+    // preview pages must not remember theme or write storage of their own
+    const html=renderDoc(doc,{preview:true}).replace('<html lang="en" data-theme=','<html lang="en" data-cs-remember="off" data-theme=');
+    const y=frame.contentWindow?frame.contentWindow.scrollY:0;
+    frame.onload=()=>{try{frame.contentWindow.scrollTo(0,y)}catch(e){}};
+    frame.srcdoc=html;
+  },120);
+}
+function field(path,label,kind,opts,val){
+  const id="f"+Math.random().toString(36).slice(2,8);
+  if(kind==="area") return `<label for="${id}">${label}<textarea id="${id}" data-path="${path}">${esc(val)}</textarea></label>`;
+  if(kind==="sel") return `<label for="${id}">${label}<select id="${id}" data-path="${path}">${opts.map(o=>`<option${String(val)===o?" selected":""}>${o}</option>`).join("")}</select></label>`;
+  return `<label for="${id}">${label}<input id="${id}" type="text" data-path="${path}" value="${esc(val)}"></label>`;
+}
+function draw(){
+  document.documentElement.setAttribute("data-theme",doc.theme||"dark");
+  $("#themes").innerHTML=["dark","forest","ruby","light"].map(t=>`<button class="chip ${doc.theme===t?"on":""}" data-theme-pick="${t}">${{dark:"Cobalt",forest:"Forest",ruby:"Ruby",light:"Light"}[t]}</button>`).join("");
+  ed.innerHTML=`<div class="blk"><div class="blkh"><span class="lbl">Page</span></div>
+    ${field("eyebrow","Eyebrow","",null,doc.eyebrow)}${field("title","Title","",null,doc.title)}${field("lede","Lede (intro sentence)","area",null,doc.lede)}
+    ${field("meta","Meta line (split items with |)","",null,doc.meta)}${field("footer","Footer","",null,doc.footer)}
+    <p class="hint">Inline formatting anywhere: **bold**, *italic*, \`code\`, [link](https://…)</p></div>`+
+    doc.blocks.map((b,i)=>`<div class="blk${i===sel?" sel":""}" data-i="${i}"><div class="blkh"><span class="lbl">${i+1}. ${TYPES[b.type]?TYPES[b.type].n:b.type}</span>
+      <button class="mini" data-op="up" data-i="${i}" title="Move up" aria-label="Move up">↑</button><button class="mini" data-op="down" data-i="${i}" title="Move down" aria-label="Move down">↓</button><button class="mini" data-op="dup" data-i="${i}" title="Duplicate" aria-label="Duplicate">⧉</button><button class="mini" data-op="del" data-i="${i}" title="Delete" aria-label="Delete">✕</button></div>
+      ${(TYPES[b.type]?TYPES[b.type].f:[]).map(([k,l,kind,o])=>field(i+"."+k,l,kind,o,b[k]==null?(o?o[0]:""):b[k])).join("")}</div>`).join("")+
+    `<div class="blk"><div class="addrow"><select id="addType">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join("")}</select><button class="btn sm primary" id="bAdd">Add block</button></div></div>`;
+  save(); preview();
+}
+ed.addEventListener("input",e=>{
+  const p=e.target.dataset.path; if(!p) return;
+  const [a,b]=p.split("."); if(b===undefined) doc[a]=e.target.value; else doc.blocks[+a][b]=e.target.value;
+  save(); preview();
+});
+ed.addEventListener("change",e=>{if(e.target.tagName==="SELECT"&&e.target.dataset.path){const [a,b]=e.target.dataset.path.split(".");doc.blocks[+a][b]=e.target.value;save();preview()}});
+ed.addEventListener("focusin",e=>{const blk=e.target.closest(".blk[data-i]");if(blk){sel=+blk.dataset.i;ed.querySelectorAll(".blk").forEach(x=>x.classList.toggle("sel",x===blk))}});
+ed.addEventListener("click",e=>{
+  const op=e.target.dataset.op, i=+e.target.dataset.i;
+  if(op==="up"&&i>0){[doc.blocks[i-1],doc.blocks[i]]=[doc.blocks[i],doc.blocks[i-1]];sel=i-1;draw()}
+  if(op==="down"&&i<doc.blocks.length-1){[doc.blocks[i+1],doc.blocks[i]]=[doc.blocks[i],doc.blocks[i+1]];sel=i+1;draw()}
+  if(op==="dup"){doc.blocks.splice(i+1,0,clone(doc.blocks[i]));sel=i+1;draw()}
+  if(op==="del"){doc.blocks.splice(i,1);sel=-1;draw()}
+  if(e.target.id==="bAdd"){const t=$("#addType").value,b={type:t};TYPES[t].f.forEach(([k,,kind,o])=>b[k]=o?o[0]:"");doc.blocks.push(b);sel=doc.blocks.length-1;draw();const last=ed.querySelector(`.blk[data-i="${sel}"]`);last&&last.scrollIntoView({block:"center"})}
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-theme-pick]"); if(t){doc.theme=t.dataset.themePick;draw();return}
+  const tab=e.target.closest(".tabs [data-tab]"); if(tab){$("#bmain").dataset.tab=tab.dataset.tab;document.querySelectorAll(".tabs .chip").forEach(c=>c.classList.toggle("on",c===tab));return}
+});
+const fileName=()=>(doc.title||"explainer").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".html";
+$("#bNew").onclick=()=>{doc=clone(BLANK);sel=-1;draw()};
+$("#bSample").onclick=()=>{doc=clone(SAMPLE);sel=-1;draw()};
+$("#bDown").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([renderDoc(doc)],{type:"text/html"}));a.download=fileName();
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+};
+async function copyText(txt,btn){
+  try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
+  const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1400);
+}
+$("#bCopy").onclick=e=>copyText(renderDoc(doc),e.currentTarget);
+$("#bPhone").onclick=e=>{$("#pv").classList.toggle("phone");e.currentTarget.classList.toggle("on")};
+$("#bPrint").onclick=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){}};
+$("#bJson").onclick=()=>{
+  $("#modal").innerHTML=`<div class="modal" id="mbg"><div class="box"><h2>Page JSON</h2>
+    <p class="note">Copy this to save the page, or paste JSON from another chat (see the builder format in the Cobalt UI guide) and press Load.</p>
+    <textarea class="mono" id="jtxt" style="min-height:300px">${esc(JSON.stringify(doc,null,2))}</textarea>
+    <p class="err" id="jerr"></p>
+    <div class="row"><button class="btn primary" id="jload">Load</button><button class="btn" id="jcopy">Copy</button><button class="btn ghost" id="jclose">Close</button></div></div></div>`;
+  const close=()=>$("#modal").innerHTML="";
+  $("#jclose").onclick=close; $("#mbg").onclick=e=>{if(e.target.id==="mbg")close()};
+  $("#jcopy").onclick=e=>copyText($("#jtxt").value,e.currentTarget);
+  $("#jload").onclick=()=>{
+    try{
+      let txt=$("#jtxt").value.trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
+      const d=JSON.parse(txt); if(!d||!Array.isArray(d.blocks)) throw new Error("JSON needs a \"blocks\" list.");
+      d.blocks=d.blocks.filter(b=>b&&TYPES[b.type]);
+      doc=Object.assign(clone(BLANK),d);sel=-1;close();draw();
+    }catch(err){$("#jerr").textContent="Couldn't load that: "+err.message}
+  };
+};
+draw();
+</script>
+</body>
+</html>
