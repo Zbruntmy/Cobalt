@@ -173,6 +173,8 @@ Links styled as buttons: `<a class="btn" href="...">`.
 
 **Line icons:** inline SVG, 24×24 viewBox, `class="ic"`, strokes only (the kit sets stroke 1.8, round caps, `currentColor`). Put the icon first inside the label: `<b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="..."/></svg>Study guide</b>`. Simple geometric outlines only; no filled or multi-colour icons.
 
+**Watermark:** see section 7.
+
 **Logo mark (optional):** an inline SVG with `class="mark"` inside `.brand` next to the h1 gets the accent colour, a soft glow and a one-time glow-in on load.
 
 ---
@@ -184,6 +186,14 @@ All automatic once the kit is in:
 - **Header glow:** a soft radial accent glow behind the header.
 - **Live hexes (JS):** hexes near the top glow brighter, one or two hexes slowly pulse every few seconds, a scan line drifts down the screen about every 13 seconds, and a faint glow follows the mouse on PCs.
 - Turn the live effects off on a busy tool with `<html data-cs-fx="off">`.
+
+**Watermark (opt-in, recommended for a tool with its own logo):** a big faint copy of the tool's logo fixed at the bottom right, behind the content, tinted with the theme accent (5% opacity, 7% in Light, 460px; 300px on phones; hidden when printing). Turn it on with `<html data-cs-watermark>`. With nothing else it shows a double hex mark. To use the tool's own logo, put the logo's SVG anywhere in the page with `data-cs-logo` (it stays hidden; only its shape is used, so any fill colour works):
+```html
+<html lang="en" data-theme="dark" data-cs-watermark>
+...
+<svg data-cs-logo viewBox="0 0 100 100"><path d="..."/></svg>
+```
+Or in script: `CobaltStyle.setWatermark(svgMarkupString)`; `CobaltStyle.setWatermark(false)` turns it off. CSS-only pages can set `:root{--watermark:url("data:image/svg+xml,...")}`. Tune with `--watermark-size` and `--watermark-opacity`, but keep it faint: if you notice it before the content, it is too strong. One watermark per page, never a second logo or image in the background.
 
 Do not add other background patterns, gradients, particles or images. The honeycomb is the texture.
 
@@ -219,7 +229,7 @@ Do not add other background patterns, gradients, particles or images. The honeyc
 ## 10. Checklist before you hand a page back
 
 1. `<html data-theme="dark">`, kit CSS + JS in `<head>`, content in `<main class="wrap">`.
-2. Header has the theme button, eyebrow, h1, lede.
+2. Header has the theme button, eyebrow, h1, lede. A tool with its own logo turns on the watermark with that logo.
 3. Every section starts with an eyebrow; one primary action per view.
 4. No raw colours; all four themes look right; Light is not grey.
 5. Works at 390×844 (phone) with nothing cut off; tap targets 44px+.
@@ -231,7 +241,7 @@ Do not add other background patterns, gradients, particles or images. The honeyc
 
 ## 11. Prompt to give another AI
 
-> Style this page with the COBALT UI kit. Follow the COBALT UI Guide exactly: include `cobalt-style.css` and `cobalt-style.js` (inline them if the page must be one file), set `<html data-theme="dark">`, wrap content in `<main class="wrap">`, use only the kit's classes and colour tokens, put a `data-cs-theme` button in the header, start every section with an `.eyebrow`, one `.btn.primary` per view, respect reduced motion, and check all four themes plus a 390px phone width. Don't invent new colours, fonts, backgrounds or animations.
+> Style this page with the COBALT UI kit. Follow the COBALT UI Guide exactly: include `cobalt-style.css` and `cobalt-style.js` (inline them if the page must be one file), set `<html data-theme="dark">`, wrap content in `<main class="wrap">`, use only the kit's classes and colour tokens, put a `data-cs-theme` button in the header, turn on the watermark (`data-cs-watermark`) with the tool's own logo as an `<svg data-cs-logo>` if it has one, start every section with an `.eyebrow`, one `.btn.primary` per view, respect reduced motion, and check all four themes plus a 390px phone width. Don't invent new colours, fonts, backgrounds or animations.
 
 ---
 
@@ -249,6 +259,8 @@ Do not add other background patterns, gradients, particles or images. The honeyc
   "meta": "One-page explainer | 5 min read",
   "footer": "Footer line",
   "theme": "dark",
+  "watermark": "on",
+  "logo": "<svg viewBox=\"0 0 100 100\"><path d=\"...\"/></svg>  (optional; blank = hex mark)",
   "blocks": [
     {"type": "section", "eyebrow": "Label", "title": "Optional heading", "text": "One paragraph per line"},
     {"type": "text", "text": "Paragraphs, blank line between them"},
@@ -266,7 +278,7 @@ Do not add other background patterns, gradients, particles or images. The honeyc
   ]
 }
 ```
-Field notes: items are one per line with ` | ` between fields; `theme` is `dark`, `forest`, `ruby` or `light`; `tone` is `accent`, `safe`, `warn` or `miss`; `cols` is a string. Inline formatting anywhere: `**bold**`, `*italic*`, `` `code` ``, `[text](https://url)`.
+Field notes: `watermark` is `on` or `off`; `logo` is optional SVG markup (used only as a shape, never as page content); items are one per line with ` | ` between fields; `theme` is `dark`, `forest`, `ruby` or `light`; `tone` is `accent`, `safe`, `warn` or `miss`; `cols` is a string. Inline formatting anywhere: `**bold**`, `*italic*`, `` `code` ``, `[text](https://url)`.
 
 **Extending the builder:** new block types go in the `TYPES` table (editor fields) and `renderBlock()` (HTML, kit classes only) in `style/src/builder.html`, then run `python3 tools/build_style.py`.
 
