@@ -1,6 +1,6 @@
 # COBALT: notes for Claude
 
-COBALT is Zac's cert-study app. Decks: Security+ SY0-701 (passed) and AWS Cloud Practitioner CLF-C02 (current focus). ITIL is planned.
+COBALT is Zac's cert-study app. Decks: Security+ SY0-701 (passed), AWS Cloud Practitioner CLF-C02 (passed) and ITIL 4 Foundation (current focus).
 It ships two ways from ONE source file:
 
 | What | Where |
@@ -21,8 +21,8 @@ It ships two ways from ONE source file:
 The app's look is also packaged as a reusable kit for Zac's other tools: `style/cobalt-style.css` + `style/cobalt-style.js`, rules in `style/COBALT-UI-GUIDE.md`, plus a showcase, an explainer template and a page builder. Edit the kit or `style/src/*.html`, then `python3 tools/build_style.py`. The app does NOT load the kit (it keeps its own copy in `src/cobalt.html`), so a look change in the app should be mirrored in the kit. The service worker only caches the app page itself, so pages under `style/` are never served from its cache.
 
 ## Data formats (in `src/cobalt.html`)
-- Decks: Security+ data is the global `DECK` / `PBQ` / `HARD`. AWS data lives in its own `<script>` block as `AWS.DECK` / `AWS.PBQ` / `AWS.HARD` (ids start `aws_`, `awp-`, `awh_`/`awx_`). `DECKSETS` lists the decks; `META` inside the engine holds each deck's name, exam, domains `DOM`, weights `WT` and objectives `OBJ`. To add a deck (e.g. ITIL): add a data block, add it to `DECKSETS`, and add its `META` entry. Card ids must be unique across ALL decks.
-- `DECK.push({...})` cards: `id` (unique), `d` domain 1–5, `o` objective "1.4", `g` confusion-pair group, `t` term, `f` definition, `q` MC question, `a[4]` options (`a[0]` is ALWAYS correct; shuffled at render), `w[4]` why each option is wrong (`w[0]` is `""`), `c` key clue.
+- Decks: Security+ data is the global `DECK` / `PBQ` / `HARD`. AWS data lives in its own `<script>` block as `AWS.DECK` / `AWS.PBQ` / `AWS.HARD` (ids start `aws_`, `awp-`, `awh_`/`awx_`). ITIL 4 Foundation data is `ITIL.DECK` / `ITIL.PBQ` / `ITIL.HARD` (ids `itl_`, `itp-`, `itx_`); its domains 1–7 are the syllabus's 7 learning outcomes, weighted by their share of the 40 exam questions. `DECKSETS` lists the decks; `META` inside the engine holds each deck's name, exam, domains `DOM`, weights `WT` and objectives `OBJ`. To add a deck: add a data block, add it to `DECKSETS`, and add its `META` entry. Card ids must be unique across ALL decks.
+- `DECK.push({...})` cards: `id` (unique), `d` domain number (1–5 for Security+, 1–4 AWS, 1–7 ITIL), `o` objective "1.4", `g` confusion-pair group, `t` term, `f` definition, `q` MC question, `a[4]` options (`a[0]` is ALWAYS correct; shuffled at render), `w[4]` why each option is wrong (`w[0]` is `""`), `c` key clue.
 - `HARD` (Crucible): same shape. `lv:2` marks Inferno questions (60 s); everything in HARD is in the Crucible (75 s).
 - `PBQ` entries: `type` is `"table"` (rows with `fx` fixed cells + dropdown answers `a[]`), `"order"` (`items[]` in correct order + `why[]`), or `"select"` (`lines[]` with `hit:true`; optional `hl` names what a hit is, default "Attack line").
 - `OBJ` maps objective codes to names for the study guide.
