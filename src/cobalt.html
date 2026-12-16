@@ -203,6 +203,26 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 .prog{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--accent)}
 .score{font:700 clamp(3rem,12vw,4.5rem)/1 var(--f-display)}
+/* cram mode + full mock exam */
+.cram{border:1px solid var(--accent);border-radius:14px;padding:16px 18px;background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft))}
+.cram .row .btn{display:inline-flex;align-items:center;gap:6px}
+.okc{color:var(--safe)} .noc{color:var(--miss)}
+.tile.mockt{grid-column:1/-1;border-color:var(--accent);background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft))}
+.multi-hint{font:500 .76rem var(--f-mono);color:var(--accent);margin:-4px 0 2px;letter-spacing:.02em}
+.opt.multi .k{border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt.multi.sel .k{background:var(--accent);color:var(--bg)}
+.mockbar{align-items:center;justify-content:space-between;margin-top:4px} .mockbar .btn{min-height:40px;padding:8px 12px;font-size:.85rem}
+.toggle.flagon{color:var(--warn);border-color:var(--warn)}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:6px}
+.navq{display:inline-grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font:600 .78rem var(--f-mono);color:var(--muted)}
+.navq.done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.navq.flag{box-shadow:inset 0 -3px 0 var(--warn)} .navq.cur{outline:2px solid var(--ink);outline-offset:1px}
+.navkey{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .navkey .navq{min-height:22px;width:22px;font-size:.6rem}
+.scale{position:relative;height:8px;background:var(--surface2);border-radius:99px;margin:10px 0 6px}
+.scale i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px}
+.scale b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.verdict2{font:700 1rem var(--f-mono)} .verdict2.ok{color:var(--safe)} .verdict2.no{color:var(--miss)}
+.bar.low i{background:var(--miss)}
 .miss-list{display:grid;gap:12px}
 .miss-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;font-size:.93rem}
 /* audio */
@@ -2487,7 +2507,7 @@ PBQ.push(
 // ================= AWS CLOUD PRACTITIONER (CLF-C02) deck =================
 // Same schema as the Security+ deck. ids start with "aws_" so progress never collides.
 // Domains: 1 Cloud Concepts 24% · 2 Security & Compliance 30% · 3 Cloud Technology & Services 34% · 4 Billing, Pricing & Support 12%
-const AWS={DECK:[],PBQ:[],HARD:[]};
+const AWS={DECK:[],PBQ:[],HARD:[],MOCK:[]};
 AWS.DECK.push(
 // ---------- 1.1 Benefits of the AWS Cloud ----------
 {id:"aws_capex",d:1,o:"1.1",g:"aws_adv",t:"Trade fixed expense for variable expense",
@@ -3568,6 +3588,451 @@ AWS.HARD.push(
  a:["Business Support+","Enterprise Support","Unified Operations","Basic Support"],
  w:["","Enterprise adds a designated TAM the startup doesn't need, at a much higher minimum price.","Unified Operations is the most expensive tier.","Basic doesn't include technical support cases with AWS engineers."],
  c:"24/7 experts, no TAM, cheapest = Business Support+"}
+);
+// ================= AWS Wave 2: mock exam bank (CLF-C02 style) =================
+// Fresh questions written for the Full Mock Exam and the Weak Drill (not in Smart Mix / flips).
+// n:2 marks a multiple-response item: a[0..n-1] are ALL correct (shuffled at render), all-or-nothing like the real exam.
+// For those, w[0] is "" (f explains it) and w[1..n-1] say why the other correct picks are right.
+AWS.MOCK.push(
+// ---------- Domain 1: Cloud Concepts ----------
+{id:"awm_c_benefits2",n:2,d:1,o:"1.1",g:"aws_adv",t:"Benefits of the AWS Cloud",
+ f:"Pay-as-you-go pricing replaces big up-front purchases, and AWS's global footprint lets you deploy in Regions around the world in minutes.",
+ q:"Which TWO are benefits of moving workloads from an on-premises data center to the AWS Cloud? (Choose TWO.)",
+ a:["Paying only for the computing resources you consume","Deploying an application in multiple Regions around the world in minutes","AWS becomes responsible for the customer's application code and data","The customer no longer has any security responsibilities","A guaranteed fixed monthly bill no matter how much is used"],
+ w:["","Go global in minutes is one of the six advertised benefits.","Code and data always stay the customer's responsibility.","Security is shared; the customer still secures what it puts in the cloud.","Cloud pricing is variable by design: you pay for what you use."],
+ c:"pay for what you use + go global in minutes"},
+{id:"awm_c_elastic",d:1,o:"1.1",g:"aws_elastic",t:"Elasticity",
+ f:"Elasticity is acquiring resources as demand rises and releasing them as it falls, automatically, so capacity tracks demand.",
+ q:"An online store's traffic triples during a holiday sale. Extra servers are added automatically during the spike and removed when the sale ends. Which cloud concept does this describe?",
+ a:["Elasticity","High availability","Fault tolerance","Economies of scale"],
+ w:["","High availability is about staying up with minimal downtime, not matching capacity to demand.","Fault tolerance is continuing to run with no interruption when a component fails.","Economies of scale explain AWS's lower prices, not automatic resizing."],
+ c:"grows AND shrinks with demand = elastic"},
+{id:"awm_c_agility",d:1,o:"1.1",g:"aws_adv",t:"Increase speed and agility",
+ f:"New resources are a click or API call away, so the time to try an idea drops from weeks of procurement to minutes.",
+ q:"Developers used to wait six weeks for hardware before testing an idea. On AWS they create a test environment in ten minutes and delete it the same afternoon. Which benefit is this?",
+ a:["Increase speed and agility","Benefit from massive economies of scale","Trade fixed expense for variable expense","Stop spending money running and maintaining data centers"],
+ w:["","Economies of scale are about AWS's purchasing power lowering prices.","Variable expense is about how you pay, not how fast you experiment.","That benefit is about racking, stacking and powering servers, not the speed of trying ideas."],
+ c:"weeks → minutes to experiment = agility"},
+{id:"awm_c_scale",d:1,o:"1.1",g:"aws_adv",t:"Massive economies of scale",
+ f:"Usage from hundreds of thousands of customers lets AWS buy and operate at a scale no single company can, and it passes the savings on as lower prices over time.",
+ q:"Which benefit of the AWS Cloud BEST explains why AWS has been able to lower its prices many times over the years?",
+ a:["Massive economies of scale","Elasticity","Go global in minutes","Pay-as-you-go pricing"],
+ w:["","Elasticity matches capacity to demand; it doesn't explain falling list prices.","Global reach is about where you deploy, not price drops.","Pay-as-you-go is the billing model, not the reason prices fall."],
+ c:"prices keep dropping = economies of scale"},
+{id:"awm_c_opex",d:1,o:"1.2",g:"aws_waf",t:"Operational excellence design principles",
+ f:"Operational excellence: perform operations as code, make frequent, small, reversible changes, refine procedures often, anticipate failure and learn from operational events.",
+ q:"A team scripts every deployment, ships small changes that are easy to roll back, and runs a review after each incident to improve its runbooks. Which Well-Architected pillar are they following?",
+ a:["Operational excellence","Reliability","Performance efficiency","Security"],
+ w:["","Reliability is about recovering from failure and meeting demand, not how changes and procedures are run.","Performance efficiency is about using resources efficiently as demand and technology change.","Security covers identity, detection, data protection and incident response, not deployment practice."],
+ c:"operations as code, small reversible changes = operational excellence"},
+{id:"awm_c_relpr",n:2,d:1,o:"1.2",g:"aws_waf",t:"Reliability design principles",
+ f:"Reliability principles: automatically recover from failure, test recovery procedures, scale horizontally to increase aggregate availability, stop guessing capacity, and manage change through automation.",
+ q:"Which TWO are design principles of the Reliability pillar of the AWS Well-Architected Framework? (Choose TWO.)",
+ a:["Automatically recover from failure","Scale horizontally to increase aggregate workload availability","Analyze and attribute expenditure","Go global in minutes","Maximize utilization"],
+ w:["","Replacing one big resource with many small ones removes single points of failure, a Reliability principle.","That's a Cost optimization principle.","That's a Performance efficiency principle.","That's a Sustainability principle."],
+ c:"recover automatically, scale out = Reliability"},
+{id:"awm_c_sustain",d:1,o:"1.2",g:"aws_waf",t:"Sustainability pillar",
+ f:"Sustainability focuses on reducing the environmental impact of workloads: maximize utilization, use managed services, and adopt more efficient hardware and software.",
+ q:"A company has a goal to reduce the carbon footprint of its workloads by running fewer idle servers and using more efficient instance types. Which Well-Architected pillar addresses this goal MOST directly?",
+ a:["Sustainability","Cost optimization","Performance efficiency","Operational excellence"],
+ w:["","Fewer idle servers also saves money, but the stated goal is environmental impact.","Performance efficiency is about meeting performance needs efficiently, not carbon goals.","Operational excellence is about running and improving operations."],
+ c:"environmental impact = Sustainability"},
+{id:"awm_c_watool",d:1,o:"1.2",g:"aws_waf",t:"AWS Well-Architected Tool",
+ f:"The AWS Well-Architected Tool is a free console service: you answer questions about a workload and it reports high- and medium-risk issues against the six pillars, with improvement plans.",
+ q:"A solutions team wants to review a workload by answering questions about it and get a report of high-risk issues measured against the six pillars of the Well-Architected Framework. Which AWS service should they use?",
+ a:["AWS Well-Architected Tool","AWS Trusted Advisor","AWS Config","AWS Compute Optimizer"],
+ w:["","Trusted Advisor runs automated checks on your account's resources; it doesn't walk a workload through the pillar questions.","Config records resource configurations and evaluates them against rules.","Compute Optimizer recommends instance sizes from usage data."],
+ c:"answer questions, pillar report = Well-Architected Tool"},
+{id:"awm_c_retire",d:1,o:"1.3",g:"aws_7r",t:"Retire",
+ f:"Retire means decommissioning applications that are no longer needed instead of migrating them. It cuts the migration scope and cost.",
+ q:"During migration planning, a company finds an old reporting application that no one has opened in two years. Which migration strategy fits this application?",
+ a:["Retire","Retain","Rehost","Relocate"],
+ w:["","Retain means keeping it on premises for now, usually because it can't move yet or a decision is pending.","Rehost moves it as-is, which spends effort on something nobody uses.","Relocate moves infrastructure (for example VMware) to the cloud without changes, still paying to run it."],
+ c:"nobody uses it = retire it"},
+{id:"awm_c_repurchase",d:1,o:"1.3",g:"aws_7r",t:"Repurchase",
+ f:"Repurchase (drop and shop) replaces an application with a different product, usually SaaS, instead of moving the existing one.",
+ q:"A company plans to stop running its self-hosted customer relationship management (CRM) software and switch to a software-as-a-service (SaaS) CRM. Which migration strategy is this?",
+ a:["Repurchase","Replatform","Refactor","Rehost"],
+ w:["","Replatform keeps the application but makes a few cloud optimizations, like moving its database to RDS.","Refactor rewrites the existing application to be cloud native.","Rehost moves the existing application unchanged."],
+ c:"swap for a SaaS product = repurchase"},
+{id:"awm_c_caf2",n:2,d:1,o:"1.3",g:"aws_caf",t:"AWS CAF perspectives",
+ f:"The AWS Cloud Adoption Framework has six perspectives: Business, People and Governance (business capabilities), and Platform, Security and Operations (technical capabilities).",
+ q:"Which TWO are perspectives of the AWS Cloud Adoption Framework (AWS CAF)? (Choose TWO.)",
+ a:["People","Governance","Finance","Marketing","Development"],
+ w:["","Governance is one of the three business-side perspectives.","Finance isn't a CAF perspective; financial outcomes sit under Business and Governance.","Marketing isn't a CAF perspective.","Development isn't a perspective; building platforms sits under Platform."],
+ c:"Business, People, Governance, Platform, Security, Operations"},
+{id:"awm_c_dms",d:1,o:"1.3",g:"aws_mig",t:"AWS DMS for database migration",
+ f:"AWS Database Migration Service moves databases to AWS with minimal downtime while the source stays live. Its schema conversion handles moves between different engines, such as Oracle to Aurora PostgreSQL.",
+ q:"A company wants to move its on-premises Oracle database to Amazon Aurora PostgreSQL while keeping the source database running during the move. Which AWS service is designed for this?",
+ a:["AWS Database Migration Service (AWS DMS)","AWS Application Migration Service","AWS DataSync","AWS Migration Hub"],
+ w:["","Application Migration Service rehosts whole servers; it doesn't convert one database engine to another.","DataSync copies files and objects, not live database data with schema conversion.","Migration Hub tracks migration progress; it doesn't move the data."],
+ c:"database, live, change engine = DMS"},
+{id:"awm_c_tcocut",d:1,o:"1.4",g:"aws_econ",t:"Costs that go away in the cloud",
+ f:"Moving to AWS removes data-center costs such as power, cooling, floor space and hardware refresh. Architecture, training and the business's own licensing choices remain.",
+ q:"A company moves all of its workloads out of its own data center and onto AWS. Which cost does it typically STOP paying directly?",
+ a:["Power, cooling and floor space for physical servers","Staff time to design the application's architecture","Licenses for software it brings to AWS under BYOL","Training staff on the new tools"],
+ w:["","Someone still has to design the architecture; that work stays with the company.","BYOL means the company keeps paying for its own licenses.","Training is a new cost of migrating, not one that goes away."],
+ c:"facility costs disappear"},
+{id:"awm_c_managed2",n:2,d:1,o:"1.4",g:"aws_econ",t:"Why managed services save money",
+ f:"With a managed service like Amazon RDS, AWS handles undifferentiated work such as patching, backups and hardware, so staff spend time on work that sets the business apart.",
+ q:"A company moves a self-managed database from Amazon EC2 to Amazon RDS. Which TWO benefits does this bring? (Choose TWO.)",
+ a:["AWS handles patching and automated backups of the database software","Staff can spend more time on work that differentiates the business","The company no longer needs to design its database schema","AWS becomes responsible for deciding who can access the data","Database licenses are always free on RDS"],
+ w:["","Less time on routine admin means more time on the product, which is the point of a managed service.","Schema design is still the customer's job.","Access to data is always the customer's responsibility.","Some engines (like Oracle and SQL Server) carry license costs, included in the price or BYOL."],
+ c:"managed = AWS does the undifferentiated heavy lifting"},
+
+// ---------- Domain 2: Security and Compliance ----------
+{id:"awm_s_ec2resp",n:2,d:2,o:"2.1",g:"aws_srm",t:"Customer responsibilities on EC2",
+ f:"On Amazon EC2 (IaaS) the customer manages the guest operating system and its patches, applications, security group rules, data and IAM. AWS secures the hardware, hypervisor and facilities.",
+ q:"A company runs its web application on Amazon EC2 instances. Which TWO tasks are the company's responsibility under the shared responsibility model? (Choose TWO.)",
+ a:["Patching the guest operating system","Configuring security group rules","Replacing failed physical disks","Patching the hypervisor","Securing the data center perimeter"],
+ w:["","Security groups are customer-configured firewall rules for the instances.","Physical hardware is AWS's responsibility.","The virtualization layer is AWS's responsibility.","Physical security of facilities is AWS's responsibility."],
+ c:"in the guest OS and up = customer"},
+{id:"awm_s_s3public",d:2,o:"2.1",g:"aws_srm",t:"Who owns S3 access settings",
+ f:"Customers own their data and its access controls. A bucket policy that exposes data is a customer configuration, even though AWS runs the S3 service.",
+ q:"A company's S3 bucket was exposed to the internet because an employee added a bucket policy that allowed public reads. Under the shared responsibility model, who was responsible for that setting?",
+ a:["The customer","AWS","AWS and the customer equally","The AWS Partner that resold the account"],
+ w:["","AWS secures the S3 service itself, but who can read your objects is your choice.","Access configuration isn't a shared control; it belongs to the customer.","A reseller doesn't take over the customer's configuration responsibilities."],
+ c:"your data, your policy = customer"},
+{id:"awm_s_lambda",d:2,o:"2.1",g:"aws_srm",t:"Lambda: what AWS handles",
+ f:"With AWS Lambda, AWS manages the servers, operating system, runtime patching and scaling. The customer is responsible for function code, its dependencies, IAM permissions and data.",
+ q:"A company runs its business logic in AWS Lambda functions. Which of the following is AWS responsible for?",
+ a:["Patching the operating system the functions run on","The function code and its third-party libraries","The permissions in the function's execution role","Encrypting sensitive data the function writes to S3"],
+ w:["","Code and its dependencies are always the customer's.","IAM permissions are customer-configured.","Choosing to protect data, including encryption settings, is the customer's job."],
+ c:"serverless: AWS patches what's under your code"},
+{id:"awm_s_trail",d:2,o:"2.2",g:"aws_audit",t:"AWS CloudTrail",
+ f:"AWS CloudTrail records API calls and account activity: who did what, when, from where. It answers 'who deleted it?' questions.",
+ q:"An S3 bucket disappeared overnight. The security team needs to know which IAM user deleted it and when. Which AWS service provides this information?",
+ a:["AWS CloudTrail","Amazon CloudWatch","AWS Config","Amazon Inspector"],
+ w:["","CloudWatch tracks metrics, logs and alarms about performance, not a record of who made each API call.","Config shows how a resource's configuration changed, but CloudTrail is the record of which identity made the call.","Inspector scans for software vulnerabilities."],
+ c:"who did what = CloudTrail"},
+{id:"awm_s_config",d:2,o:"2.2",g:"aws_audit",t:"AWS Config",
+ f:"AWS Config records resource configurations over time and evaluates them against rules, for example flagging any EBS volume that isn't encrypted.",
+ q:"A company must continuously check that every EBS volume is encrypted and keep a history of how each resource's configuration has changed. Which AWS service meets these needs?",
+ a:["AWS Config","AWS CloudTrail","AWS Trusted Advisor","AWS Artifact"],
+ w:["","CloudTrail logs API calls but doesn't evaluate resources against compliance rules.","Trusted Advisor runs a fixed set of best-practice checks, not your own rules with full configuration history.","Artifact provides AWS's own compliance reports."],
+ c:"config history + compliance rules = Config"},
+{id:"awm_s_artifact",d:2,o:"2.2",g:"aws_audit",t:"AWS Artifact",
+ f:"AWS Artifact is the self-service portal for AWS's compliance reports (SOC, PCI, ISO) and agreements such as the Business Associate Addendum (BAA).",
+ q:"A company's external auditor asks for AWS's PCI DSS Attestation of Compliance and its SOC 2 report. Where can the company download these documents?",
+ a:["AWS Artifact","AWS Audit Manager","AWS Security Hub","AWS Trust & Safety"],
+ w:["","Audit Manager collects evidence about YOUR use of AWS; it doesn't hand out AWS's own reports.","Security Hub aggregates security findings in your account.","Trust & Safety handles abuse reports."],
+ c:"AWS's own audit reports = Artifact"},
+{id:"awm_s_region2",n:2,d:2,o:"2.2",g:"aws_comp",t:"Data residency",
+ f:"Customers choose the Region where their content is stored, and AWS doesn't move it out of that Region unless the customer does. That's how customers meet data residency rules.",
+ q:"A company must keep customer data inside Germany for regulatory reasons. Which TWO statements are true? (Choose TWO.)",
+ a:["Data stays in the Region the customer chooses unless the customer moves it","Choosing a Region in Germany helps the company meet its data residency requirement","AWS automatically copies all data to a US Region for backup","Edge locations hold the primary copy of database data","Meeting local regulations is entirely AWS's responsibility"],
+ w:["","Region choice is the main tool for data residency.","AWS doesn't move customer content out of the chosen Region.","Edge locations cache content for delivery; they don't hold primary database copies.","Compliance is shared: the customer must configure its workload to meet the rules."],
+ c:"you pick the Region, data stays there"},
+{id:"awm_s_root1",d:2,o:"2.3",g:"aws_root",t:"Root-only tasks",
+ f:"A few tasks need the root user, such as closing the AWS account, changing the account's root email or name, and restoring IAM user permissions. Everyday work should use IAM identities.",
+ q:"Which task can ONLY be performed while signed in as the AWS account root user?",
+ a:["Closing the AWS account","Creating an IAM user","Launching an Amazon EC2 instance","Creating an Amazon S3 bucket"],
+ w:["","IAM administrators can create IAM users.","Any identity with EC2 permissions can launch instances.","Any identity with S3 permissions can create buckets."],
+ c:"close the account = root"},
+{id:"awm_s_lpriv",d:2,o:"2.3",g:"aws_iam",t:"Least privilege in practice",
+ f:"Least privilege means granting only the permissions needed for the task, on only the resources needed, and nothing more.",
+ q:"An analyst only needs to download reports from one S3 bucket. Which permission set follows the principle of least privilege?",
+ a:["Allow s3:GetObject on that one bucket only","Allow s3:* on that one bucket","Allow read access to every S3 bucket in the account","Attach the AdministratorAccess managed policy"],
+ w:["","s3:* includes deleting and overwriting objects, which the analyst doesn't need.","Other buckets aren't part of the job.","Full admin is the opposite of least privilege."],
+ c:"only the action, only the resource"},
+{id:"awm_s_role",d:2,o:"2.3",g:"aws_iam",t:"IAM roles for applications",
+ f:"Applications on EC2 should get permissions from an IAM role (through an instance profile). The role provides temporary credentials that rotate automatically, so no keys are stored on the server.",
+ q:"An application on Amazon EC2 needs to read items from an Amazon DynamoDB table. What is the MOST secure way to give it access?",
+ a:["Attach an IAM role with DynamoDB read permissions to the instance","Store an IAM user's access keys in a file on the instance","Embed the root user's access keys in the application code","Make the DynamoDB table public"],
+ w:["","Long-term keys stored on a server can leak and don't rotate on their own.","Root keys should never exist, let alone ship in code.","DynamoDB tables can't simply be made public, and it would expose the data anyway."],
+ c:"app on AWS needs access = role"},
+{id:"awm_s_rootbp2",n:2,d:2,o:"2.3",g:"aws_root",t:"Protecting the root user",
+ f:"Root user best practices: turn on MFA, don't create (or delete) root access keys, use it only for the few tasks that need it, and do daily work with IAM identities.",
+ q:"Which TWO are AWS best practices for the account root user? (Choose TWO.)",
+ a:["Enable multi-factor authentication (MFA) on the root user","Do not create access keys for the root user","Use the root user for daily administrative work","Share the root password with the team lead as a backup","Turn off CloudTrail so root activity stays private"],
+ w:["","Root access keys give unrestricted programmatic access, so they shouldn't exist.","Daily work should use IAM identities with limited permissions.","Root credentials shouldn't be shared.","CloudTrail should stay on so root activity is logged."],
+ c:"MFA on, no root keys"},
+{id:"awm_s_idc",d:2,o:"2.3",g:"aws_iam",t:"IAM Identity Center",
+ f:"AWS IAM Identity Center gives the workforce single sign-on to multiple AWS accounts and business apps, and can connect to an existing corporate directory.",
+ q:"A company has 30 AWS accounts. Employees should sign in once with their existing corporate credentials and reach the accounts they're assigned to. Which service fits BEST?",
+ a:["AWS IAM Identity Center","Amazon Cognito","An IAM user for each employee in every account","AWS Secrets Manager"],
+ w:["","Cognito handles sign-in for customers of your own apps, not workforce access to AWS accounts.","Hundreds of separate IAM users are hard to manage and aren't single sign-on.","Secrets Manager stores secrets; it isn't a sign-in service."],
+ c:"workforce SSO across accounts = Identity Center"},
+{id:"awm_s_shieldadv",d:2,o:"2.4",g:"aws_ddos",t:"AWS Shield Advanced",
+ f:"Shield Standard is automatic and free. Shield Advanced is paid and adds enhanced detection, 24/7 access to the Shield Response Team, and protection against scaling charges caused by a DDoS attack.",
+ q:"A company wants 24/7 access to AWS DDoS experts during an attack and credits for scaling charges an attack causes. Which service provides this?",
+ a:["AWS Shield Advanced","AWS Shield Standard","AWS WAF","Amazon GuardDuty"],
+ w:["","Shield Standard is free, automatic protection without the response team or cost protection.","WAF filters web requests by rules; it doesn't include a response team or cost protection.","GuardDuty detects threats from log analysis; it isn't a DDoS service."],
+ c:"DDoS team + cost protection = Shield Advanced"},
+{id:"awm_s_waf",d:2,o:"2.4",g:"aws_ddos",t:"AWS WAF",
+ f:"AWS WAF is a web application firewall: rules inspect HTTP(S) requests to CloudFront, Application Load Balancer or API Gateway, blocking things like SQL injection, cross-site scripting, or traffic from chosen countries.",
+ q:"A company wants to block SQL injection attempts and requests from certain countries before they reach its Application Load Balancer. Which service should it use?",
+ a:["AWS WAF","Security groups","Network ACLs","AWS Shield Standard"],
+ w:["","Security groups filter by port, protocol and IP; they can't read HTTP request contents.","Network ACLs filter by IP and port at the subnet; they can't see SQL injection.","Shield Standard protects against network-layer DDoS, not application-layer attacks like SQL injection."],
+ c:"inspect web requests = WAF"},
+{id:"awm_s_gd",d:2,o:"2.4",g:"aws_det",t:"Amazon GuardDuty",
+ f:"Amazon GuardDuty is intelligent threat detection. It continuously analyzes CloudTrail events, VPC Flow Logs and DNS logs to find things like crypto-mining, compromised credentials and calls from known-bad IPs.",
+ q:"A company wants a managed service that continuously watches its account activity and network logs and alerts on threats such as an EC2 instance talking to a known crypto-mining server. Which service should it enable?",
+ a:["Amazon GuardDuty","Amazon Inspector","Amazon Macie","AWS Config"],
+ w:["","Inspector scans for software vulnerabilities; it doesn't watch live activity for threats.","Macie finds sensitive data in S3.","Config tracks configuration compliance, not threats."],
+ c:"threat detection from logs = GuardDuty"},
+{id:"awm_s_insp",d:2,o:"2.4",g:"aws_det",t:"Amazon Inspector",
+ f:"Amazon Inspector automatically scans EC2 instances, container images in Amazon ECR and Lambda functions for software vulnerabilities (CVEs) and unintended network exposure.",
+ q:"A company wants automated, continuous scanning of its EC2 instances and container images for known software vulnerabilities. Which service meets this need?",
+ a:["Amazon Inspector","Amazon GuardDuty","Amazon Detective","AWS Shield"],
+ w:["","GuardDuty spots threats in activity logs, not missing patches.","Detective helps investigate the root cause of findings after the fact.","Shield protects against DDoS."],
+ c:"CVE scanning = Inspector"},
+{id:"awm_s_ddos2",n:2,d:2,o:"2.4",g:"aws_ddos",t:"Services that help absorb DDoS attacks",
+ f:"AWS Shield provides DDoS protection, and Amazon CloudFront spreads traffic across the global edge network, absorbing attacks far from your origin.",
+ q:"Which TWO AWS services help protect a public website against distributed denial-of-service (DDoS) attacks? (Choose TWO.)",
+ a:["AWS Shield","Amazon CloudFront","Amazon Macie","AWS Artifact","Amazon Inspector"],
+ w:["","CloudFront serves from many edge locations, so attack traffic is absorbed at the edge.","Macie discovers sensitive data in S3.","Artifact provides compliance reports.","Inspector scans for vulnerabilities."],
+ c:"Shield + edge network"},
+{id:"awm_s_secrets",d:2,o:"2.4",g:"aws_keys",t:"AWS Secrets Manager rotation",
+ f:"AWS Secrets Manager stores secrets such as database credentials and can rotate them automatically on a schedule.",
+ q:"A company wants its database passwords stored centrally and changed automatically every 30 days without editing application code. Which service should it use?",
+ a:["AWS Secrets Manager","AWS Key Management Service (AWS KMS)","AWS Certificate Manager","Amazon Cognito"],
+ w:["","KMS manages encryption keys, not application passwords with rotation.","ACM manages TLS certificates.","Cognito handles end-user sign-in for apps."],
+ c:"rotate DB passwords = Secrets Manager"},
+{id:"awm_s_hsm",d:2,o:"2.4",g:"aws_keys",t:"AWS CloudHSM",
+ f:"AWS CloudHSM provides dedicated, single-tenant hardware security modules in the AWS Cloud that the customer controls exclusively. AWS KMS is the multi-tenant, fully managed option.",
+ q:"A bank's regulator requires that encryption keys live in single-tenant hardware security modules that only the bank controls. Which AWS service meets this requirement?",
+ a:["AWS CloudHSM","AWS Key Management Service (AWS KMS)","AWS Secrets Manager","AWS Certificate Manager"],
+ w:["","KMS uses HSMs too, but they're managed by AWS and shared, not single-tenant hardware under the bank's sole control.","Secrets Manager stores secrets; it isn't a dedicated HSM.","ACM manages TLS certificates."],
+ c:"single-tenant HSM = CloudHSM"},
+{id:"awm_s_hub",d:2,o:"2.4",g:"aws_det",t:"AWS Security Hub",
+ f:"AWS Security Hub collects findings from GuardDuty, Inspector, Macie and partner tools into one view and runs automated best-practice checks against standards.",
+ q:"A security team wants one dashboard that collects findings from GuardDuty, Inspector and Macie across accounts and checks the accounts against security best-practice standards. Which service provides this?",
+ a:["AWS Security Hub","Amazon Detective","AWS Trusted Advisor","Amazon CloudWatch"],
+ w:["","Detective is for investigating a finding's root cause, not aggregating all findings.","Trusted Advisor has some security checks but doesn't aggregate findings from these services.","CloudWatch is for metrics, logs and alarms."],
+ c:"one pane for security findings = Security Hub"},
+{id:"awm_s_iaa",d:2,o:"2.4",g:"aws_iam",t:"IAM Access Analyzer",
+ f:"IAM Access Analyzer finds resources, such as S3 buckets and IAM roles, that are shared with an entity outside your account or organization, so you can spot unintended access.",
+ q:"A company wants to find every S3 bucket and IAM role in its account that can be accessed by an external AWS account. Which tool should it use?",
+ a:["IAM Access Analyzer","Amazon Macie","AWS CloudTrail","AWS Shield"],
+ w:["","Macie finds sensitive data inside S3 objects, not who outside can reach a resource.","CloudTrail logs calls that already happened; it doesn't analyze policies for external access.","Shield is DDoS protection."],
+ c:"shared outside the account = Access Analyzer"},
+{id:"awm_s_abuse",d:2,o:"2.4",g:"aws_help",t:"Reporting abuse",
+ f:"If AWS resources are being used for abuse, such as spam, port scanning or DDoS from an EC2 instance, you report it to the AWS Trust & Safety team.",
+ q:"A company notices that an IP address belonging to AWS is sending phishing emails to its employees. Whom should it contact?",
+ a:["The AWS Trust & Safety team","AWS Professional Services","The AWS Partner Network","AWS Marketplace support"],
+ w:["","Professional Services is a paid consulting group.","Partners help customers build on AWS; they don't handle abuse reports.","Marketplace support handles third-party software purchases."],
+ c:"abuse from AWS resources = Trust & Safety"},
+
+// ---------- Domain 3: Cloud Technology and Services ----------
+{id:"awm_t_prog2",n:2,d:3,o:"3.1",g:"aws_access",t:"Programmatic access to AWS",
+ f:"Programmatic access uses the AWS CLI (commands and scripts) or the AWS SDKs (code in languages like Python, Java and JavaScript). The Management Console is the browser interface.",
+ q:"A developer wants to create AWS resources from scripts and from application code, without using a web browser. Which TWO options provide this? (Choose TWO.)",
+ a:["AWS Command Line Interface (AWS CLI)","AWS SDKs","AWS Management Console","AWS Artifact","Amazon CloudWatch dashboards"],
+ w:["","SDKs let application code call AWS APIs directly.","The console is the web-browser interface.","Artifact is a compliance report portal.","Dashboards display metrics; they don't create resources."],
+ c:"scripts and code = CLI + SDKs"},
+{id:"awm_t_cfn",d:3,o:"3.1",g:"aws_iac",t:"CloudFormation for repeatable environments",
+ f:"AWS CloudFormation is infrastructure as code: a template describes resources, and CloudFormation creates identical stacks wherever you deploy it.",
+ q:"A company needs to deploy identical, repeatable copies of its network, servers and databases in three Regions using templates kept in version control. Which service should it use?",
+ a:["AWS CloudFormation","AWS Elastic Beanstalk","AWS Systems Manager","AWS Config"],
+ w:["","Beanstalk deploys and runs web apps but doesn't model arbitrary infrastructure in templates.","Systems Manager operates and patches existing resources.","Config records configurations; it doesn't create resources."],
+ c:"templates, identical copies = CloudFormation"},
+{id:"awm_t_ssm",d:3,o:"3.1",g:"aws_ops",t:"Systems Manager Session Manager",
+ f:"Session Manager, part of AWS Systems Manager, opens shell sessions to instances through the console or CLI with no inbound SSH or RDP ports, bastion hosts or SSH keys, and logs every session.",
+ q:"A company wants administrators to open a shell on EC2 instances without opening inbound SSH ports or managing SSH keys. Which AWS capability should it use?",
+ a:["AWS Systems Manager Session Manager","EC2 Instance Connect through a public bastion host","AWS Direct Connect","Amazon Inspector"],
+ w:["","A bastion host still needs an open inbound port and has to be maintained.","Direct Connect is a private network link, not a way to open a shell.","Inspector scans for vulnerabilities."],
+ c:"shell with no open ports = Session Manager"},
+{id:"awm_t_region2",n:2,d:3,o:"3.2",g:"aws_geo",t:"Choosing a Region",
+ f:"Pick a Region based on compliance and data residency, proximity to users (latency), which services are available there, and pricing, which varies by Region.",
+ q:"Which TWO factors should a company consider when choosing an AWS Region for a new workload? (Choose TWO.)",
+ a:["Data residency and compliance requirements","Latency to the application's users","Whether AWS IAM is available in that Region","The company's AWS Support plan","The number of IAM users in the account"],
+ w:["","Closer Regions mean lower latency for users.","IAM is a global service; it isn't tied to a Region.","Support plans apply to the whole account, not to a Region.","IAM user count has nothing to do with Region choice."],
+ c:"compliance, latency, services, price"},
+{id:"awm_t_az",d:3,o:"3.2",g:"aws_geo",t:"Availability Zone",
+ f:"An Availability Zone is one or more discrete data centers with redundant power, networking and connectivity, inside a Region. AZs in a Region are physically separated but linked by low-latency networking.",
+ q:"Which statement describes an Availability Zone?",
+ a:["One or more discrete data centers with redundant power and networking within a Region","A geographic area that contains several Regions","A site used mainly to cache content close to users","A rack of AWS hardware installed in a customer's own data center"],
+ w:["","That's backwards: a Region contains several AZs.","That describes an edge location.","That describes AWS Outposts."],
+ c:"AZ = isolated data centers inside a Region"},
+{id:"awm_t_outposts",d:3,o:"3.2",g:"aws_edgez",t:"AWS Outposts",
+ f:"AWS Outposts brings AWS-managed infrastructure and services into the customer's own data center, for workloads that need very low latency to on-premises systems or local data processing.",
+ q:"A factory needs to run AWS services inside its own building, with very low latency to its on-premises machinery, using the same APIs and tools as in AWS Regions. Which option fits?",
+ a:["AWS Outposts","AWS Local Zones","AWS Wavelength","Amazon CloudFront"],
+ w:["","Local Zones are AWS-run sites in metro areas, not inside the customer's building.","Wavelength puts AWS compute in telecom 5G networks.","CloudFront caches content at edge locations; it doesn't run your workloads on site."],
+ c:"AWS in YOUR building = Outposts"},
+{id:"awm_t_memopt",d:3,o:"3.3",g:"aws_ec2fam",t:"Memory optimized instances",
+ f:"Memory optimized instances (such as the R and X families) suit workloads that process large data sets in memory, like in-memory databases and real-time big-data analytics.",
+ q:"A company runs an in-memory database that must hold hundreds of gigabytes of data in RAM. Which EC2 instance family type is the BEST fit?",
+ a:["Memory optimized","Compute optimized","Storage optimized","General purpose"],
+ w:["","Compute optimized favors CPU-heavy work like batch processing and gaming servers.","Storage optimized favors high, sequential disk I/O on local storage.","General purpose balances resources but isn't the best fit for very large in-memory data."],
+ c:"huge RAM = memory optimized"},
+{id:"awm_t_lambdalim",d:3,o:"3.3",g:"aws_compute",t:"Lambda's 15-minute limit",
+ f:"A single AWS Lambda invocation can run for at most 15 minutes. Longer jobs belong on EC2, containers (ECS/Fargate) or AWS Batch.",
+ q:"A nightly data job takes about two hours to finish. Why is AWS Lambda a poor fit for running it as a single function?",
+ a:["A Lambda invocation can run for a maximum of 15 minutes","Lambda functions can't run on a schedule","Lambda only supports the Python language","Lambda charges for time when the function is idle"],
+ w:["","Lambda can run on a schedule through Amazon EventBridge.","Lambda supports many languages, including Node.js, Java, Python, .NET, Go and Ruby.","Lambda charges only while code runs, which is its main cost advantage."],
+ c:"> 15 minutes = not one Lambda"},
+{id:"awm_t_svless2",n:2,d:3,o:"3.3",g:"aws_compute",t:"Serverless compute",
+ f:"With serverless compute you don't provision or manage servers. AWS Lambda runs functions; AWS Fargate runs containers without managing EC2 instances.",
+ q:"A company wants to run code and containers without provisioning or managing any servers. Which TWO AWS services are serverless compute options? (Choose TWO.)",
+ a:["AWS Lambda","AWS Fargate","Amazon EC2 Dedicated Hosts","Amazon EKS with self-managed EC2 nodes","Amazon Lightsail"],
+ w:["","Fargate runs containers on AWS-managed capacity.","Dedicated Hosts are physical servers you manage.","Self-managed nodes are EC2 instances you patch and scale.","Lightsail gives you simple virtual servers that you still manage."],
+ c:"no servers to manage = Lambda + Fargate"},
+{id:"awm_t_elb",d:3,o:"3.3",g:"aws_scale",t:"Elastic Load Balancing",
+ f:"Elastic Load Balancing spreads incoming traffic across multiple targets, such as EC2 instances in several AZs, and stops sending traffic to unhealthy ones.",
+ q:"A web application runs on EC2 instances in two Availability Zones. Which service spreads incoming user requests across the healthy instances?",
+ a:["Elastic Load Balancing","Amazon EC2 Auto Scaling","Amazon Route 53 Resolver","AWS Global Accelerator"],
+ w:["","Auto Scaling changes the NUMBER of instances; it doesn't route each request.","Route 53 Resolver answers DNS queries inside a VPC.","Global Accelerator routes users to the best Regional endpoint, typically a load balancer, not across instances by itself."],
+ c:"spread requests across instances = ELB"},
+{id:"awm_t_ddb",d:3,o:"3.4",g:"aws_db",t:"Amazon DynamoDB",
+ f:"Amazon DynamoDB is a serverless NoSQL key-value and document database with single-digit millisecond performance at virtually any scale.",
+ q:"A gaming company needs a fully managed, serverless NoSQL database that delivers single-digit millisecond responses for millions of players. Which service fits?",
+ a:["Amazon DynamoDB","Amazon RDS for MySQL","Amazon Redshift","Amazon Neptune"],
+ w:["","RDS is relational, not a serverless NoSQL key-value store.","Redshift is a data warehouse for analytics, not fast per-player lookups.","Neptune is a graph database for relationships."],
+ c:"serverless NoSQL, ms at scale = DynamoDB"},
+{id:"awm_t_rel2",n:2,d:3,o:"3.4",g:"aws_db",t:"Relational database options",
+ f:"Amazon RDS (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Db2) and Amazon Aurora (MySQL- and PostgreSQL-compatible) are AWS's managed relational databases.",
+ q:"A company needs a managed relational database that supports SQL joins and transactions. Which TWO AWS services fit? (Choose TWO.)",
+ a:["Amazon Aurora","Amazon RDS for PostgreSQL","Amazon DynamoDB","Amazon Neptune","Amazon ElastiCache"],
+ w:["","RDS for PostgreSQL is a managed relational engine.","DynamoDB is NoSQL key-value.","Neptune is a graph database.","ElastiCache is an in-memory cache."],
+ c:"relational = RDS or Aurora"},
+{id:"awm_t_multiaz",d:3,o:"3.4",g:"aws_db",t:"RDS Multi-AZ",
+ f:"An RDS Multi-AZ deployment keeps a synchronous standby in another Availability Zone and fails over automatically if the primary fails. Read replicas are for scaling reads.",
+ q:"A company needs its Amazon RDS database to fail over automatically to a standby copy in another Availability Zone if the primary fails. What should it enable?",
+ a:["A Multi-AZ deployment","Read replicas","Automated backups only","Amazon ElastiCache in front of the database"],
+ w:["","Read replicas spread read traffic; they're not the automatic failover standby.","Backups let you restore, but restoring isn't automatic failover.","A cache speeds up reads but doesn't replace a failed database."],
+ c:"automatic failover to another AZ = Multi-AZ"},
+{id:"awm_t_nat",d:3,o:"3.5",g:"aws_vpc",t:"NAT gateway",
+ f:"A NAT gateway lets instances in a private subnet start connections to the internet (for example to download updates) while blocking connections started from the internet.",
+ q:"EC2 instances in a private subnet must download software updates from the internet, but must not be reachable from the internet. What should be added?",
+ a:["A NAT gateway","An internet gateway attached directly to the private subnet","Public IP addresses on the instances","AWS Direct Connect"],
+ w:["","Routing the private subnet through an internet gateway makes it a public subnet.","Public IPs would make the instances reachable.","Direct Connect is a private link to on premises, not internet access."],
+ c:"outbound only from private subnet = NAT gateway"},
+{id:"awm_t_failover",d:3,o:"3.5",g:"aws_dns",t:"Route 53 failover routing",
+ f:"Route 53 failover routing sends traffic to a primary resource while its health check passes, and to a standby resource when it fails.",
+ q:"A company runs its site in one Region with a standby copy in another Region. Users should be sent to the standby automatically if the primary fails its health checks. Which Route 53 routing policy should it use?",
+ a:["Failover routing","Weighted routing","Geolocation routing","Simple routing"],
+ w:["","Weighted routing splits traffic by percentages, for example for testing.","Geolocation routes by the user's location, not by health.","Simple routing returns one record without health-based failover."],
+ c:"primary/standby on health = failover"},
+{id:"awm_t_sg2",n:2,d:3,o:"3.5",g:"aws_fw",t:"Security groups",
+ f:"Security groups are stateful firewalls for instances (attached to network interfaces). They have allow rules only, and return traffic for an allowed connection is allowed automatically.",
+ q:"Which TWO statements about security groups are correct? (Choose TWO.)",
+ a:["They are stateful: return traffic for an allowed request is automatically allowed","They control traffic at the instance (network interface) level","They support explicit deny rules","They automatically apply to every instance in a subnet","They evaluate rules in number order, lowest first"],
+ w:["","Security groups attach to instances' network interfaces.","Security groups only allow; explicit deny is a network ACL feature.","Subnet-wide filtering is what network ACLs do.","Numbered, in-order rules are a network ACL feature."],
+ c:"SG = stateful, instance level, allow only"},
+{id:"awm_t_ga",d:3,o:"3.5",g:"aws_edge",t:"AWS Global Accelerator",
+ f:"AWS Global Accelerator gives an application two static anycast IP addresses and routes users over the AWS global network to the nearest healthy endpoint. It suits TCP and UDP traffic such as gaming and VoIP.",
+ q:"A multiplayer game uses UDP and needs fixed IP addresses that players connect to, with traffic routed over the AWS global network to the nearest healthy Region. Which service fits BEST?",
+ a:["AWS Global Accelerator","Amazon CloudFront","Amazon Route 53 weighted routing","AWS Direct Connect"],
+ w:["","CloudFront is built to cache HTTP(S) content, not to front a UDP game server with static IPs.","DNS routing doesn't give static IPs or carry traffic over the AWS network.","Direct Connect links a company's own network to AWS, not players."],
+ c:"static IPs + UDP + global network = Global Accelerator"},
+{id:"awm_t_deep",d:3,o:"3.6",g:"aws_s3class",t:"S3 Glacier Deep Archive",
+ f:"S3 Glacier Deep Archive is the lowest-cost S3 storage class, for data kept for years and rarely accessed. Standard retrieval takes up to 12 hours.",
+ q:"A company must keep tax records for seven years. The records are almost never read, and a retrieval time of up to 12 hours is acceptable. Which storage class is the MOST cost-effective?",
+ a:["S3 Glacier Deep Archive","S3 Standard-Infrequent Access","S3 Glacier Instant Retrieval","S3 Intelligent-Tiering"],
+ w:["","Standard-IA is for data needed quickly but rarely; it costs more to store.","Instant Retrieval gives millisecond access, which they don't need, at a higher storage price.","Intelligent-Tiering suits unknown access patterns; this pattern is known: almost never."],
+ c:"years, rarely, hours OK = Deep Archive"},
+{id:"awm_t_ebs",d:3,o:"3.6",g:"aws_block",t:"Amazon EBS persistence",
+ f:"Amazon EBS volumes are network-attached block storage that persists independently of the instance, so data survives stop and start. Instance store data is lost when the instance stops.",
+ q:"A database on a single EC2 instance needs block storage whose data survives when the instance is stopped and started. Which storage should it use?",
+ a:["Amazon EBS","Instance store","Amazon S3","Amazon ElastiCache"],
+ w:["","Instance store is temporary: data is lost when the instance stops or terminates.","S3 is object storage, not a block device for a database's files.","ElastiCache is an in-memory cache, not persistent block storage."],
+ c:"persistent block storage = EBS"},
+{id:"awm_t_s3feat2",n:2,d:3,o:"3.6",g:"aws_s3",t:"S3 features",
+ f:"S3 Versioning keeps every version of an object so you can recover from deletes and overwrites. Lifecycle rules move objects to cheaper storage classes or expire them automatically.",
+ q:"Which TWO statements about Amazon S3 are correct? (Choose TWO.)",
+ a:["Versioning lets you recover objects that were overwritten or deleted","Lifecycle rules can move objects to cheaper storage classes automatically","S3 can be used as an EC2 instance's boot volume","S3 buckets exist in a single Availability Zone by default","Bucket names only need to be unique within one AWS account"],
+ w:["","Lifecycle rules automate tiering and expiration.","Boot volumes are block storage (EBS), not objects.","S3 Standard stores data across at least three AZs.","Bucket names must be globally unique across all AWS accounts."],
+ c:"versioning + lifecycle"},
+{id:"awm_t_bedrock",d:3,o:"3.7",g:"aws_ai",t:"Amazon Bedrock",
+ f:"Amazon Bedrock is a fully managed service that offers foundation models from Amazon and other AI companies through one API, so you can build generative AI apps without managing infrastructure.",
+ q:"A company wants to add a generative AI feature to its app using foundation models from several providers through one API, without training models or managing infrastructure. Which service fits?",
+ a:["Amazon Bedrock","Amazon SageMaker AI","Amazon Comprehend","Amazon Lex"],
+ w:["","SageMaker AI is for building, training and deploying your own models, which is more work than asked.","Comprehend is a ready-made natural language service, not access to many foundation models.","Lex builds chatbots with voice and text, not general access to foundation models."],
+ c:"foundation models via API = Bedrock"},
+{id:"awm_t_transcribe",d:3,o:"3.7",g:"aws_ai",t:"Amazon Transcribe",
+ f:"Amazon Transcribe converts speech to text. Amazon Polly does the reverse, turning text into lifelike speech.",
+ q:"A call center wants to convert thousands of recorded customer calls into text so they can be searched. Which service should it use?",
+ a:["Amazon Transcribe","Amazon Polly","Amazon Translate","Amazon Textract"],
+ w:["","Polly turns text into speech, the opposite direction.","Translate converts text between languages.","Textract pulls text from scanned documents, not audio."],
+ c:"speech → text = Transcribe"},
+{id:"awm_t_kinesis",d:3,o:"3.7",g:"aws_analytics",t:"Amazon Kinesis",
+ f:"Amazon Kinesis collects and processes streaming data in real time, such as clickstreams, IoT telemetry and application logs.",
+ q:"A media site wants to collect and analyze user clickstream data in real time as users browse. Which service is designed for this?",
+ a:["Amazon Kinesis","Amazon Athena","AWS Glue","Amazon Redshift"],
+ w:["","Athena queries data already sitting in S3, not live streams.","Glue prepares and catalogs data (ETL), mostly in batches.","Redshift is a data warehouse for analysis of stored data."],
+ c:"real-time streaming = Kinesis"},
+{id:"awm_t_sqs",d:3,o:"3.8",g:"aws_msg",t:"Amazon SQS decoupling",
+ f:"Amazon SQS is a managed message queue. Producers drop messages in and consumers process them at their own pace, so a traffic spike in one part doesn't overwhelm another.",
+ q:"An order website sometimes receives more orders than the processing service can handle, and orders get lost. Which service should sit between them to hold orders until they can be processed?",
+ a:["Amazon Simple Queue Service (Amazon SQS)","Amazon Simple Notification Service (Amazon SNS)","Amazon EventBridge Scheduler","AWS Step Functions"],
+ w:["","SNS pushes messages to subscribers right away; it doesn't hold a backlog for consumers to pull.","Scheduler runs tasks at set times; it doesn't buffer orders.","Step Functions coordinates the steps of a workflow; the buffering problem calls for a queue."],
+ c:"buffer and decouple = SQS"},
+{id:"awm_t_notify2",n:2,d:3,o:"3.8",g:"aws_msg",t:"Messaging end users",
+ f:"Amazon SNS sends notifications to subscribers, including email, SMS and mobile push. Amazon SES sends email at scale, such as receipts and marketing mail.",
+ q:"A company wants to send order confirmation emails and text-message alerts to its customers. Which TWO services can send messages directly to end users? (Choose TWO.)",
+ a:["Amazon Simple Notification Service (Amazon SNS)","Amazon Simple Email Service (Amazon SES)","Amazon Simple Queue Service (Amazon SQS)","AWS Step Functions","Amazon Athena"],
+ w:["","SES is built for sending email to people.","SQS queues messages between software components, not to people.","Step Functions orchestrates workflows.","Athena runs SQL queries on S3 data."],
+ c:"people get messages from SNS / SES"},
+
+// ---------- Domain 4: Billing, Pricing, and Support ----------
+{id:"awm_b_spot",d:4,o:"4.1",g:"aws_price",t:"Spot Instances for interruptible work",
+ f:"Spot Instances use spare EC2 capacity at up to 90% off On-Demand prices, but AWS can reclaim them with a two-minute warning. They suit flexible, fault-tolerant work.",
+ q:"A studio renders video frames in batches. Jobs can stop and restart without problems, and finishing time is flexible. Which EC2 pricing option is MOST cost-effective?",
+ a:["Spot Instances","On-Demand Instances","Dedicated Hosts","A 3-year Standard Reserved Instance"],
+ w:["","On-Demand works but costs far more for interruptible work.","Dedicated Hosts are the most expensive option, for licensing or compliance needs.","A 3-year commitment suits steady 24/7 use, not flexible batches."],
+ c:"interruptible + flexible = Spot"},
+{id:"awm_b_csp",d:4,o:"4.1",g:"aws_price",t:"Compute Savings Plans",
+ f:"Compute Savings Plans give a discount for committing to a dollar-per-hour amount of compute for 1 or 3 years, and apply across EC2 (any family, size or Region), Fargate and Lambda.",
+ q:"A company has steady compute spend across EC2, AWS Fargate and AWS Lambda, and expects to change instance families and Regions over the next three years. Which option gives a discount while keeping that flexibility?",
+ a:["Compute Savings Plans","EC2 Instance Savings Plans","Standard Reserved Instances","Spot Instances"],
+ w:["","EC2 Instance Savings Plans lock you to one instance family in one Region and don't cover Fargate or Lambda.","Standard RIs are tied to specific instance attributes and only cover EC2.","Spot can be interrupted and isn't a commitment discount for steady use."],
+ c:"most flexible commitment = Compute Savings Plans"},
+{id:"awm_b_free2",n:2,d:4,o:"4.1",g:"aws_price",t:"What AWS doesn't charge for",
+ f:"Data transfer IN to AWS from the internet is free, and IAM (users, groups, roles, policies) has no charge. Data transfer out to the internet, EBS storage and NAT gateways are billed.",
+ q:"Which TWO of the following have NO charge? (Choose TWO.)",
+ a:["Data transferred into AWS from the internet","Creating IAM users, groups and roles","Data transferred out of AWS to the internet","EBS volumes attached to a stopped EC2 instance","A NAT gateway that is running but idle"],
+ w:["","IAM is offered at no extra charge.","Outbound data transfer to the internet is billed per GB.","EBS storage is billed whether the instance is running or not.","NAT gateways bill per hour plus per GB processed."],
+ c:"data IN and IAM are free"},
+{id:"awm_b_dhost",d:4,o:"4.1",g:"aws_price",t:"Dedicated Hosts for BYOL",
+ f:"Dedicated Hosts are physical servers dedicated to you, with visibility of sockets and cores, so you can use existing per-socket or per-core software licenses.",
+ q:"A company wants to bring its existing software licenses, which are priced per physical CPU socket, to Amazon EC2. Which option should it use?",
+ a:["Dedicated Hosts","Dedicated Instances","Spot Instances","Compute Savings Plans"],
+ w:["","Dedicated Instances run on single-tenant hardware but don't give socket and core visibility for licensing.","Spot is a pricing model for spare capacity, not for license control.","Savings Plans are a discount, not a way to see physical sockets."],
+ c:"per-socket licenses = Dedicated Hosts"},
+{id:"awm_b_anomaly",d:4,o:"4.2",g:"aws_cost",t:"AWS Cost Anomaly Detection",
+ f:"AWS Cost Anomaly Detection uses machine learning to learn your normal spend and alerts you to unusual spikes, without you setting fixed thresholds.",
+ q:"A company wants to be alerted when its spending suddenly spikes in an unusual way, using machine learning instead of fixed budget thresholds. Which service should it use?",
+ a:["AWS Cost Anomaly Detection","AWS Budgets","AWS Pricing Calculator","AWS Cost and Usage Report"],
+ w:["","Budgets alert when spend crosses thresholds you set, not on learned unusual patterns.","Pricing Calculator estimates costs before you build.","The Cost and Usage Report is detailed billing data, not an alerting service."],
+ c:"ML spots unusual spend = Cost Anomaly Detection"},
+{id:"awm_b_consol",d:4,o:"4.2",g:"aws_cost",t:"Consolidated billing",
+ f:"Consolidated billing in AWS Organizations gives one bill for all member accounts and combines their usage, so volume pricing tiers and discounts are reached sooner.",
+ q:"A company has 12 AWS accounts and wants a single bill plus combined usage so it reaches volume pricing discounts sooner. Which feature provides this?",
+ a:["Consolidated billing in AWS Organizations","AWS Cost Explorer","Cost allocation tags","AWS Budgets"],
+ w:["","Cost Explorer analyzes spending but doesn't combine accounts into one bill.","Tags label costs for reporting; they don't merge bills.","Budgets alert on spend; they don't combine billing."],
+ c:"one bill, combined volume = consolidated billing"},
+{id:"awm_b_cur",d:4,o:"4.2",g:"aws_cost",t:"Cost and Usage Report",
+ f:"The AWS Cost and Usage Report (delivered through AWS Data Exports) is the most detailed billing data: line items by hour or day, delivered to an S3 bucket for analysis with tools like Athena.",
+ q:"A finance team wants the most detailed, line-item billing data, delivered to an S3 bucket so it can query the data with Amazon Athena. Which option fits?",
+ a:["AWS Cost and Usage Report","AWS Cost Explorer","AWS Budgets reports","The AWS Pricing Calculator"],
+ w:["","Cost Explorer shows charts and summaries in the console, not raw line items in S3.","Budgets reports summarize budget status.","The Pricing Calculator estimates future costs; it doesn't report actual usage."],
+ c:"most detailed, to S3 = CUR"},
+{id:"awm_b_tam",d:4,o:"4.3",g:"aws_support",t:"Designated TAM",
+ f:"A designated Technical Account Manager (TAM) who proactively guides your architecture and operations comes with Enterprise Support (and higher tiers), not with lower plans.",
+ q:"A large company wants a designated Technical Account Manager (TAM) who proactively reviews its architecture and operations. Which AWS Support plan is the lowest that provides this?",
+ a:["Enterprise Support","Business Support+","Basic Support","AWS re:Post Private"],
+ w:["","Business Support+ (which replaces Developer and Business) gives 24/7 expert help but no designated TAM.","Basic is free and has no technical support cases or TAM.","re:Post Private is a private knowledge community, not a support plan with a TAM."],
+ c:"designated TAM = Enterprise"},
+{id:"awm_b_basic2",n:2,d:4,o:"4.3",g:"aws_support",t:"What Basic Support includes",
+ f:"Every account gets Basic Support for free: customer service for billing and account questions, documentation and whitepapers, AWS re:Post, the AWS Health Dashboard, and core Trusted Advisor checks.",
+ q:"Which TWO resources are available to every AWS customer on the free Basic Support plan? (Choose TWO.)",
+ a:["AWS re:Post community forums","The AWS Health Dashboard","Technical support cases with AWS engineers","A designated Technical Account Manager","Infrastructure Event Management for a launch"],
+ w:["","The Health Dashboard is available to all accounts.","Technical cases need a paid plan.","A designated TAM needs Enterprise Support.","Event management help comes with higher paid plans."],
+ c:"free = re:Post, Health Dashboard, docs"},
+{id:"awm_b_mkt",d:4,o:"4.3",g:"aws_help",t:"AWS Marketplace",
+ f:"AWS Marketplace is a digital catalog of third-party software, data and services you can buy and deploy on AWS, billed through your AWS bill.",
+ q:"A company wants to buy a third-party firewall appliance that runs on EC2 and have the license charges appear on its AWS bill. Where should it look?",
+ a:["AWS Marketplace","AWS Partner Network","AWS Professional Services","AWS Artifact"],
+ w:["","The Partner Network is a program of partner companies, not a software store.","Professional Services is AWS's consulting team.","Artifact provides compliance reports."],
+ c:"buy third-party software on your AWS bill = Marketplace"},
+{id:"awm_b_apn",d:4,o:"4.3",g:"aws_help",t:"AWS Partner Network",
+ f:"The AWS Partner Network (APN) is AWS's global community of validated consulting and technology partners, such as firms that help customers plan and run migrations.",
+ q:"A company with no in-house AWS skills wants to hire an outside consulting firm, recognized by AWS, to plan and carry out its migration. Where should it find one?",
+ a:["The AWS Partner Network (APN)","AWS Marketplace","AWS re:Post","AWS Trusted Advisor"],
+ w:["","Marketplace mainly sells software and data products.","re:Post is a community Q&A site, not a place to hire a firm.","Trusted Advisor runs automated best-practice checks."],
+ c:"third-party consultants = APN"}
 );
 </script>
 <script>
@@ -5046,8 +5511,9 @@ const META={
     foot:"Security+ SY0-701 study deck · Waves 1–6: pretest misses, confusion pairs, all five domains, PBQs and the Crucible",
     DOM:{1:"General Security Concepts",2:"Threats, Vulnerabilities & Mitigations",3:"Security Architecture",4:"Security Operations",5:"Security Program Management & Oversight"},
     WT:{1:.12,2:.22,3:.18,4:.28,5:.20}},
-  aws:{name:"AWS Cloud Practitioner",exam:"AWS Certified Cloud Practitioner · CLF-C02",wave:"AWS Wave 1",pass:"target 80%+ (the real exam passes at 700 of 1000)",
-    foot:"AWS Cloud Practitioner CLF-C02 study deck · AWS Wave 1: all 19 task statements, PBQs and the Crucible",
+  aws:{name:"AWS Cloud Practitioner",exam:"AWS Certified Cloud Practitioner · CLF-C02",wave:"AWS Wave 2",pass:"target 80%+ (the real exam passes at 700 of 1000)",
+    foot:"AWS Cloud Practitioner CLF-C02 study deck · AWS Wave 1: all 19 task statements, PBQs and the Crucible · Wave 2: full mock exams and the Weak Drill",
+    mock:{n:65,min:90,cut:700,label:"CLF-C02 Mock"},examAt:"2026-12-15T14:15:00-06:00",
     DOM:{1:"Cloud Concepts",2:"Security and Compliance",3:"Cloud Technology and Services",4:"Billing, Pricing, and Support"},
     WT:{1:.24,2:.30,3:.34,4:.12},
     OBJ:{"1.1":"Benefits of the AWS Cloud","1.2":"Design principles (Well-Architected)","1.3":"Migration benefits and strategies","1.4":"Cloud economics",
@@ -5065,9 +5531,9 @@ const META={
       "5.1":"Value chain activities and their purposes","5.2":"Value streams across the chain",
       "6.1":"Purpose of the 15 ITIL practices","6.2":"Key terms: asset, event, CI, change, incident, problem, known error",
       "7.1":"Continual improvement","7.2":"Change enablement","7.3":"Incident management","7.4":"Problem management","7.5":"Service request management","7.6":"Service desk","7.7":"Service level management"}}};
-let DKEY="sec",DECK,PBQ,HARD,DOM,WT,OBJ,DKS=[];
-const ALLCARDS=Object.values(DECKSETS).flatMap(x=>x.DECK.concat(x.HARD)), ALLPBQ=Object.values(DECKSETS).flatMap(x=>x.PBQ);
-function useDeck(k){if(!DECKSETS[k])k="sec";DKEY=k;const x=DECKSETS[k],m=META[k];DECK=x.DECK;PBQ=x.PBQ;HARD=x.HARD;DOM=m.DOM;WT=m.WT;OBJ=m.OBJ;
+let DKEY="sec",DECK,PBQ,HARD,MOCK=[],DOM,WT,OBJ,DKS=[];
+const ALLCARDS=Object.values(DECKSETS).flatMap(x=>x.DECK.concat(x.HARD,x.MOCK||[])), ALLPBQ=Object.values(DECKSETS).flatMap(x=>x.PBQ);
+function useDeck(k){if(!DECKSETS[k])k="sec";DKEY=k;const x=DECKSETS[k],m=META[k];DECK=x.DECK;PBQ=x.PBQ;HARD=x.HARD;MOCK=x.MOCK||[];DOM=m.DOM;WT=m.WT;OBJ=m.OBJ;
   DKS=Object.keys(DOM).map(Number)}
 const bestKey=n=>DKEY==="sec"?n:DKEY+"_"+n; // Security+ keeps its original keys so existing streaks survive
 const domsByWeight=()=>DKS.slice().sort((a,b)=>WT[b]-WT[a]||a-b);
@@ -5100,6 +5566,8 @@ function domainStats(){
 function pool(){if(hardOn){const ds=S.settings.domains;return HARD.filter(c=>(!ds.length||ds.includes(c.d))&&(heat<2||c.lv===2))}
   if(focus)return DECK.filter(c=>c.o===focus.o);const ds=S.settings.domains;return DECK.filter(c=>!ds.length||ds.includes(c.d))}
 function isWeak(id){const s=cs(id);return s.seen>0&&(s.last!=="r"||s.b<=1)}
+// Weak Drill: every card, Crucible and mock question in this deck you've missed or blanked, until you get it right
+function cramPool(){const ds=S.settings.domains;return DECK.concat(HARD,MOCK).filter(c=>(!ds.length||ds.includes(c.d))&&isWeak(c.id))}
 
 // ---------- session / selector ----------
 let sess=null;
@@ -5115,7 +5583,7 @@ function grade(id,r){
       const bk=bestKey(heat===2?"ibest":"cbest"); if(sess.best>(S.settings[bk]||0)){S.settings[bk]=sess.best;save()}}}
 }
 function nextCard(){
-  let P=pool(); if(sess.mode==="weak") P=P.filter(c=>isWeak(c.id));
+  let P=sess.mode==="cram"?cramPool():pool(); if(sess.mode==="weak") P=P.filter(c=>isWeak(c.id));
   if(!P.length) return null;
   const inP=new Set(P.map(c=>c.id));
   sess.requeue.forEach(q=>q.n--);
@@ -5130,7 +5598,7 @@ function nextCard(){
   const now=Date.now();
   const due=P.filter(c=>{const s=cs(c.id);return s.seen>0&&s.due<=now&&!recent.has(c.id)});
   const fresh=P.filter(c=>cs(c.id).seen===0&&!recent.has(c.id));
-  if(sess.mode==="weak"){const w=P.filter(c=>!recent.has(c.id));const L=(w.length?w:P).slice().sort((a,b)=>cs(a.id).b-cs(b.id).b);return pickRand(L.slice(0,4)).id}
+  if(sess.mode==="weak"||sess.mode==="cram"){const w=P.filter(c=>!recent.has(c.id));const L=(w.length?w:P).slice().sort((a,b)=>cs(a.id).b-cs(b.id).b);return pickRand(L.slice(0,4)).id}
   if(due.length&&(Math.random()<0.65||!fresh.length)){
     due.sort((a,b)=>cs(a.id).b-cs(b.id).b||cs(a.id).due-cs(b.id).due);return pickRand(due.slice(0,4)).id}
   if(fresh.length){
@@ -5145,8 +5613,8 @@ function advance(){
   const id=nextCard(); sess.cur=id; sess.picked=null; sess.done=false; sess.flipped=false;
   if(!id){render();return}
   sess.recent.push(id); if(sess.recent.length>20)sess.recent.shift(); sess.last=id;
-  const m=sess.mode; sess.fmt=m==="flip"?"flip":(m==="drill"||isHot(m))?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
-  const c=BYID[id]; sess.order=shuffle([0,1,2,3]);
+  const m=sess.mode; sess.fmt=m==="flip"?"flip":(m==="drill"||m==="cram"||isHot(m))?"mc":(Math.random()<(m==="weak"?0.5:0.6)?"mc":"flip");
+  const c=BYID[id]; sess.order=shuffle([...c.a.keys()]); sess.sel=[];
   if(isHot(m)) startClock();
   render();
 }
@@ -5156,7 +5624,8 @@ function startClock(){stopClock(); sess.paused=false; sess.deadline=Date.now()+c
 function pauseClock(){if(!sess||!isHot(sess.mode)||sess.done||sess.paused||view!=="study"||!sess.cur)return;
   sess.remain=Math.max(0,sess.deadline-Date.now()); sess.paused=true; stopClock(); render()}
 function resumeClock(){if(!sess||!sess.paused)return; sess.paused=false; sess.deadline=Date.now()+sess.remain; runClock(); render()}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseClock()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){pauseClock();if(view==="mock")pauseMock(true)}});
+function submitMulti(){if(!sess||sess.done)return;const c=BYID[sess.cur];if(sess.sel.length!==nOf(c))return;stopClock();sess.picked=sess.sel.slice();sess.done=true;grade(sess.cur,isRightAns(c,sess.picked)?"r":"w");render()}
 window.addEventListener("blur",()=>pauseClock());
 function runClock(){stopClock();
   ctick=setInterval(()=>{if(!sess||!isHot(sess.mode)||sess.done||sess.paused||view!=="study"){stopClock();return}
@@ -5171,6 +5640,7 @@ let view="home";
 const IC=(()=>{const sv=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   return {book:sv('<path d="M12 6.5C10.3 5.2 7.6 4.6 4 4.8v12.6c3.6-.2 6.3.4 8 1.7 1.7-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.3.4-8 1.7z"/><path d="M12 6.5v12.6"/>'),
     flame:sv('<path d="M12 21c3.6 0 6-2.4 6-5.8 0-3.6-2.6-5.6-3.6-8.7-.3-.9-1.4-1.1-1.9-.3-.8 1.3-.9 2.8-.4 4.2-1.3-.6-2.2-1.8-2.4-3.3-.1-.8-1.1-1.1-1.6-.5C6.9 8.4 6 10.9 6 13.3 6 18.3 8.4 21 12 21z"/><path d="M12 21c-1.5 0-2.6-1.1-2.6-2.7 0-1.7 1.3-2.6 2.6-4.3 1.3 1.7 2.6 2.6 2.6 4.3 0 1.6-1.1 2.7-2.6 2.7z"/>'),
+    target:sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'),
     comet:sv('<path d="M14.5 9.5 4 20"/><path d="M11 6.5 5.5 12"/><path d="M17.5 12.5 12 18"/><path d="m17 3 1.6 2.4L21 7l-2.4 1.6L17 11l-1.6-2.4L13 7l2.4-1.6z"/>')};
 })();
 const MODES={
@@ -5180,6 +5650,8 @@ const MODES={
   weak:{n:"Weak Spots",d:"Only cards you've missed or hit 'No idea' on."},
   pbq:{n:"PBQ Lab",d:"Hands-on: configure rules, read logs, put steps in order, match items. Partial credit, every item explained."},
   exam:{n:"Mini Exam",d:"30 timed MC, no feedback until the end. Domain breakdown."},
+  mock:{n:IC.target+"Full Mock Exam",d:"The real thing, rehearsed: 65 questions, 90 minutes, weighted like the exam, Choose-TWO items, flag and review, scaled score out of 1000."},
+  cram:{n:IC.flame+"Weak Drill",d:"Multiple choice only, nothing but questions you've missed: cards, Crucible and mock questions. Each one leaves the queue once you get it right."},
   audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."},
   crucible:{n:IC.flame+"The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong. ⏸ Pause anytime: switching apps pauses it for you."},
   inferno:{n:IC.comet+"The Inferno",d:"Extra hard. Multi-step scenarios where two answers look right and only one is BEST. 60 seconds each. Also mixed into the Crucible."}
@@ -5204,11 +5676,11 @@ function homeView(){
   const myEx=S.exams.filter(e=>(e.deck||"sec")===DKEY), lastEx=myEx[myEx.length-1];
   const chips=`<button class="chip ${S.settings.domains.length?"":"on"}" data-act="dom" data-d="0">All domains</button>`+
     DKS.map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
-  const tiles=Object.entries(MODES).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings[bestKey("cbest")]||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings[bestKey("ibest")]||0}</em>`:""}</span></button>`).join("");
+  const tiles=Object.entries(MODES).filter(([k])=>k!=="mock"||META[DKEY].mock).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""} ${k==="mock"?"mockt":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings[bestKey("cbest")]||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings[bestKey("ibest")]||0}</em>`:""}</span></button>`).join("");
   const rows=domsByWeight().map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
     <div class="bar"><i style="width:${Math.round(x.m*100)}%"></i></div>
     <small>${Math.round(WT[d]*100)}% of exam · ${x.seen}/${x.n} cards seen</small><button class="linkbtn gl" data-act="guide" data-d="${d}">${IC.book}Study guide</button></div>`}).join("");
-  return header()+`
+  return header()+cramHtml()+`
   <section>
     <div class="eyebrow">Study next</div>
     <div class="next"><b>D${top} · ${DOM[top]}</b>
@@ -5218,7 +5690,7 @@ function homeView(){
   </section>
   <section>
     <div class="eyebrow">Your numbers</div>
-    <div class="stats">${[[seen,`Seen / ${DECK.length}`,seen/DECK.length,""],[dueN,"Due now",seen?dueN/seen:0,"warn"],[weakN,"Weak spots",seen?weakN/seen:0,"miss"]].map(([v,l,f,c])=>`<div><b>${v}</b><span>${l}</span><i class="sbar ${c}" title="${Math.round(f*100)}%"><i style="width:${Math.min(100,Math.round(f*100))}%"></i></i></div>`).join("")}<div><b>${lastEx?lastEx.score+"%":`<button class="take" data-act="start" data-m="exam">Take one</button>`}</b><span>Last mini exam</span>${lastEx?`<i class="sbar ${lastEx.score>=75?"safe":"warn"}"><i style="width:${lastEx.score}%"></i></i>`:""}</div></div>
+    <div class="stats">${[[seen,`Seen / ${DECK.length}`,seen/DECK.length,""],[dueN,"Due now",seen?dueN/seen:0,"warn"],[weakN,"Weak spots",seen?weakN/seen:0,"miss"]].map(([v,l,f,c])=>`<div><b>${v}</b><span>${l}</span><i class="sbar ${c}" title="${Math.round(f*100)}%"><i style="width:${Math.min(100,Math.round(f*100))}%"></i></i></div>`).join("")}<div><b>${lastEx?lastEx.score+"%":`<button class="take" data-act="start" data-m="exam">Take one</button>`}</b><span>${lastEx&&lastEx.mock?"Last mock":"Last mini exam"}</span>${lastEx?`<i class="sbar ${lastEx.score>=75?"safe":"warn"}"><i style="width:${lastEx.score}%"></i></i>`:""}</div></div>
   </section>
   <section>
     <div class="eyebrow">Modes</div>
@@ -5241,17 +5713,31 @@ function homeView(){
   </section>
   <footer><svg class="mark sm" viewBox="112 140 790 745" aria-hidden="true"><path fill="currentColor" d="M 302.5233,816.8908 C 158.6117,796.5580 122.4606,623.8228 246.6554,549.9464 C 303.6350,516.0524 373.9624,556.0254 360.1457,614.4524 C 359.9506,615.2774 359.2400,618.4913 358.5666,621.5945 C 354.9525,638.2474 345.1357,650.8156 344.1327,640.0739 C 341.7214,614.2525 318.7643,600.3077 293.8731,609.5449 C 252.3610,624.9502 245.5339,685.4343 282.2541,712.4822 C 365.0141,773.4427 580.6021,648.6273 563.1058,549.8822 C 561.1493,538.8403 561.0846,539.1612 565.0050,540.4570 C 566.6187,540.9903 573.5641,543.2654 580.4391,545.5127 C 645.3699,566.7369 709.8209,620.9305 730.0330,671.2987 C 733.4672,679.8567 732.8010,679.8777 723.7324,671.4973 C 699.8470,649.4244 669.4463,647.7952 637.0649,666.8527 C 623.7424,674.6934 620.8205,677.0628 594.1608,701.6430 C 567.7460,725.9974 529.0135,754.1123 500.4391,769.6730 C 496.8641,771.6198 491.9141,774.3428 489.4391,775.7240 C 486.9641,777.1052 480.2141,780.3538 474.4391,782.9431 C 468.6641,785.5324 462.0471,788.5081 459.7347,789.5558 C 438.6450,799.1114 405.9376,809.0506 381.4391,813.3484 C 377.8641,813.9756 370.8891,815.1964 365.9391,816.0613 C 352.9929,818.3233 316.0799,818.8062 302.5233,816.8908 L 302.5233,816.8908 M 840.2830,626.4896 C 894.6300,761.2871 763.1126,878.9626 637.0363,808.3449 C 579.1935,775.9461 578.6473,695.0543 636.1550,677.8064 C 636.9670,677.5628 640.1056,676.5713 643.1298,675.6030 C 659.3587,670.4064 675.1514,672.6238 666.3504,678.8634 C 645.1940,693.8623 644.5960,720.7161 665.0413,737.6539 C 699.1387,765.9018 754.9331,741.5722 759.9971,696.2476 C 771.4104,594.0951 555.5231,469.7981 478.7555,534.3230 C 470.1712,541.5383 470.4814,541.4338 469.6434,537.3908 C 469.2985,535.7265 467.7961,528.5742 466.3048,521.4966 C 452.2201,454.6528 466.9276,371.7398 500.4417,329.0514 C 506.1360,321.7983 506.4873,322.3648 503.7640,334.4087 C 496.5910,366.1305 510.3804,393.2728 543.0754,411.7872 C 556.5269,419.4045 560.0398,420.7503 594.6567,431.5481 C 628.9556,442.2467 672.6701,461.7327 700.4333,478.6985 C 703.9068,480.8211 708.7399,483.7465 711.1736,485.1993 C 713.6073,486.6521 719.7956,490.8734 724.9255,494.5801 C 730.0554,498.2868 735.9410,502.5294 738.0045,504.0081 C 756.8247,517.4945 781.7860,540.8503 797.7573,559.9178 C 800.0879,562.7003 804.6327,568.1304 807.8567,571.9848 C 816.2887,582.0654 835.1635,613.7917 840.2830,626.4896 L 840.2830,626.4896 M 406.5109,255.9767 C 496.0754,141.5120 663.7441,196.5718 665.6255,341.0659 C 666.4887,407.3587 596.7075,448.2775 553.0165,407.0984 C 552.3996,406.5169 549.9716,404.2945 547.6209,402.1597 C 535.0060,390.7033 529.0301,375.9177 538.8342,380.4199 C 562.4018,391.2424 585.9569,378.3333 590.4029,352.1583 C 597.8176,308.5052 548.8503,272.3506 507.0660,290.6274 C 412.8926,331.8194 413.1920,580.9317 507.4560,615.1520 C 517.9968,618.9786 517.7512,618.7622 514.6688,621.5094 C 513.4000,622.6403 507.9571,627.5176 502.5734,632.3479 C 451.7272,677.9675 372.5687,706.6869 318.8425,699.0070 C 309.7140,697.7021 310.0289,697.1147 321.8209,693.4512 C 352.8792,683.8023 369.4905,658.2891 369.1769,620.7172 C 369.0479,605.2593 368.4570,601.5441 360.4997,566.1661 C 352.6155,531.1130 347.6336,483.5122 348.4449,450.9857 C 348.5463,446.9162 348.6632,441.2679 348.7045,438.4339 C 348.7459,435.5999 349.3075,428.1299 349.9526,421.8340 C 350.5977,415.5380 351.3292,408.3197 351.5780,405.7932 C 353.8475,382.7512 361.5936,349.4563 370.1208,326.0909 C 371.3652,322.6813 373.7955,316.0304 375.5214,311.3111 C 380.0355,298.9684 398.0739,266.7593 406.5109,255.9767 L 406.5109,255.9767"/></svg>COBALT · ${META[DKEY].foot} · A Forge of Fables joint</footer>`;
 }
+// Exam-week panel: countdown, the full mock, the weak drill, and any mock left mid-run
+function cramHtml(){
+  const m=META[DKEY]; if(!m.mock) return "";
+  const weakN=cramPool().length, mocks=S.exams.filter(e=>e.deck===DKEY&&e.mock), lastM=mocks[mocks.length-1];
+  const ms=m.examAt?new Date(m.examAt)-Date.now():0;
+  const when=ms>0?(ms<36e5*24?`${Math.floor(ms/36e5)}h ${Math.floor(ms/6e4)%60}m to exam`:`${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h to exam`):"";
+  const live=mk&&!mk.done&&mk.deck===DKEY;
+  const best=mocks.length?Math.max(...mocks.map(e=>e.scaled||0)):0;
+  return `<section class="cram"><div class="eyebrow">Exam week${when?` · ${when}`:""}</div>
+    <h2>Cram mode</h2>
+    <p class="note">${live?`You have a mock in progress: question ${mk.i+1} of ${mk.ids.length}, ${fmtT(Math.round(mockLeft()/1000))} left.`:lastM?`Last mock: <b class="${lastM.scaled>=m.mock.cut?"okc":"noc"}">${lastM.scaled}</b> (${lastM.score}% raw) · best ${best} · ${mocks.length} taken. Pass line ${m.mock.cut}.`:`Take a full ${m.mock.n}-question, ${m.mock.min}-minute mock, then let the Weak Drill hammer whatever you missed.`}</p>
+    <div class="row">${live?`<button class="btn primary" data-act="mresume">▶ Resume mock</button><button class="btn ghost" data-act="mquit">${mk.arm&&Date.now()-mk.arm<4000?"Tap again to abandon it":"Abandon it"}</button>`:`<button class="btn primary" data-act="mstart">${IC.target}Full mock exam · ${m.mock.n} Q · ${m.mock.min} min</button>`}<button class="btn" data-act="start" data-m="cram" ${weakN?"":"disabled"}>${IC.flame}Weak Drill · ${weakN} to clear</button></div>
+  </section>`;
+}
 function studyTop(){
   const m=MODES[sess.mode]; const pct=sess.answered?Math.round(sess.right/sess.answered*100):0;
   const flipFmt=sess.fmt==="flip";
   return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${m.n}${focus?` · ${focus.o} ${esc(OBJ[focus.o])}`:""}</div></div>
-   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}${isHot(sess.mode)?`<span class="crux"><span>${heat===2?IC.comet:IC.flame}<b>${sess.streak}</b> streak</span><span>${rankOf()}</span><span class="timer ${sess.done||sess.paused?"":"live"}" id="qtimer">${sess.done?"—":fmtT(Math.max(0,Math.round((sess.paused?sess.remain:sess.deadline-Date.now())/1000)))}</span>${!sess.done&&sess.cur?(sess.paused?`<button class="toggle on" data-act="cresume">▶ Resume</button>`:`<button class="toggle" data-act="cpause" aria-label="Pause timer">⏸ Pause</button>`):""}</span>`:""}<span class="sess">${sess.answered} done · ${pct}%</span></div></div>`;
+   <div class="row" style="align-items:center">${flipFmt?`<button class="toggle ${S.settings.rev?"on":""}" data-act="rev">⇄ Reverse</button>`:""}${isHot(sess.mode)?`<span class="crux"><span>${heat===2?IC.comet:IC.flame}<b>${sess.streak}</b> streak</span><span>${rankOf()}</span><span class="timer ${sess.done||sess.paused?"":"live"}" id="qtimer">${sess.done?"—":fmtT(Math.max(0,Math.round((sess.paused?sess.remain:sess.deadline-Date.now())/1000)))}</span>${!sess.done&&sess.cur?(sess.paused?`<button class="toggle on" data-act="cresume">▶ Resume</button>`:`<button class="toggle" data-act="cpause" aria-label="Pause timer">⏸ Pause</button>`):""}</span>`:""}<span class="sess">${sess.mode==="cram"?`${cramPool().length} left · `:""}${sess.answered} done · ${pct}%</span></div></div>`;
 }
 function tagHtml(c){return `<div class="tag"><span class="d">D${c.d} · ${c.o}</span><span>${esc(DOM[c.d])}</span></div>`}
 function studyView(){
   if(!sess.cur){
-    return studyTop()+`<div class="card"><h2>${sess.mode==="weak"?"No weak spots yet":"Nothing in this filter"}</h2>
-    <p class="note">${sess.mode==="weak"?"Miss a few cards or hit 'No idea' in another mode and they'll land here.":"Change the domain filter on the home screen."}</p>
+    return studyTop()+`<div class="card"><h2>${sess.mode==="cram"?(sess.answered?"Weak queue cleared":"Nothing to drill yet"):sess.mode==="weak"?"No weak spots yet":"Nothing in this filter"}</h2>
+    <p class="note">${sess.mode==="cram"?(sess.answered?`Every question you'd missed is now answered right. ${sess.right} of ${sess.answered} right this run. Take another mock to find the next batch.`:"Take a mock exam or run any mode. Every miss lands here."):sess.mode==="weak"?"Miss a few cards or hit 'No idea' in another mode and they'll land here.":"Change the domain filter on the home screen."}</p>
     <button class="btn primary" data-act="home">Back home</button></div>`;
   }
   const c=BYID[sess.cur];
@@ -5267,26 +5753,27 @@ function studyView(){
   }
   if(isHot(sess.mode)&&sess.paused&&!sess.done) return studyTop()+`<div class="card pausecard"><div class="eyebrow">Paused</div><h2>⏸ Clock frozen at ${fmtT(Math.round(sess.remain/1000))}</h2><p class="note">The question is hidden while paused, so the timer stays honest. Pick up right where you left off.</p><button class="btn primary" data-act="cresume">▶ Resume <span class="kbd">P</span></button></div>`;
   // MC
-  const L="ABCD"; const done=sess.done;
+  const L="ABCDE"; const done=sess.done, n=nOf(c), multi=n>1, sel=sess.sel||[];
   const opts=sess.order.map((oi,pos)=>{
-    let cls=""; if(done){ if(oi===0)cls="right"; else if(sess.picked===oi)cls="wrong"; }
-    return `<button class="opt ${cls}" data-act="pick" data-o="${oi}" ${done?"disabled":""}><span class="k">${L[pos]}</span><span>${esc(c.a[oi])}</span></button>`}).join("");
+    let cls=""; const mine=multi?(done?Array.isArray(sess.picked)&&sess.picked.includes(oi):sel.includes(oi)):sess.picked===oi;
+    if(done){ if(oi<n)cls="right"; else if(mine)cls="wrong"; } else if(mine)cls="sel";
+    return `<button class="opt ${multi?"multi":""} ${cls}" data-act="${multi?"mtog":"pick"}" data-o="${oi}" ${done?"disabled":""}><span class="k">${L[pos]}</span><span>${esc(c.a[oi])}</span></button>`}).join("");
   let fb="";
   if(done){
     const p=sess.picked;
     const cr=isHot(sess.mode);
-    const v=p===0?["good",cr?"Survived the forge.":"Correct."]:p===-1?["idk","No idea? Here's every option."]:p===-2?["bad","Time's up. The forge doesn't wait."]:["bad",cr?"Melted. Read every trap below.":"Not quite."];
+    const v=isRightAns(c,p)?["good",cr?"Survived the forge.":"Correct."]:p===-1?["idk","No idea? Here's every option."]:p===-2?["bad","Time's up. The forge doesn't wait."]:["bad",cr?"Melted. Read every trap below.":multi?"Not quite. Choose-"+n+" questions are all or nothing.":"Not quite."];
     fb=`<div class="fb ${v[0]}"><div class="verdict">${v[1]}</div>${breakdownHtml(c,sess.order,p)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`;
     fb+=`<button class="btn primary" data-act="next">Next <span class="kbd">Enter</span></button>`;
-  } else fb=`<button class="linkbtn" data-act="pick" data-o="-1">I have no idea <span class="kbd">N</span></button>`;
-  return studyTop()+`<div class="card">${tagHtml(c)}<p class="q">${esc(c.q)}</p><div class="opts">${opts}</div>${fb}</div>`;
+  } else fb=(multi?`<button class="btn primary" data-act="msub" ${sel.length===n?"":"disabled"}>Submit · ${sel.length}/${n} picked <span class="kbd">Enter</span></button>`:"")+`<button class="linkbtn" data-act="pick" data-o="-1">I have no idea <span class="kbd">N</span></button>`;
+  return studyTop()+`<div class="card">${tagHtml(c)}<p class="q">${esc(c.q)}</p>${multi?`<p class="multi-hint">Multiple response: pick ${n}.</p>`:""}<div class="opts">${opts}</div>${fb}</div>`;
 }
 // Every option, in the order shown (A–D): why the right one is right, why each wrong one is wrong.
 function breakdownHtml(c,order,picked){
-  const L="ABCD";
-  return `<div class="bd">`+order.map((oi,pos)=>{const ok=oi===0, mine=oi===picked;
+  const L="ABCDE", n=nOf(c);
+  return `<div class="bd">`+order.map((oi,pos)=>{const ok=oi<n, mine=Array.isArray(picked)?picked.includes(oi):oi===picked;
     const tag=(ok?"✓ Correct answer":"✗ Wrong")+(mine?" · your pick":"");
-    return `<div class="bdr ${ok?"ok":""} ${mine?"mine":""}"><div class="bdh"><span class="k">${L[pos]}</span><div><b>${esc(c.a[oi])}</b><span class="bdtag">${tag}</span></div></div><p>${esc(ok?c.f:c.w[oi])}</p></div>`}).join("")+`</div>`;
+    return `<div class="bdr ${ok?"ok":""} ${mine?"mine":""}"><div class="bdh"><span class="k">${L[pos]}</span><div><b>${esc(c.a[oi])}</b><span class="bdtag">${tag}</span></div></div><p>${esc(ok?(oi>0&&c.w[oi]?c.w[oi]:c.f):c.w[oi])}</p></div>`}).join("")+`</div>`;
 }
 function othersHtml(c,skip,open){
   const li=[1,2,3].filter(i=>!skip.includes(i)).map(i=>`<li><b>${esc(c.a[i])}</b>: ${esc(c.w[i])}</li>`).join("");
@@ -5337,6 +5824,105 @@ function examView(){
    <div class="prog"><i style="width:${(ex.i)/ex.ids.length*100}%"></i></div>
    <div class="card">${tagHtml(c)}<p class="q">${esc(c.q)}</p><div class="opts">${opts}</div>
    <div class="row2"><button class="btn" data-act="xprev" ${ex.i===0?"disabled":""}>← Back</button><button class="btn primary" data-act="${last?"xfinish":"xnext"}">${last?"Finish":"Next →"}</button></div></div>`;
+}
+
+// ---------- full mock exam (decks with META.mock, e.g. CLF-C02: 65 Q, 90 min, scaled 100–1000, pass 700) ----------
+// Mirrors the real exam: domain-weighted, mixed order, multiple-response items ("Choose TWO", all-or-nothing),
+// flag for review, jump anywhere, no feedback until you submit. Survives the app being closed: the run is kept
+// under its own key (MKEY), never inside cobalt.v1.
+let mk=null; const MKEY="cobalt.mock";
+const MOCKFULL=()=>DECK.concat(HARD,MOCK);
+const nOf=c=>c.n||1;
+const isRightAns=(c,a)=>{if(a===null||a===undefined)return false;const n=nOf(c);
+  if(n===1)return a===0; return Array.isArray(a)&&a.length===n&&a.every(i=>i<n)};
+function mockSave(){try{if(mk&&!mk.done)localStorage.setItem(MKEY,JSON.stringify(mk));else localStorage.removeItem(MKEY)}catch(e){}}
+function mockLoad(){try{const r=localStorage.getItem(MKEY);if(!r)return;const m=JSON.parse(r);
+  if(m&&!m.done&&m.ids&&m.ids.every(id=>BYID[id])){if(!m.paused&&m.deadline)m.remain=Math.max(0,m.deadline-Date.now());m.paused=true;m.arm=0;mk=m}}catch(e){}}
+// Scaled score estimate. AWS doesn't publish its conversion; we treat ~70% raw as the 700 line.
+const scaledOf=p=>Math.round(p<=.7?100+600*p/.7:700+300*(p-.7)/.3);
+function startMock(){
+  const cfg=META[DKEY].mock; if(!cfg)return;
+  const recentKey=bestKey("mockrecent"), recent=new Set(S.settings[recentKey]||[]);
+  // exact per-domain counts by exam weight (largest remainder), then ~13% of each domain as multiple-response
+  const raw=DKS.map(d=>({d,x:WT[d]*cfg.n})); raw.forEach(r=>r.k=Math.floor(r.x));
+  let left=cfg.n-raw.reduce((t,r)=>t+r.k,0); raw.slice().sort((a,b)=>(b.x-b.k)-(a.x-a.k)).forEach(r=>{if(left>0){r.k++;left--}});
+  const picks=[];
+  raw.forEach(({d,k})=>{
+    const all=shuffle(MOCKFULL().filter(c=>c.d===d)), fresh=all.filter(c=>!recent.has(c.id)), used=all.filter(c=>recent.has(c.id));
+    const ordered=fresh.concat(used); const multi=ordered.filter(c=>nOf(c)>1), single=ordered.filter(c=>nOf(c)===1);
+    const wantM=Math.min(multi.length,Math.round(k*.13)); const got=multi.slice(0,wantM).concat(single.slice(0,k-wantM));
+    if(got.length<k) got.push(...ordered.filter(c=>!got.includes(c)).slice(0,k-got.length));
+    picks.push(...got.map(c=>c.id))});
+  const ids=shuffle(picks);
+  mk={deck:DKEY,ids,orders:ids.map(id=>shuffle([...BYID[id].a.keys()])),ans:ids.map(()=>null),flag:ids.map(()=>false),
+      i:0,remain:cfg.min*60e3,deadline:0,paused:false,done:false,grid:false,arm:0,t0:Date.now()};
+  S.settings[recentKey]=ids.concat([...recent]).slice(0,cfg.n*2); save();
+  view="mock"; resumeMock(); window.scrollTo(0,0);
+}
+let mtick=null;
+function mockLeft(){return mk.paused?mk.remain:Math.max(0,mk.deadline-Date.now())}
+function resumeMock(){if(!mk||mk.done)return; mk.paused=false; mk.deadline=Date.now()+mk.remain; mockSave(); runMockClock(); if(view!=="mock"){view="mock";window.scrollTo(0,0)} render()}
+function pauseMock(quiet){if(!mk||mk.done||mk.paused)return; mk.remain=mockLeft(); mk.paused=true; clearInterval(mtick); mtick=null; mockSave(); if(!quiet&&view==="mock")render()}
+function runMockClock(){clearInterval(mtick);
+  mtick=setInterval(()=>{if(!mk||mk.done||mk.paused){clearInterval(mtick);mtick=null;return}
+    const s=Math.round(mockLeft()/1000), t=document.getElementById("mtimer");
+    if(t){t.textContent=fmtT(s);t.classList.toggle("low",s<600)}
+    if(s<=0) finishMock()},500)}
+function finishMock(){
+  if(!mk||mk.done)return; clearInterval(mtick); mtick=null;
+  mk.used=mk.paused?mk.remain:mockLeft(); mk.used=META[mk.deck].mock.min*60e3-mk.used; mk.done=true;
+  let right=0; mk.ids.forEach((id,k)=>{const c=BYID[id],a=mk.ans[k],ok=isRightAns(c,a); if(ok)right++;
+    const s=Object.assign({},cs(id)); s.seen++;
+    if(ok){s.b=s.b===0?2:Math.min(6,s.b+1);s.right++;s.last="r"} else {s.b=1;s.wrong++;s.last=a===null?"i":"w"}
+    s.due=Date.now()+INT[s.b]; S.cards[id]=s});
+  const p=right/mk.ids.length; mk.right=right; mk.score=Math.round(p*100); mk.scaled=scaledOf(p);
+  S.exams.push({t:Date.now(),score:mk.score,n:mk.ids.length,deck:mk.deck,mock:1,scaled:mk.scaled}); if(S.exams.length>50)S.exams.shift();
+  save(); mockSave(); view="mock"; render(); window.scrollTo(0,0);
+}
+function mockPick(oi){if(!mk||mk.done||mk.paused)return; const c=BYID[mk.ids[mk.i]], n=nOf(c);
+  if(n===1) mk.ans[mk.i]=oi;
+  else {let a=Array.isArray(mk.ans[mk.i])?mk.ans[mk.i].slice():[]; a=a.includes(oi)?a.filter(x=>x!==oi):a.concat(oi);
+    if(a.length>n) a.shift(); mk.ans[mk.i]=a.length?a:null}
+  mockSave(); render()}
+function mockGo(i){if(!mk)return; mk.i=Math.max(0,Math.min(mk.ids.length-1,i)); mk.grid=false; mockSave(); render(); window.scrollTo(0,0)}
+const answered=k=>{const a=mk.ans[k],n=nOf(BYID[mk.ids[k]]);return n===1?a!==null:Array.isArray(a)&&a.length===n};
+function mockGridHtml(){
+  return `<div class="navgrid">${mk.ids.map((id,k)=>`<button class="navq ${answered(k)?"done":""} ${mk.flag[k]?"flag":""} ${k===mk.i?"cur":""}" data-act="mgo" data-i="${k}">${k+1}</button>`).join("")}</div>
+   <p class="note navkey"><span class="navq done">1</span> answered <span class="navq">1</span> open <span class="navq flag">1</span> flagged for review</p>`;
+}
+function mockView(){
+  const cfg=META[mk.deck].mock, N=mk.ids.length;
+  if(mk.done){
+    const pass=mk.scaled>=cfg.cut;
+    const byD={}; mk.ids.forEach((id,k)=>{const d=BYID[id].d;byD[d]=byD[d]||{n:0,r:0};byD[d].n++;if(isRightAns(BYID[id],mk.ans[k]))byD[d].r++});
+    const rows=domsByWeight().filter(d=>byD[d]).map(d=>{const x=byD[d],p=Math.round(x.r/x.n*100);return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${x.r}/${x.n} · ${p}%</span></div><div class="bar ${p<70?"low":""}"><i style="width:${p}%"></i></div><small>${Math.round(WT[d]*100)}% of the exam</small>${p<80?`<button class="linkbtn gl" data-act="guide" data-d="${d}">${IC.book}Review D${d} in the study guide</button>`:""}</div>`}).join("");
+    const miss=mk.ids.map((id,k)=>({id,k})).filter(o=>!isRightAns(BYID[o.id],mk.ans[o.k]));
+    const misses=miss.map(({id,k})=>{const c=BYID[id],a=mk.ans[k];
+      return `<div class="miss-item"><div class="eyebrow">Question ${k+1}${mk.flag[k]?" · flagged":""}</div>${tagHtml(c)}<p>${esc(c.q)}</p>${a===null?`<p class="err">Left blank</p>`:nOf(c)>1&&(!Array.isArray(a)||a.length<nOf(c))?`<p class="err">Picked ${Array.isArray(a)?a.length:0} of ${nOf(c)}: multiple-response is all or nothing</p>`:""}${breakdownHtml(c,mk.orders[k],a)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`}).join("");
+    const flaggedRight=mk.ids.filter((id,k)=>mk.flag[k]&&isRightAns(BYID[id],mk.ans[k])).length;
+    return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${esc(cfg.label)} · Results</div></div></div>
+     <section class="mockres"><div class="eyebrow">Estimated scaled score</div><div class="score" style="color:var(${pass?"--safe":"--miss"})">${mk.scaled}</div>
+      <div class="scale"><i style="width:${(mk.scaled-100)/9}%"></i><b style="left:${(cfg.cut-100)/9}%"></b></div>
+      <p class="verdict2 ${pass?"ok":"no"}">${pass?`PASS · ${mk.scaled-cfg.cut} points over the ${cfg.cut} line`:`Below the ${cfg.cut} line by ${cfg.cut-mk.scaled} points`}</p>
+      <p class="note">${mk.right} of ${N} correct (${mk.score}%) in ${fmtT(Math.round(mk.used/1000))} of ${cfg.min}:00. ${flaggedRight?`${flaggedRight} of your flagged questions were right. `:""}The scale is an estimate: AWS doesn't publish its raw-to-scaled conversion, so treat ~70% raw as the 700 line and aim for 80%+.</p>
+      <div class="row"><button class="btn primary" data-act="mstart">New mock exam</button>${miss.length?`<button class="btn" data-act="start" data-m="cram">${IC.flame}Weak Drill · drill these misses</button>`:""}</div></section>
+     <section><div class="eyebrow">By domain</div><div>${rows}</div></section>
+     ${misses?`<section><div class="eyebrow">Review your ${miss.length} misses</div><div class="miss-list">${misses}</div></section>`:""}`;
+  }
+  const left=Math.round(mockLeft()/1000), done=mk.ids.filter((id,k)=>answered(k)).length;
+  const top=`<div class="bar-top"><div class="left"><button class="btn ghost" data-act="mhome" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${esc(cfg.label)} · ${mk.i+1}/${N}</div></div>
+    <div class="row" style="align-items:center"><span class="timer ${left<600?"low":""}" id="mtimer">${fmtT(left)}</span>${mk.paused?"":`<button class="toggle" data-act="mpause" aria-label="Pause timer">⏸ Pause</button>`}</div></div>
+    <div class="prog"><i style="width:${done/N*100}%"></i></div>`;
+  if(mk.paused) return top+`<div class="card pausecard"><div class="eyebrow">Paused</div><h2>⏸ ${fmtT(left)} left · ${done}/${N} answered</h2><p class="note">Questions stay hidden while paused. The real exam has no pause, so try to do one straight through before Tuesday.</p><button class="btn primary" data-act="mresume">▶ Resume <span class="kbd">P</span></button></div>`;
+  const id=mk.ids[mk.i], c=BYID[id], L="ABCDE", n=nOf(c), a=mk.ans[mk.i];
+  const isSel=oi=>n===1?a===oi:Array.isArray(a)&&a.includes(oi);
+  const opts=mk.orders[mk.i].map((oi,pos)=>`<button class="opt ${n>1?"multi":""} ${isSel(oi)?"sel":""}" data-act="mpick" data-o="${oi}"><span class="k">${L[pos]}</span><span>${esc(c.a[oi])}</span></button>`).join("");
+  const last=mk.i===N-1, open=N-done, flagged=mk.flag.filter(Boolean).length;
+  const submit=`<button class="btn ${last?"primary":"ghost"}" data-act="mfinish">${mk.arm&&Date.now()-mk.arm<4000?`Tap again: submit with ${open} unanswered`:`Submit exam${open?` · ${open} open`:""}${flagged?` · ${flagged} flagged`:""}`}</button>`;
+  return top+`<div class="card">${tagHtml(c)}<p class="q">${esc(c.q)}</p>${n>1?`<p class="multi-hint">Multiple response: pick ${n}. ${n===2?"Both":"All "+n} must be right to score.</p>`:""}<div class="opts">${opts}</div>
+    <div class="row2"><button class="btn" data-act="mprev" ${mk.i===0?"disabled":""}>← Back</button><button class="btn ${last?"":"primary"}" data-act="mnext" ${last?"disabled":""}>Next →</button></div>
+    <div class="row mockbar"><button class="toggle ${mk.flag[mk.i]?"on flagon":""}" data-act="mflag">⚑ ${mk.flag[mk.i]?"Flagged":"Flag for review"} <span class="kbd">F</span></button><button class="toggle ${mk.grid?"on":""}" data-act="mgrid">▦ All questions</button>${submit}</div>
+    ${mk.grid?mockGridHtml():""}</div>`;
 }
 
 // ---------- audio ----------
@@ -5492,6 +6078,7 @@ META.sec.OBJ={"1.1":"Security controls","1.2":"Fundamental security concepts","1
 "4.1":"Securing computing resources","4.2":"Asset management","4.3":"Vulnerability management","4.4":"Alerting and monitoring","4.5":"Enterprise security capabilities","4.6":"Identity and access management","4.7":"Automation and orchestration","4.8":"Incident response","4.9":"Data sources for investigations",
 "5.1":"Security governance","5.2":"Risk management","5.3":"Third-party risk","5.4":"Compliance and privacy","5.5":"Audits and assessments","5.6":"Security awareness"};
 useDeck(S.settings.deck);
+mockLoad();
 let focus=null; // {o:"1.4"} narrows every mode to one objective
 let gd={d:1,o:null,hl:null,weak:false};
 function openGuide(d,o,hl){
@@ -5528,6 +6115,7 @@ function renderView(){
   if(view==="home") app.innerHTML=homeView();
   else if(view==="study") app.innerHTML=studyView();
   else if(view==="exam") app.innerHTML=examView();
+  else if(view==="mock") app.innerHTML=mk?mockView():homeView();
   else if(view==="audio") app.innerHTML=audioView();
   else if(view==="pbq") app.innerHTML=pbqView();
   else if(view==="guide") app.innerHTML=guideView();
@@ -5537,7 +6125,7 @@ let _fx={};
 const _rm=matchMedia("(prefers-reduced-motion: reduce)");
 function _anim(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener("animationend",()=>el.classList.remove(cls),{once:true})}
 function applyFx(){
-  const st=view==="study"&&sess?{cur:sess.cur,fl:!!sess.flipped,dn:!!sess.done}:view==="exam"&&ex?{cur:ex.i}:{};
+  const st=view==="study"&&sess?{cur:sess.cur,fl:!!sess.flipped,dn:!!sess.done}:view==="exam"&&ex?{cur:ex.i}:view==="mock"&&mk?{cur:mk.done?"done":mk.paused?"p":mk.i}:{};
   const p=_fx; _fx=Object.assign({view},st);
   if(_rm.matches||!p.view) return;
   if(p.view!==view) return _anim(app,"vin");
@@ -5546,10 +6134,11 @@ function applyFx(){
   if(view==="study"&&!p.dn&&st.dn){app.querySelectorAll(".opt.right,.opt.wrong").forEach(o=>_anim(o,"flash"));_anim(app.querySelector(".fb"),"fbin")}
 }
 setTimeout(()=>document.documentElement.classList.add("booted"),1800);
-function go(v){ if(v!=="study")stopClock(); if(view==="audio"&&v!=="audio") stopAudio(); if(view==="exam"&&ex&&!ex.done&&v!=="exam"){clearInterval(ex.tick)} view=v; render(); window.scrollTo(0,0) }
+function go(v){ if(v!=="study")stopClock(); if(view==="mock"&&v!=="mock") pauseMock(true); if(view==="audio"&&v!=="audio") stopAudio(); if(view==="exam"&&ex&&!ex.done&&v!=="exam"){clearInterval(ex.tick)} view=v; render(); window.scrollTo(0,0) }
 function start(m){
   hardOn=isHot(m); heat=m==="inferno"?2:1; stopClock();
   if(m==="exam") return startExam();
+  if(m==="mock") return mk&&!mk.done&&mk.deck===DKEY?resumeMock():startMock();
   if(m==="pbq") return startPbq();
   if(m==="audio"){au.q=audioQueue();au.i=0;au.phase="";return go("audio")}
   sess=newSession(m); view="study"; advance(); window.scrollTo(0,0);
@@ -5573,6 +6162,21 @@ app.addEventListener("click",e=>{
   else if(a==="pick"){if(sess.done)return;stopClock();const o=+t.dataset.o;sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":o===-1?"i":"w");render()}
   else if(a==="next") advance();
   else if(a==="xpick"){ex.ans[ex.i]=+t.dataset.o;render()}
+  else if(a==="mtog"){if(sess.done)return;const o=+t.dataset.o,n=nOf(BYID[sess.cur]);let s2=sess.sel.includes(o)?sess.sel.filter(x=>x!==o):sess.sel.concat(o);if(s2.length>n)s2.shift();sess.sel=s2;render()}
+  else if(a==="msub") submitMulti();
+  else if(a==="mstart"){if(mk&&!mk.done&&mk.deck===DKEY)return resumeMock();hardOn=false;stopClock();startMock()}
+  else if(a==="mresume") resumeMock();
+  else if(a==="mpause") pauseMock();
+  else if(a==="mhome"){pauseMock(true);go("home")}
+  else if(a==="mquit"){if(mk.arm&&Date.now()-mk.arm<4000){mk=null;mockSave();render()}else{mk.arm=Date.now();render();setTimeout(()=>{if(view==="home")render()},4000)}}
+  else if(a==="mpick") mockPick(+t.dataset.o);
+  else if(a==="mnext") mockGo(mk.i+1);
+  else if(a==="mprev") mockGo(mk.i-1);
+  else if(a==="mgo") mockGo(+t.dataset.i);
+  else if(a==="mflag"){mk.flag[mk.i]=!mk.flag[mk.i];mockSave();render()}
+  else if(a==="mgrid"){mk.grid=!mk.grid;render()}
+  else if(a==="mfinish"){const open=mk.ids.filter((id,k)=>!answered(k)).length;
+    if(!open||(mk.arm&&Date.now()-mk.arm<4000)) finishMock(); else {mk.arm=Date.now();render();setTimeout(()=>{if(view==="mock"&&mk&&!mk.done)render()},4000)}}
   else if(a==="xnext"){ex.i++;render();window.scrollTo(0,0)}
   else if(a==="xprev"){ex.i--;render()}
   else if(a==="xfinish") finishExam();
@@ -5603,6 +6207,15 @@ app.addEventListener("change",e=>{
 document.addEventListener("keydown",e=>{
   if(document.querySelector(".modal")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
+  if(view==="mock"&&mk&&!mk.done){
+    if(mk.paused){if(k==="p"||k==="enter"){e.preventDefault();resumeMock()}return}
+    const idx="12345".indexOf(k)>-1?"12345".indexOf(k):"abcde".indexOf(k);
+    if(idx>-1&&idx<mk.orders[mk.i].length) mockPick(mk.orders[mk.i][idx]);
+    else if(k==="enter"||k==="arrowright"){if(mk.i<mk.ids.length-1)mockGo(mk.i+1)}
+    else if(k==="arrowleft"){if(mk.i>0)mockGo(mk.i-1)}
+    else if(k==="f"){mk.flag[mk.i]=!mk.flag[mk.i];mockSave();render()}
+    else if(k==="p") pauseMock();
+    return}
   if(view==="study"&&sess&&sess.paused){if(k==="p"||k===" "||k==="enter"){e.preventDefault();resumeClock()}return}
   if(view==="study"&&sess&&sess.cur&&isHot(sess.mode)&&!sess.done&&k==="p"){pauseClock();return}
   if(view==="study"&&sess&&sess.cur){
@@ -5611,8 +6224,10 @@ document.addEventListener("keydown",e=>{
       else if(k==="n"&&!sess.flipped){grade(sess.cur,"i");advance()}
       else if(sess.flipped&&["1","2","3"].includes(k)){grade(sess.cur,{1:"w",2:"i",3:"r"}[k]);advance()}
     } else {
-      if(!sess.done){const idx="1234".indexOf(k)>-1?"1234".indexOf(k):"abcd".indexOf(k);
-        if(idx>-1){stopClock();const o=sess.order[idx];sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":"w");render()}
+      if(!sess.done){const idx="12345".indexOf(k)>-1?"12345".indexOf(k):"abcde".indexOf(k), n=nOf(BYID[sess.cur]);
+        if(idx>-1&&idx<sess.order.length&&n>1){const o=sess.order[idx];let s2=sess.sel.includes(o)?sess.sel.filter(x=>x!==o):sess.sel.concat(o);if(s2.length>n)s2.shift();sess.sel=s2;render()}
+        else if(k==="enter"&&n>1){if(sess.sel.length===n)submitMulti()}
+        else if(idx>-1&&idx<sess.order.length){stopClock();const o=sess.order[idx];sess.picked=o;sess.done=true;grade(sess.cur,o===0?"r":"w");render()}
         else if(k==="n"){stopClock();sess.picked=-1;sess.done=true;grade(sess.cur,"i");render()}}
       else if(k==="enter"||k===" "){e.preventDefault();advance()}
     }
