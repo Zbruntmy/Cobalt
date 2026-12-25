@@ -4037,11 +4037,11 @@ AWS.MOCK.push(
 </script>
 <script>
 // ================= ITIL 4 FOUNDATION deck =================
-// Same schema as the other decks. ids start with "itl_" (cards), "itp-" (PBQs), "itx_" (Crucible) so progress never collides.
+// Same schema as the other decks. ids start with "itl_" (cards), "itp-" (PBQs), "itx_" (Crucible), "itm_" (mock) so progress never collides.
 // Domains follow the 7 learning outcomes of the ITIL 4 Foundation syllabus. Weights = share of the 40 exam questions:
 // 1 Key concepts 5 · 2 Guiding principles 6 · 3 Four dimensions 2 · 4 Service value system 1 · 5 Value chain 2 · 6 Practice purposes and terms 7 · 7 Seven practices in detail 17
 // All wording is Cobalt's own paraphrase, not text from the official publication.
-const ITIL={DECK:[],PBQ:[],HARD:[]};
+const ITIL={DECK:[],PBQ:[],HARD:[],MOCK:[]};
 ITIL.DECK.push(
 // ---------- 1.1 Key definitions ----------
 {id:"itl_service",d:1,o:"1.1",g:"itl_svcprod",t:"Service",
@@ -5107,6 +5107,259 @@ ITIL.HARD.push(
  w:["","They're mapping the system, not making work visible to others.","They're not assessing what to reuse.","Nothing iterative is described."],
  c:"mapping interactions = holistic"}
 );
+// ================= ITIL Wave 2: mock exam bank (40 questions, one full paper) =================
+// Written for the Full Mock Exam and the Weak Drill (not in Smart Mix / flips). ids start "itm_".
+// Matches the real paper's spread across the 7 learning outcomes: 5 · 6 · 2 · 1 · 2 · 7 · 17, and its styles:
+// standard, missing word and "which two statements" lists. One right answer each, no multiple-response.
+ITIL.MOCK.push(
+// ---------- Domain 1: Key concepts (5) ----------
+{id:"itm_warranty",d:1,o:"1.1",g:"itl_uw",t:"Warranty",
+ f:"Warranty is assurance that a product or service will meet agreed requirements: how well it performs. It usually covers availability, capacity, security and continuity.",
+ q:"A customer accepts that a booking service has all the functions it needs, but asks for proof that it will cope with peak demand and stay secure. What is the customer asking about?",
+ a:["Warranty","Utility","Output","Sponsorship"],
+ w:["","Utility is the functions themselves, and the customer is already happy with those.","An output is a deliverable of an activity, not an assurance about performance.","A sponsor authorizes the budget. Nobody is discussing funding here."],
+ c:"capacity + security = fit for use = warranty"},
+{id:"itm_sponsor",d:1,o:"1.1",g:"itl_roles",t:"Sponsor vs customer vs user",
+ f:"Customer defines the requirements and owns the outcomes. User uses the service. Sponsor authorizes the budget. One person can hold several of these roles.",
+ q:"A department head writes the requirements for a new scheduling service and answers for its results. The finance director signs off the spending. Clerks use it daily. Who is the SPONSOR?",
+ a:["The finance director","The department head","The clerks","The service provider's account manager"],
+ w:["","Defining requirements and owning the outcomes makes this person the customer.","They use the service, so they are users.","The account manager is on the provider side. Sponsor is a service consumer role."],
+ c:"authorizes the budget = sponsor"},
+{id:"itm_service_word",d:1,o:"1.1",g:"itl_svcprod",t:"Definition of a service",
+ f:"A service enables value co-creation by facilitating outcomes customers want to achieve, without the customer having to manage specific costs and risks.",
+ q:"Which word completes the sentence? A service helps customers achieve the [?] they want, without them having to manage specific costs and risks.",
+ a:["outcomes","outputs","practices","resources"],
+ w:["","Outputs are the deliverables. Customers want what those deliverables make possible.","Practices are how an organization performs its work, not what the customer is after.","Resources are what the provider uses to build products and services."],
+ c:"services facilitate OUTCOMES"},
+{id:"itm_rel_mgmt",d:1,o:"1.3",g:"itl_rel",t:"Service relationship management",
+ f:"Service relationship management is the joint work of provider and consumer to keep co-creating value from the service offerings they have agreed. Provision is the provider's side, consumption is the consumer's side.",
+ q:"A provider and its client meet every month to review whether the agreed services still deliver value and what both sides should do next. What is this an example of?",
+ a:["Service relationship management","Service consumption","Service provision","Service configuration management"],
+ w:["","Consumption is only the consumer's side: using the service, requesting actions, managing its own resources.","Provision is only the provider's side: managing resources, giving access, fulfilling agreed actions.","That practice looks after information about services and CIs, not the relationship."],
+ c:"JOINT activity by both sides = relationship management"},
+{id:"itm_cost_risk",d:1,o:"1.4",g:"itl_ocr",t:"Costs and risks of a service",
+ f:"A service can remove some costs and risks from the consumer and impose others. It is worth having when the positive effects outweigh the negative ones.",
+ q:"Which two statements about costs and risks are CORRECT? (1) A service can remove some costs from the consumer and impose others. (2) Using a service removes every risk from the consumer. (3) A consumer can help reduce risk by stating its requirements clearly. (4) Costs matter only to the service provider.",
+ a:["1 and 3","1 and 2","2 and 4","3 and 4"],
+ w:["","1 is right, but 2 is not: a service removes some risks and brings new ones, such as the provider failing.","Both are wrong. Consumers keep some risks, and they weigh costs when judging value.","3 is right, but 4 is not: consumers care about costs removed and costs imposed."],
+ c:"some costs and risks go, others arrive"},
+// ---------- Domain 2: Guiding principles (6) ----------
+{id:"itm_gp_def",d:2,o:"2.1",g:"itl_gpnat",t:"Nature of the guiding principles",
+ f:"A guiding principle is a recommendation that guides an organization in all circumstances, even when its goals, strategies, type of work or management structure change.",
+ q:"A company replaces its strategy and reorganizes its management. What should happen to its use of the ITIL guiding principles?",
+ a:["They still apply in full","They are suspended until the new structure settles","They are replaced with principles written for the new strategy","They apply only to teams whose work did not change"],
+ w:["","Guidance is needed during change as much as at any other time.","The principles are universal. How they're applied may be adapted, but they don't expire with a strategy.","They suit every type of work and every level of the organization."],
+ c:"universal and enduring, whatever changes"},
+{id:"itm_gp_startdata",d:2,o:"2.2",g:"itl_gp",t:"Start where you are: observe directly",
+ f:"Start where you are says to assess the current state objectively, measuring or observing it directly, and to reuse what works before building something new.",
+ q:"A new team lead is told that the request process is 'completely broken'. Which action BEST applies 'start where you are'?",
+ a:["Observe the process in use before deciding","Design a replacement so old habits are left behind","Accept the reports, because the staff know the process best","Copy the process used at the team lead's last company"],
+ w:["","Starting over throws away things that may work, and nobody has checked yet.","Reports and opinions can be distorted. The principle says to look at the source.","That starts from another organization's situation, not from yours."],
+ c:"see it for yourself, keep what works"},
+{id:"itm_gp_feedback",d:2,o:"2.2",g:"itl_gp",t:"Progress iteratively with feedback",
+ f:"Work in smaller, manageable sections that finish in good time, and use feedback before, during and after each one to keep the effort on track.",
+ q:"Why does 'progress iteratively with feedback' recommend breaking work into smaller sections?",
+ a:["Each section is easier to keep focused and to adjust","It removes the need for an overall plan","It lets teams skip testing in the early sections","It guarantees that requirements will not change"],
+ w:["","The wider goal still matters. Iterations are managed inside the bigger picture.","Small is not the same as incomplete. Each iteration should produce something usable.","It assumes circumstances will change, which is why feedback is gathered."],
+ c:"small steps + feedback = easier to steer"},
+{id:"itm_gp_visible",d:2,o:"2.2",g:"itl_gp",t:"Collaborate and promote visibility",
+ f:"When work and results are hidden, people assume the worst and decisions get made on poor information. Involve the right people and make work, progress and backlogs visible.",
+ q:"Staff resist an improvement program. They say they don't know what is being done or why, and rumors are spreading. Which guiding principle was MOST neglected?",
+ a:["Collaborate and promote visibility","Optimize and automate","Keep it simple and practical","Start where you are"],
+ w:["","Nothing suggests that a task was automated badly.","The complaint is about not knowing, not about too many steps.","The complaint isn't about ignoring what already works."],
+ c:"hidden work breeds rumors = visibility"},
+{id:"itm_gp_outcome",d:2,o:"2.2",g:"itl_gp",t:"Keep it simple and practical",
+ f:"Use the minimum number of steps needed to meet the objective. Think from the outcome back, and drop anything that adds no value.",
+ q:"Which guiding principle MOST directly recommends using outcome-based thinking to remove steps that contribute nothing useful?",
+ a:["Keep it simple and practical","Think and work holistically","Collaborate and promote visibility","Progress iteratively with feedback"],
+ w:["","Holistic thinking is about how the parts of the whole system work together.","This is about involving people and sharing information.","This is about the size and order of work, not about cutting valueless steps."],
+ c:"minimum steps, outcome-based = simple"},
+{id:"itm_gp_auto2",d:2,o:"2.2",g:"itl_gp",t:"Optimize and automate",
+ f:"Optimize first, then automate. Technology should take on frequent, repetitive work so that people can spend their time on decisions that need judgment.",
+ q:"Which statement about 'optimize and automate' is CORRECT?",
+ a:["Work should be optimized before it is automated","Every activity should be automated if the tools exist","Automating a poor process is the quickest way to fix it","Automation removes the need for human involvement"],
+ w:["","Some work needs human judgment, and some isn't worth the cost of automating.","Automating a poor process just makes the poor results arrive faster.","It frees people for more complex work. It doesn't replace them everywhere."],
+ c:"optimize FIRST, automate second"},
+// ---------- Domain 3: Four dimensions (2) ----------
+{id:"itm_4d_op",d:3,o:"3.1",g:"itl_4d",t:"Organizations and people",
+ f:"This dimension covers roles and responsibilities, formal structures, culture, staffing, skills and competencies.",
+ q:"A provider wants a culture of trust and openness, and staff who understand how their role contributes to the organization's goals. Which dimension of service management is this?",
+ a:["Organizations and people","Partners and suppliers","Value streams and processes","Information and technology"],
+ w:["","This covers relationships with other organizations, such as contracts and integration.","This covers how activities are organized into workflows.","This covers the information, knowledge and technologies the services need."],
+ c:"culture, roles, skills = organizations and people"},
+{id:"itm_4d_ps2",d:3,o:"3.1",g:"itl_4d",t:"Partners and suppliers",
+ f:"This dimension covers an organization's relationships with others involved in designing, delivering, supporting or improving services, including contracts and service integration.",
+ q:"An organization appoints an integrator to coordinate four outside companies that each deliver part of one service. Which dimension of service management does this decision MOST concern?",
+ a:["Partners and suppliers","Organizations and people","Information and technology","Value streams and processes"],
+ w:["","This looks at the organization's own roles, culture and skills.","No information or technology choice is being made.","The decision is about who manages the outside parties, not about the steps in a workflow."],
+ c:"outside companies + integration = partners and suppliers"},
+// ---------- Domain 4: Service value system (1) ----------
+{id:"itm_svs_purpose",d:4,o:"4.1",g:"itl_svs",t:"Purpose of the SVS",
+ f:"The service value system describes how all the components and activities of the organization work together as a system to enable value creation.",
+ q:"What does the ITIL service value system describe?",
+ a:["How all the parts of an organization work together to enable value","The sequence of steps for restoring a service after an incident","The contract terms and targets agreed between a provider and its suppliers","The tools an organization must buy to adopt ITIL"],
+ w:["","That is one value stream, a small part of what the SVS covers.","Contracts sit with supplier management and the partners and suppliers dimension.","ITIL does not prescribe tools."],
+ c:"everything working together to enable value = SVS"},
+// ---------- Domain 5: Service value chain (2) ----------
+{id:"itm_vc_engage2",d:5,o:"5.1",g:"itl_vca",t:"Engage",
+ f:"Engage provides a good understanding of stakeholder needs, transparency, and continual engagement and good relationships with all stakeholders.",
+ q:"Which value chain activity turns customer demand into requirements that design and transition can work from?",
+ a:["Engage","Plan","Obtain/build","Improve"],
+ w:["","Plan creates a shared understanding of vision, status and direction. It isn't the contact point for customers.","Obtain/build makes sure components are available and meet specifications.","Improve drives continual improvement of products, services and practices."],
+ c:"stakeholder needs and demand come in through ENGAGE"},
+{id:"itm_vs_def",d:5,o:"5.2",g:"itl_vs",t:"Value streams and the value chain",
+ f:"A value stream is a series of steps used to create and deliver products and services to consumers. Each one combines value chain activities and practices in the order that suits the scenario.",
+ q:"Which two statements about the service value chain are CORRECT? (1) Its activities must run in a fixed order. (2) Value streams combine its activities in different ways for different scenarios. (3) Each activity turns inputs into outputs. (4) Each activity uses only one practice.",
+ a:["2 and 3","1 and 2","3 and 4","1 and 4"],
+ w:["","2 is right, but 1 is not: the value chain is flexible and has no fixed sequence.","3 is right, but 4 is not: an activity can draw on many practices.","Both are wrong. The order is flexible, and activities use several practices."],
+ c:"flexible order, inputs to outputs, many practices"},
+// ---------- Domain 6: Practice purposes and key terms (7) ----------
+{id:"itm_p_deploy2",d:6,o:"6.1",g:"itl_pr_c",t:"Deployment management: purpose",
+ f:"Deployment management moves new or changed hardware, software, documentation, processes or any other component to live environments. It may also deploy to testing or staging.",
+ q:"Which practice has the purpose of moving new or changed components, such as hardware, software or documentation, to live environments?",
+ a:["Deployment management","Release management","Change enablement","IT asset management"],
+ w:["","Release management makes services and features available for use. That can happen after the components are moved.","Change enablement assesses risk, authorizes changes and manages the change schedule.","IT asset management looks after the full lifecycle of IT assets, including cost and risk."],
+ c:"MOVE to live = deployment; AVAILABLE for use = release"},
+{id:"itm_p_infosec2",d:6,o:"6.1",g:"itl_pr_a",t:"Information security management: purpose",
+ f:"This practice protects the information the organization needs to conduct its business. That covers confidentiality, integrity and availability, plus authentication and non-repudiation.",
+ q:"An organization wants to be sure that a person who approves a payment cannot later deny having done so. Which practice covers this need?",
+ a:["Information security management","Relationship management","Monitoring and event management","Service level management"],
+ w:["","This practice builds links with stakeholders. It doesn't prove who did what.","It observes services and reports changes of state. It doesn't set protection for information.","It sets and tracks targets for service levels."],
+ c:"can't deny it = non-repudiation = information security"},
+{id:"itm_p_supplier2",d:6,o:"6.1",g:"itl_pr_a",t:"Supplier management: purpose",
+ f:"Supplier management makes sure suppliers and their performance are managed appropriately. It includes building closer, more collaborative relationships with key suppliers to uncover new value and reduce the risk of failure.",
+ q:"Which practice includes creating closer, more collaborative relationships with the key companies an organization buys from, to find new value and lower the risk of failure?",
+ a:["Supplier management","Relationship management","Service level management","Service configuration management"],
+ w:["","Tempting, but this practice covers links with stakeholders in general, at strategic and tactical levels.","This is about targets for the services provided to customers.","This is about information on services and their CIs."],
+ c:"companies you buy from = supplier management"},
+{id:"itm_p_scm2",d:6,o:"6.1",g:"itl_pr_b",t:"Service configuration management: purpose",
+ f:"Service configuration management makes accurate and reliable information available, when and where needed, about the configuration of services and their CIs, including how CIs are configured and related.",
+ q:"Before replacing a switch, an engineer needs to know which services depend on it. Which practice should provide this information?",
+ a:["Service configuration management","IT asset management","Monitoring and event management","Deployment management"],
+ w:["","IT asset management focuses on the lifecycle, cost and risk of assets, not on how components relate to services.","It would report that the switch changed state, not what depends on it.","It moves components to live environments."],
+ c:"how components RELATE = configuration"},
+{id:"itm_p_monword",d:6,o:"6.1",g:"itl_pr_b",t:"Monitoring and event management: purpose",
+ f:"The practice systematically observes services and service components, and records and reports selected changes of state identified as events.",
+ q:"Which word completes the sentence? Monitoring and event management observes services and service components, and records and reports selected changes of [?].",
+ a:["state","schedule","ownership","priority"],
+ w:["","The change schedule belongs to change enablement.","Ownership is recorded for assets and CIs. It isn't what monitoring watches.","Priority is assigned to incidents and problems, after something has been detected."],
+ c:"event = a significant change of STATE"},
+{id:"itm_t_event2",d:6,o:"6.2",g:"itl_terms",t:"Event",
+ f:"An event is any change of state that has significance for the management of a service or other configuration item. Many events are purely informational.",
+ q:"Which term means any change of state that has significance for the management of a service or other CI?",
+ a:["Event","Incident","Problem","Change"],
+ w:["","An incident is an unplanned interruption or a reduction in quality. Only some events point to one.","A problem is a cause, or potential cause, of one or more incidents.","Watch the wording. A change is adding, modifying or removing something, not a shift in state."],
+ c:"change of STATE = event; add/modify/remove = change"},
+{id:"itm_t_change2",d:6,o:"6.2",g:"itl_terms",t:"Change",
+ f:"A change is the addition, modification or removal of anything that could have a direct or indirect effect on services.",
+ q:"A company retires an old file server that some reports still depend on. No replacement is installed. What is this in ITIL terms?",
+ a:["A change","A known error","An event","A workaround"],
+ w:["","A known error is a problem that has been analyzed but not resolved.","An event is a change of state that gets detected. Deliberately removing a component is more than that.","A workaround reduces the impact of an incident or problem that has no full resolution yet."],
+ c:"add, modify or REMOVE = change"},
+// ---------- Domain 7: Seven practices in detail (17) ----------
+{id:"itm_ci_step",d:7,o:"7.1",g:"itl_cim",t:"Did we get there?",
+ f:"The model runs: What is the vision? Where are we now? Where do we want to be? How do we get there? Take action. Did we get there? How do we keep the momentum going?",
+ q:"In the continual improvement model, which step comes straight after 'Take action'?",
+ a:["Did we get there?","How do we get there?","Where are we now?","How do we keep the momentum going?"],
+ w:["","This is the planning step, and it comes right before 'Take action'.","This is the baseline step, second in the model.","This is the last step. You check the results first, then embed and build on them."],
+ c:"act, then CHECK, then keep momentum"},
+{id:"itm_ci_team",d:7,o:"7.1",g:"itl_cimx",t:"Who owns continual improvement",
+ f:"Improvement is everyone's responsibility, and there should also be at least a small team dedicated to leading the effort and promoting the practice across the organization.",
+ q:"Which two statements about continual improvement are CORRECT? (1) Everyone in the organization has some responsibility for it. (2) A small dedicated team should lead and promote it. (3) Suppliers should be kept out of it. (4) An organization may keep only one improvement register.",
+ a:["1 and 2","2 and 3","1 and 4","3 and 4"],
+ w:["","2 is right, but 3 is not: partners and suppliers should contribute to improvement too.","1 is right, but 4 is not: there can be several registers, for example at team and organization level.","Both are wrong. Suppliers take part, and more than one register is fine."],
+ c:"everyone contributes, a small team leads"},
+{id:"itm_chg_std2",d:7,o:"7.2",g:"itl_chgtype",t:"Standard change: risk assessment",
+ f:"A standard change is low-risk, pre-authorized, well understood and fully documented. Its risk is assessed when the procedure is created, and again only if the way it's carried out is modified.",
+ q:"When is the risk assessment for a standard change carried out?",
+ a:["When its procedure is created or modified","Every time the change is implemented","Only after an implementation has failed","At the next meeting of the change authority"],
+ w:["","Repeating it each time would defeat the point of pre-authorizing the change.","Risk is assessed in advance, not after a failure.","Standard changes don't wait for authorization each time. They are pre-authorized."],
+ c:"assess ONCE, then pre-authorized"},
+{id:"itm_chg_emg2",d:7,o:"7.2",g:"itl_chgtype",t:"Emergency change",
+ f:"Emergency changes must be implemented as soon as possible. They still get as much testing, assessment and authorization as possible, but some documentation can wait and there may be a separate change authority.",
+ q:"Which statement about emergency changes is CORRECT?",
+ a:["They may have a separate change authority","They need no assessment or authorization","They are always added to the change schedule weeks ahead","They are a type of standard change"],
+ w:["","They are still assessed and authorized. The process is sped up, not skipped.","They can't be planned that far ahead. They respond to something urgent, such as a major incident.","Standard changes are pre-authorized and routine, which an emergency is not."],
+ c:"faster authority, not NO authority"},
+{id:"itm_chg_authority2",d:7,o:"7.2",g:"itl_chgx",t:"Assigning change authority",
+ f:"A change authority is a person or group who authorizes a change. The right one is assigned to each type of change and change model, so that change enablement is both efficient and effective.",
+ q:"A fast-moving organization lets development teams approve each other's low-risk code changes. How does this fit with ITIL guidance on change enablement?",
+ a:["It fits: authority can be decentralized to peers","It conflicts: one central board must approve every change","It conflicts: only the customer can authorize a change","It fits only if the changes are recorded as emergencies"],
+ w:["","ITIL doesn't require a single board. Sending everything through one body creates a bottleneck.","Customers may be consulted, but authority is assigned according to the type of change.","These changes are routine and low-risk. Nothing about them is an emergency."],
+ c:"match the authority to the change type"},
+{id:"itm_inc_purpose",d:7,o:"7.3",g:"itl_incprob",t:"Incident management: purpose wording",
+ f:"Incident management minimizes the negative impact of incidents by restoring normal service operation as quickly as possible.",
+ q:"Which words complete the sentence? Incident management minimizes the negative impact of incidents by [?] as quickly as possible.",
+ a:["restoring normal service operation","identifying the root cause","authorizing the change needed","closing the user's ticket"],
+ w:["","Finding causes is problem management's job. Service can be restored without knowing the cause.","Authorizing changes belongs to change enablement.","Closing the record is administration. The aim is a working service."],
+ c:"RESTORE service fast = incident management"},
+{id:"itm_inc_targets",d:7,o:"7.3",g:"itl_incx",t:"Incident resolution targets",
+ f:"Every incident should be logged and managed to meet customer and user expectations. Target resolution times are agreed, documented and communicated so that expectations are realistic.",
+ q:"What does ITIL recommend so that users have realistic expectations about how long incidents take to resolve?",
+ a:["Agree and communicate target resolution times","Promise the same resolution time for every incident","Keep the targets internal to the support teams and managers","Set targets once each incident has been resolved"],
+ w:["","Incidents differ in business impact, so they are prioritized and not all treated the same.","Users can't have realistic expectations if they never see the targets.","A target set afterwards can't guide anyone's work or expectations."],
+ c:"agree + document + communicate targets"},
+{id:"itm_inc_escalate",d:7,o:"7.3",g:"itl_incx",t:"Incident escalation and suppliers",
+ f:"Incidents can be resolved by users through self-help, by the service desk, by a support team, by suppliers or partners, or by a temporary team. The most complex or major ones often need a temporary team.",
+ q:"An incident is traced to a component maintained by an outside supplier. Which statement is CORRECT?",
+ a:["The supplier's agreement should support the promises made to customers","The incident should be closed, because the provider can't fix the component itself","It is now a problem, because a supplier is involved","The customer must contact the supplier directly"],
+ w:["","The user's service is still affected, so the provider keeps managing the incident.","Who fixes it doesn't change what it is. It's an incident until service is restored.","The provider is accountable to its customer and coordinates the supplier."],
+ c:"supplier agreements must back up your promises"},
+{id:"itm_prob_ident2",d:7,o:"7.4",g:"itl_probph",t:"Problem identification",
+ f:"Problem identification finds and logs problems. Sources include trend analysis of incident records, recurring issues spotted by users or support staff, and information from suppliers, developers and test teams.",
+ q:"A supplier warns that a router model it sold has a fault that could cause outages. No outage has happened yet. What should the organization do?",
+ a:["Log a problem, as a potential cause of incidents","Log an incident, because an outage might happen","Wait, because a problem needs at least one incident first","Log a service request to replace the router"],
+ w:["","An incident is an actual unplanned interruption or loss of quality. There hasn't been one.","A problem is a cause OR potential cause, so no incident is needed first.","A service request is a user-initiated, normal part of service delivery."],
+ c:"POTENTIAL cause counts = problem"},
+{id:"itm_prob_ke2",d:7,o:"7.4",g:"itl_probph",t:"Error control",
+ f:"Error control manages known errors: problems that have been analyzed but not resolved. It looks for possible permanent solutions and regularly reassesses known errors and their workarounds.",
+ q:"Which activity belongs to ERROR CONTROL?",
+ a:["Assessing a permanent fix for a known error","Performing trend analysis on incident records","Analyzing a newly logged problem to understand its causes","Restoring service to users after an outage"],
+ w:["","Trend analysis is part of problem identification.","Analyzing problems and documenting workarounds is problem control.","Restoring service is incident management."],
+ c:"KNOWN errors + permanent fix = error control"},
+{id:"itm_prob_wa",d:7,o:"7.4",g:"itl_probx",t:"Workarounds",
+ f:"A workaround reduces or eliminates the impact of an incident or problem that has no full resolution yet. Workarounds are documented in problem records, and one can become the permanent way of dealing with a problem if a fix isn't viable or cost-effective.",
+ q:"Which two statements about workarounds are CORRECT? (1) A workaround can be documented before problem analysis is complete. (2) A workaround always removes the cause of the problem. (3) A workaround may be kept permanently if a full fix isn't cost-effective. (4) Workarounds are used only for major incidents.",
+ a:["1 and 3","1 and 2","2 and 4","3 and 4"],
+ w:["","1 is right, but 2 is not: a workaround reduces the impact and leaves the cause in place.","Both are wrong. The cause remains, and workarounds suit incidents and problems of any size.","3 is right, but 4 is not: any incident or problem can have a workaround."],
+ c:"less impact, cause remains, may be permanent"},
+{id:"itm_sr_purpose",d:7,o:"7.5",g:"itl_sr",t:"Service request management: purpose wording",
+ f:"Service request management supports the agreed quality of a service by handling all pre-defined, user-initiated service requests in an effective and user-friendly manner.",
+ q:"Which words complete the sentence? Service request management supports agreed service quality by handling all [?] service requests in an effective and user-friendly manner.",
+ a:["pre-defined, user-initiated","urgent, unplanned","high-risk, complex","supplier-initiated, contractual"],
+ w:["","Unplanned interruptions are incidents, not requests.","Requests can be simple or complex, but they are a normal part of service, not high-risk by nature.","Requests come from users or their authorized representatives."],
+ c:"PRE-DEFINED and USER-INITIATED"},
+{id:"itm_sr_policy",d:7,o:"7.5",g:"itl_sr",t:"Request approvals and expectations",
+ f:"Requests should be standardized and automated as far as possible. Policies should say which ones need limited or even no extra approval, and users should be told clearly what fulfillment times to expect.",
+ q:"Requests for a standard mouse take five days because two managers must approve each one. Which action BEST follows ITIL guidance?",
+ a:["Set a policy that lets low-risk requests skip approval","Log the requests as incidents so they are handled sooner","Add a third approver so that someone is always available","Stop telling users how long fulfillment will take"],
+ w:["","Nothing is broken. Mislabeling requests distorts the data and pulls support staff off real incidents.","That adds another step to a routine, low-risk request.","Users should be given clear, realistic fulfillment times."],
+ c:"routine + low-risk = streamline approvals"},
+{id:"itm_sd_purpose",d:7,o:"7.6",g:"itl_sd",t:"Service desk: purpose wording",
+ f:"The service desk captures demand for incident resolution and service requests. It should also be the entry point and single point of contact between the provider and all its users.",
+ q:"Which practice has the purpose of capturing demand for incident resolution and service requests?",
+ a:["Service desk","Incident management","Service request management","Relationship management"],
+ w:["","Incident management restores service once the incident is known. The desk captures the demand.","This practice handles the requests themselves. Capturing demand for both kinds is the desk's purpose.","This works with stakeholders at strategic and tactical levels, not on day-to-day user contacts."],
+ c:"CAPTURE DEMAND = service desk"},
+{id:"itm_sd_skills2",d:7,o:"7.6",g:"itl_sd",t:"What service desk staff need",
+ f:"The desk needs a practical understanding of the wider organization, its business processes and its users. Staff need customer service skills such as empathy, emotional intelligence and effective communication.",
+ q:"A service desk can pass difficult technical faults to specialist teams. Which ability do its own staff need MOST?",
+ a:["Empathy and an understanding of how the issue affects the business","Deep technical knowledge of every system","The authority to approve all types of change","Experience of negotiating supplier contracts"],
+ w:["","The desk doesn't need to be highly technical. Support teams supply the depth.","Change authority is assigned by change type and isn't a service desk duty.","Contracts belong to supplier management."],
+ c:"people and business understanding over tech depth"},
+{id:"itm_slm_sla2",d:7,o:"7.7",g:"itl_slm",t:"What makes a good SLA",
+ f:"A successful SLA relates to a defined service, covers defined outcomes and not just operational metrics, reflects an agreement between provider and consumer, and is written simply enough for everyone to understand.",
+ q:"Which two are requirements for a successful SLA? (1) It relates to a defined service. (2) It is written in detailed legal language. (3) It reflects an agreement between the provider and the consumer. (4) It measures only system uptime.",
+ a:["1 and 3","1 and 2","3 and 4","2 and 4"],
+ w:["","1 is right, but 2 is not: an SLA should be simply written and easy to understand.","3 is right, but 4 is not: it should relate to defined outcomes, not a single operational metric.","Both are wrong. Keep the language simple and measure what matters to the customer."],
+ c:"defined service + real agreement + plain words"},
+{id:"itm_slm_metrics",d:7,o:"7.7",g:"itl_slm",t:"Measuring what matters",
+ f:"SLM combines customer engagement, customer feedback, operational metrics and business metrics. Operational numbers alone can look healthy while the customer's experience is poor.",
+ q:"A provider reports 99.9% server uptime, but the customer says staff can't complete orders at busy times. What should service level management do?",
+ a:["Talk with the customer and agree measures tied to completing orders","Show the uptime report again, since the target was met","Raise the uptime target to 99.99%","Remove the customer survey from the review"],
+ w:["","The target may be met, but it's measuring the wrong thing. That's the watermelon effect.","More uptime won't help if the trouble is order processing at peak times.","Feedback is a key source of information, and it's what exposed the gap."],
+ c:"measure the customer's OUTCOME, not just the server"}
+);
 </script>
 <script>
 // ================= THE CRUCIBLE — Hard Mode deck =================
@@ -5513,15 +5766,16 @@ const META={
     WT:{1:.12,2:.22,3:.18,4:.28,5:.20}},
   aws:{name:"AWS Cloud Practitioner",exam:"AWS Certified Cloud Practitioner · CLF-C02",wave:"AWS Wave 2",pass:"target 80%+ (the real exam passes at 700 of 1000)",
     foot:"AWS Cloud Practitioner CLF-C02 study deck · AWS Wave 1: all 19 task statements, PBQs and the Crucible · Wave 2: full mock exams and the Weak Drill",
-    mock:{n:65,min:90,cut:700,label:"CLF-C02 Mock"},examAt:"2026-12-15T14:15:00-06:00",
+    mock:{n:65,min:90,cut:700,label:"CLF-C02 Mock",d:"The real thing, rehearsed: 65 questions, 90 minutes, weighted like the exam, Choose-TWO items, flag and review, scaled score out of 1000."},examAt:"2026-12-15T14:15:00-06:00",
     DOM:{1:"Cloud Concepts",2:"Security and Compliance",3:"Cloud Technology and Services",4:"Billing, Pricing, and Support"},
     WT:{1:.24,2:.30,3:.34,4:.12},
     OBJ:{"1.1":"Benefits of the AWS Cloud","1.2":"Design principles (Well-Architected)","1.3":"Migration benefits and strategies","1.4":"Cloud economics",
       "2.1":"Shared responsibility model","2.2":"Security, governance and compliance","2.3":"Access management","2.4":"Security components and resources",
       "3.1":"Deploying and operating in AWS","3.2":"Global infrastructure","3.3":"Compute services","3.4":"Database services","3.5":"Network services","3.6":"Storage services","3.7":"AI/ML and analytics services","3.8":"Other in-scope services",
       "4.1":"Pricing models","4.2":"Billing, budgets and cost management","4.3":"Technical resources and Support"}},
-  itil:{name:"ITIL 4 Foundation",exam:"ITIL 4 Foundation · PeopleCert",wave:"ITIL Wave 1",pass:"target 80%+ (the real exam passes at 26 of 40, 65%)",
-    foot:"ITIL 4 Foundation study deck · ITIL Wave 1: all 7 learning outcomes, the 15 practices, PBQs and the Crucible",
+  itil:{name:"ITIL 4 Foundation",exam:"ITIL 4 Foundation · PeopleCert",wave:"ITIL Wave 2",pass:"target 80%+ (the real exam passes at 26 of 40, 65%)",
+    foot:"ITIL 4 Foundation study deck · ITIL Wave 1: all 7 learning outcomes, the 15 practices, PBQs and the Crucible · Wave 2: full mock exam and the Weak Drill",
+    mock:{n:40,min:60,cut:26,raw:1,bankFirst:1,label:"ITIL 4 Mock",d:"The real thing, rehearsed: 40 questions, 60 minutes, weighted like the exam, flag and review, scored out of 40. 26 passes."},
     DOM:{1:"Key Concepts of Service Management",2:"The Guiding Principles",3:"The Four Dimensions",4:"The Service Value System",5:"The Service Value Chain",6:"Practice Purposes and Key Terms",7:"Seven Practices in Detail"},
     WT:{1:.125,2:.15,3:.05,4:.025,5:.05,6:.175,7:.425},
     OBJ:{"1.1":"Key definitions: service, product, utility, warranty, roles","1.2":"Value and value co-creation","1.3":"Service relationships","1.4":"Value: outcomes, costs and risks",
@@ -5650,7 +5904,7 @@ const MODES={
   weak:{n:"Weak Spots",d:"Only cards you've missed or hit 'No idea' on."},
   pbq:{n:"PBQ Lab",d:"Hands-on: configure rules, read logs, put steps in order, match items. Partial credit, every item explained."},
   exam:{n:"Mini Exam",d:"30 timed MC, no feedback until the end. Domain breakdown."},
-  mock:{n:IC.target+"Full Mock Exam",d:"The real thing, rehearsed: 65 questions, 90 minutes, weighted like the exam, Choose-TWO items, flag and review, scaled score out of 1000."},
+  mock:{n:IC.target+"Full Mock Exam",d:"A full-length timed exam."}, // each deck's own text is META.mock.d
   cram:{n:IC.flame+"Weak Drill",d:"Multiple choice only, nothing but questions you've missed: cards, Crucible and mock questions. Each one leaves the queue once you get it right."},
   audio:{n:"Audio",d:"Hands-free. Reads question, pause, answer. Weakest first."},
   crucible:{n:IC.flame+"The Crucible",d:"Hard Mode. Harder than the real exam. Every distractor is a trap, 75 seconds per question, and time-outs count as wrong. ⏸ Pause anytime: switching apps pauses it for you."},
@@ -5676,7 +5930,7 @@ function homeView(){
   const myEx=S.exams.filter(e=>(e.deck||"sec")===DKEY), lastEx=myEx[myEx.length-1];
   const chips=`<button class="chip ${S.settings.domains.length?"":"on"}" data-act="dom" data-d="0">All domains</button>`+
     DKS.map(d=>`<button class="chip ${S.settings.domains.includes(d)?"on":""}" data-act="dom" data-d="${d}">D${d}</button>`).join("");
-  const tiles=Object.entries(MODES).filter(([k])=>k!=="mock"||META[DKEY].mock).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""} ${k==="mock"?"mockt":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings[bestKey("cbest")]||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings[bestKey("ibest")]||0}</em>`:""}</span></button>`).join("");
+  const tiles=Object.entries(MODES).filter(([k])=>k!=="mock"||META[DKEY].mock).map(([k,m])=>`<button class="tile ${k==="smart"?"main":""} ${isHot(k)?"hard":""} ${k==="mock"?"mockt":""}" data-act="start" data-m="${k}"><b>${m.n}</b><span>${k==="mock"?META[DKEY].mock.d:m.d}${k==="crucible"?` <em class="cb">${HARD.length} questions · best streak ${S.settings[bestKey("cbest")]||0}</em>`:k==="inferno"?` <em class="cb">${HARD.filter(c=>c.lv===2).length} questions · best streak ${S.settings[bestKey("ibest")]||0}</em>`:""}</span></button>`).join("");
   const rows=domsByWeight().map(d=>{const x=ds[d];return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${Math.round(x.m*100)}%</span></div>
     <div class="bar"><i style="width:${Math.round(x.m*100)}%"></i></div>
     <small>${Math.round(WT[d]*100)}% of exam · ${x.seen}/${x.n} cards seen</small><button class="linkbtn gl" data-act="guide" data-d="${d}">${IC.book}Study guide</button></div>`}).join("");
@@ -5720,10 +5974,10 @@ function cramHtml(){
   const ms=m.examAt?new Date(m.examAt)-Date.now():0;
   const when=ms>0?(ms<36e5*24?`${Math.floor(ms/36e5)}h ${Math.floor(ms/6e4)%60}m to exam`:`${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h to exam`):"";
   const live=mk&&!mk.done&&mk.deck===DKEY;
-  const best=mocks.length?Math.max(...mocks.map(e=>e.scaled||0)):0;
-  return `<section class="cram"><div class="eyebrow">Exam week${when?` · ${when}`:""}</div>
+  const best=mocks.length?Math.max(...mocks.map(e=>mockPts(e,m.mock))):0, of=m.mock.raw?"/"+m.mock.n:"";
+  return `<section class="cram"><div class="eyebrow">${when?`Exam week · ${when}`:"Exam prep"}</div>
     <h2>Cram mode</h2>
-    <p class="note">${live?`You have a mock in progress: question ${mk.i+1} of ${mk.ids.length}, ${fmtT(Math.round(mockLeft()/1000))} left.`:lastM?`Last mock: <b class="${lastM.scaled>=m.mock.cut?"okc":"noc"}">${lastM.scaled}</b> (${lastM.score}% raw) · best ${best} · ${mocks.length} taken. Pass line ${m.mock.cut}.`:`Take a full ${m.mock.n}-question, ${m.mock.min}-minute mock, then let the Weak Drill hammer whatever you missed.`}</p>
+    <p class="note">${live?`You have a mock in progress: question ${mk.i+1} of ${mk.ids.length}, ${fmtT(Math.round(mockLeft()/1000))} left.`:lastM?`Last mock: <b class="${mockPts(lastM,m.mock)>=m.mock.cut?"okc":"noc"}">${mockPts(lastM,m.mock)}${of}</b> (${lastM.score}%${of?"":" raw"}) · best ${best}${of} · ${mocks.length} taken. Pass line ${m.mock.cut}${of}.`:`Take a full ${m.mock.n}-question, ${m.mock.min}-minute mock, then let the Weak Drill hammer whatever you missed.`}</p>
     <div class="row">${live?`<button class="btn primary" data-act="mresume">▶ Resume mock</button><button class="btn ghost" data-act="mquit">${mk.arm&&Date.now()-mk.arm<4000?"Tap again to abandon it":"Abandon it"}</button>`:`<button class="btn primary" data-act="mstart">${IC.target}Full mock exam · ${m.mock.n} Q · ${m.mock.min} min</button>`}<button class="btn" data-act="start" data-m="cram" ${weakN?"":"disabled"}>${IC.flame}Weak Drill · ${weakN} to clear</button></div>
   </section>`;
 }
@@ -5828,6 +6082,7 @@ function examView(){
 
 // ---------- full mock exam (decks with META.mock, e.g. CLF-C02: 65 Q, 90 min, scaled 100–1000, pass 700) ----------
 // Mirrors the real exam: domain-weighted, mixed order, multiple-response items ("Choose TWO", all-or-nothing),
+// (decks with cfg.raw are scored on questions right instead of a scaled estimate; cfg.bankFirst uses unseen MOCK questions first)
 // flag for review, jump anywhere, no feedback until you submit. Survives the app being closed: the run is kept
 // under its own key (MKEY), never inside cobalt.v1.
 let mk=null; const MKEY="cobalt.mock";
@@ -5838,6 +6093,8 @@ const isRightAns=(c,a)=>{if(a===null||a===undefined)return false;const n=nOf(c);
 function mockSave(){try{if(mk&&!mk.done)localStorage.setItem(MKEY,JSON.stringify(mk));else localStorage.removeItem(MKEY)}catch(e){}}
 function mockLoad(){try{const r=localStorage.getItem(MKEY);if(!r)return;const m=JSON.parse(r);
   if(m&&!m.done&&m.ids&&m.ids.every(id=>BYID[id])){if(!m.paused&&m.deadline)m.remain=Math.max(0,m.deadline-Date.now());m.paused=true;m.arm=0;mk=m}}catch(e){}}
+// Points a finished mock is judged on: questions right for decks scored raw (cfg.raw, e.g. ITIL 26/40), else the scaled estimate
+const mockPts=(e,cfg)=>cfg.raw?e.right||0:e.scaled||0;
 // Scaled score estimate. AWS doesn't publish its conversion; we treat ~70% raw as the 700 line.
 const scaledOf=p=>Math.round(p<=.7?100+600*p/.7:700+300*(p-.7)/.3);
 function startMock(){
@@ -5849,6 +6106,7 @@ function startMock(){
   const picks=[];
   raw.forEach(({d,k})=>{
     const all=shuffle(MOCKFULL().filter(c=>c.d===d)), fresh=all.filter(c=>!recent.has(c.id)), used=all.filter(c=>recent.has(c.id));
+    if(cfg.bankFirst){const bank=new Set(MOCK.map(c=>c.id)); fresh.sort((a,b)=>bank.has(b.id)-bank.has(a.id))}
     const ordered=fresh.concat(used); const multi=ordered.filter(c=>nOf(c)>1), single=ordered.filter(c=>nOf(c)===1);
     const wantM=Math.min(multi.length,Math.round(k*.13)); const got=multi.slice(0,wantM).concat(single.slice(0,k-wantM));
     if(got.length<k) got.push(...ordered.filter(c=>!got.includes(c)).slice(0,k-got.length));
@@ -5876,7 +6134,7 @@ function finishMock(){
     if(ok){s.b=s.b===0?2:Math.min(6,s.b+1);s.right++;s.last="r"} else {s.b=1;s.wrong++;s.last=a===null?"i":"w"}
     s.due=Date.now()+INT[s.b]; S.cards[id]=s});
   const p=right/mk.ids.length; mk.right=right; mk.score=Math.round(p*100); mk.scaled=scaledOf(p);
-  S.exams.push({t:Date.now(),score:mk.score,n:mk.ids.length,deck:mk.deck,mock:1,scaled:mk.scaled}); if(S.exams.length>50)S.exams.shift();
+  S.exams.push({t:Date.now(),score:mk.score,n:mk.ids.length,deck:mk.deck,mock:1,right,scaled:mk.scaled}); if(S.exams.length>50)S.exams.shift();
   save(); mockSave(); view="mock"; render(); window.scrollTo(0,0);
 }
 function mockPick(oi){if(!mk||mk.done||mk.paused)return; const c=BYID[mk.ids[mk.i]], n=nOf(c);
@@ -5893,7 +6151,7 @@ function mockGridHtml(){
 function mockView(){
   const cfg=META[mk.deck].mock, N=mk.ids.length;
   if(mk.done){
-    const pass=mk.scaled>=cfg.cut;
+    const pts=mockPts(mk,cfg), pass=pts>=cfg.cut, gap=Math.abs(pts-cfg.cut), at=v=>cfg.raw?v/N*100:(v-100)/9, unit=cfg.raw?(gap===1?"question":"questions"):"points";
     const byD={}; mk.ids.forEach((id,k)=>{const d=BYID[id].d;byD[d]=byD[d]||{n:0,r:0};byD[d].n++;if(isRightAns(BYID[id],mk.ans[k]))byD[d].r++});
     const rows=domsByWeight().filter(d=>byD[d]).map(d=>{const x=byD[d],p=Math.round(x.r/x.n*100);return `<div class="drow"><div class="top2"><b>D${d} · ${DOM[d]}</b><span class="pct">${x.r}/${x.n} · ${p}%</span></div><div class="bar ${p<70?"low":""}"><i style="width:${p}%"></i></div><small>${Math.round(WT[d]*100)}% of the exam</small>${p<80?`<button class="linkbtn gl" data-act="guide" data-d="${d}">${IC.book}Review D${d} in the study guide</button>`:""}</div>`}).join("");
     const miss=mk.ids.map((id,k)=>({id,k})).filter(o=>!isRightAns(BYID[o.id],mk.ans[o.k]));
@@ -5901,10 +6159,10 @@ function mockView(){
       return `<div class="miss-item"><div class="eyebrow">Question ${k+1}${mk.flag[k]?" · flagged":""}</div>${tagHtml(c)}<p>${esc(c.q)}</p>${a===null?`<p class="err">Left blank</p>`:nOf(c)>1&&(!Array.isArray(a)||a.length<nOf(c))?`<p class="err">Picked ${Array.isArray(a)?a.length:0} of ${nOf(c)}: multiple-response is all or nothing</p>`:""}${breakdownHtml(c,mk.orders[k],a)}<div class="clue"><b>Key clue</b>${esc(c.c)}</div>${guideLink(c)}</div>`}).join("");
     const flaggedRight=mk.ids.filter((id,k)=>mk.flag[k]&&isRightAns(BYID[id],mk.ans[k])).length;
     return `<div class="bar-top"><div class="left"><button class="btn ghost" data-act="home" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${esc(cfg.label)} · Results</div></div></div>
-     <section class="mockres"><div class="eyebrow">Estimated scaled score</div><div class="score" style="color:var(${pass?"--safe":"--miss"})">${mk.scaled}</div>
-      <div class="scale"><i style="width:${(mk.scaled-100)/9}%"></i><b style="left:${(cfg.cut-100)/9}%"></b></div>
-      <p class="verdict2 ${pass?"ok":"no"}">${pass?`PASS · ${mk.scaled-cfg.cut} points over the ${cfg.cut} line`:`Below the ${cfg.cut} line by ${cfg.cut-mk.scaled} points`}</p>
-      <p class="note">${mk.right} of ${N} correct (${mk.score}%) in ${fmtT(Math.round(mk.used/1000))} of ${cfg.min}:00. ${flaggedRight?`${flaggedRight} of your flagged questions were right. `:""}The scale is an estimate: AWS doesn't publish its raw-to-scaled conversion, so treat ~70% raw as the 700 line and aim for 80%+.</p>
+     <section class="mockres"><div class="eyebrow">${cfg.raw?`Score out of ${N}`:"Estimated scaled score"}</div><div class="score" style="color:var(${pass?"--safe":"--miss"})">${pts}</div>
+      <div class="scale"><i style="width:${at(pts)}%"></i><b style="left:${at(cfg.cut)}%"></b></div>
+      <p class="verdict2 ${pass?"ok":"no"}">${pass?gap||!cfg.raw?`PASS · ${gap} ${unit} over the ${cfg.cut} line`:`PASS · right on the ${cfg.cut} line`:`Below the ${cfg.cut} line by ${gap} ${unit}`}</p>
+      <p class="note">${mk.right} of ${N} correct (${mk.score}%) in ${fmtT(Math.round(mk.used/1000))} of ${cfg.min}:00. ${flaggedRight?`${flaggedRight} of your flagged questions were right. `:""}${cfg.raw?`The real exam passes at ${cfg.cut} of ${N} (${Math.round(cfg.cut/N*100)}%). Aim for 80%+ (${Math.ceil(N*.8)} of ${N}) to have a cushion.`:"The scale is an estimate: AWS doesn't publish its raw-to-scaled conversion, so treat ~70% raw as the 700 line and aim for 80%+."}</p>
       <div class="row"><button class="btn primary" data-act="mstart">New mock exam</button>${miss.length?`<button class="btn" data-act="start" data-m="cram">${IC.flame}Weak Drill · drill these misses</button>`:""}</div></section>
      <section><div class="eyebrow">By domain</div><div>${rows}</div></section>
      ${misses?`<section><div class="eyebrow">Review your ${miss.length} misses</div><div class="miss-list">${misses}</div></section>`:""}`;
@@ -5913,7 +6171,7 @@ function mockView(){
   const top=`<div class="bar-top"><div class="left"><button class="btn ghost" data-act="mhome" style="min-height:40px;padding:8px 12px">← Home</button><div class="eyebrow">${esc(cfg.label)} · ${mk.i+1}/${N}</div></div>
     <div class="row" style="align-items:center"><span class="timer ${left<600?"low":""}" id="mtimer">${fmtT(left)}</span>${mk.paused?"":`<button class="toggle" data-act="mpause" aria-label="Pause timer">⏸ Pause</button>`}</div></div>
     <div class="prog"><i style="width:${done/N*100}%"></i></div>`;
-  if(mk.paused) return top+`<div class="card pausecard"><div class="eyebrow">Paused</div><h2>⏸ ${fmtT(left)} left · ${done}/${N} answered</h2><p class="note">Questions stay hidden while paused. The real exam has no pause, so try to do one straight through before Tuesday.</p><button class="btn primary" data-act="mresume">▶ Resume <span class="kbd">P</span></button></div>`;
+  if(mk.paused) return top+`<div class="card pausecard"><div class="eyebrow">Paused</div><h2>⏸ ${fmtT(left)} left · ${done}/${N} answered</h2><p class="note">Questions stay hidden while paused. The real exam has no pause, so try to do one straight through before exam day.</p><button class="btn primary" data-act="mresume">▶ Resume <span class="kbd">P</span></button></div>`;
   const id=mk.ids[mk.i], c=BYID[id], L="ABCDE", n=nOf(c), a=mk.ans[mk.i];
   const isSel=oi=>n===1?a===oi:Array.isArray(a)&&a.includes(oi);
   const opts=mk.orders[mk.i].map((oi,pos)=>`<button class="opt ${n>1?"multi":""} ${isSel(oi)?"sel":""}" data-act="mpick" data-o="${oi}"><span class="k">${L[pos]}</span><span>${esc(c.a[oi])}</span></button>`).join("");
